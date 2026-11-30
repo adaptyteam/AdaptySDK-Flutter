@@ -336,7 +336,7 @@ void main() {
       final (name, params) = observer.analyticEvents.single;
       expect(name, 'flow_screen_showed');
       expect(params, {'screen_order': 2, 'price': 9.99, 'screen_id': 'screen-2'});
-      expect(params['screen_order'], isA<num>());
+      expect(params['screen_order'], isA<int>());
       expect(params['price'], isA<num>());
     });
   });
@@ -344,20 +344,34 @@ void main() {
   group('37926 a method the native side has no name for: the error 2006 reaches the app, which keeps working', () {
     // Both natives route every method name to their cross-platform executor and always reply with a JSON string, never
     // with `notImplemented` (AdaptyFlutterPlugin.kt `onMethodCall`, SwiftAdaptyFlutterPlugin.swift `handle`). For a
-    // method newer than the native pin the reply is the error 2006: Android "Method <name> not found", iOS
-    // `decodingFailed` with the detail `unknownRequest("<name>")`. The executor itself lives in the native packages, so
-    // the reply is built here by hand, in the two shapes.
-    final unknownMethodReplies = <(String, String, String?, Future<Object?> Function())>[
-      ('show_store_messages', 'Method show_store_messages not found', null, () => Adapty().showStoreMessages()),
+    // method newer than the native pin the reply is the error 2006. The executors are in the native packages, so the
+    // replies are built here by hand, after their sources:
+    // - Android (4.4.2, `AdaptyCallHandler.kt`: `else -> onResult(methodNotFoundError(method))` line 104,
+    //   `methodNotFoundError` lines 710-711): message `Method <name> not found`, no detail.
+    // - iOS (4.4.1): `AdaptyPlugin+AdaptyJsonData.swift:30-37` catches `AdaptyPluginInternalError.unknownRequest`
+    //   (`Request.swift:87-90`) and builds `AdaptyPluginError.decodingFailed` (`AdaptyPluginError.swift:54-66`): message
+    //   `Decoding failed: <error.localizedDescription>`, detail
+    //   `AdaptyPluginError.decodingFailed: Decoding failed unknownRequest("<name>")`. The tail of the message is the
+    //   Foundation text of an `any Error`, which source reading does not give (the enum's own `localizedDescription`
+    //   is not reached through `any Error`), so the test sends a plausible tail and asserts the stable prefix only.
+    final unknownMethodReplies = <(String, String, Matcher, String?, Future<Object?> Function())>[
+      (
+        'show_store_messages',
+        'Method show_store_messages not found',
+        equals('Method show_store_messages not found'),
+        null,
+        () => Adapty().showStoreMessages(),
+      ),
       (
         'preload_flows',
-        'Decoding failed',
-        'unknownRequest("preload_flows")',
+        "Decoding failed: The operation couldn't be completed. (AdaptyPlugin.AdaptyPluginInternalError error 0.)",
+        startsWith('Decoding failed: '),
+        'AdaptyPluginError.decodingFailed: Decoding failed unknownRequest("preload_flows")',
         () => Adapty().preloadFlows(placementIds: ['placement-id']),
       ),
     ];
 
-    for (final (method, message, detail, call) in unknownMethodReplies) {
+    for (final (method, message, messageMatcher, detail, call) in unknownMethodReplies) {
       test('$method answered with 2006 fails with that error, message and detail kept, nothing escapes', () async {
         _replyError(method, code: 2006, message: message, detail: detail);
         final uncaught = <Object>[];
@@ -378,7 +392,7 @@ void main() {
           error,
           isA<AdaptyError>()
               .having((e) => e.code, 'code', AdaptyErrorCode.decodingFailed)
-              .having((e) => e.message, 'message', message)
+              .having((e) => e.message, 'message', messageMatcher)
               .having((e) => e.detail, 'detail', detail),
         );
         expect(uncaught, isEmpty);
@@ -445,7 +459,7 @@ void main() {
         expect((await Adapty().getProfile()).profileId, 'profile-id');
       });
 
-      test('a method the native side throws MissingPluginException for is the same error', () async {
+      test('a handler that throws MissingPluginException gives the same error', () async {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
           _channel,
           (call) async => throw MissingPluginException('No implementation found for method ${call.method}'),
