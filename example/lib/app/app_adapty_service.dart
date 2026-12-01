@@ -65,7 +65,11 @@ final class DefaultAppAdaptyService implements AppAdaptyService {
 }
 
 abstract interface class AppAdaptyUIService {
-  Future<AdaptyUIFlowView> createFlowView({required AdaptyFlow flow, required List<String> preferredLocales});
+  Future<AdaptyUIFlowView> createFlowView({
+    required AdaptyFlow flow,
+    required List<String> preferredLocales,
+    required AdaptyUILocalizationStrategy localizationStrategy,
+  });
 
   void setFlowsEventsObserver(AdaptyUIFlowsEventsObserver? observer);
 
@@ -78,8 +82,15 @@ final class DefaultAppAdaptyUIService implements AppAdaptyUIService {
   final AdaptyUI _adaptyUI;
 
   @override
-  Future<AdaptyUIFlowView> createFlowView({required AdaptyFlow flow, required List<String> preferredLocales}) =>
-      _adaptyUI.createFlowView(flow: flow, preferredLocales: preferredLocales);
+  Future<AdaptyUIFlowView> createFlowView({
+    required AdaptyFlow flow,
+    required List<String> preferredLocales,
+    required AdaptyUILocalizationStrategy localizationStrategy,
+  }) => _adaptyUI.createFlowView(
+    flow: flow,
+    preferredLocales: preferredLocales,
+    localizationStrategy: localizationStrategy,
+  );
 
   @override
   void setFlowsEventsObserver(AdaptyUIFlowsEventsObserver? observer) {

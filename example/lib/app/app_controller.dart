@@ -43,9 +43,13 @@ class AppController extends ChangeNotifier {
   AdaptyProfile? profile;
   AdaptyFlow? flow;
 
-  /// The localization requested for the next flow view (modal or embedded).
-  /// `null` asks for the default; see [AppConstants.flowLocale].
-  String? requestedFlowLocale = AppConstants.flowLocale;
+  /// Where the preferred locales of the next flow view (modal or embedded)
+  /// come from. The device languages are the recommended choice.
+  FlowLocalesChoice flowLocalesChoice = FlowLocalesChoice.deviceLanguages;
+
+  /// How the flow view matches the preferred locales to the localizations of
+  /// the flow.
+  FlowStrategyChoice strategyChoice = FlowStrategyChoice.auto;
 
   /// The localization the most recent flow view was built with, as reported by
   /// `AdaptyUIFlowView.locale`. `null` until a view has been built.
@@ -233,7 +237,7 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> presentFlowModally() async {
+  Future<void> presentFlowModally({required List<String> deviceLanguages, required String appLanguage}) async {
     if (!canUseSdk || isPresentingFlow || _modalFlowObserver != null) {
       return;
     }
@@ -249,7 +253,8 @@ class AppController extends ChangeNotifier {
 
       final view = await _adaptyUI.createFlowView(
         flow: currentFlow,
-        preferredLocales: requestedFlowLocale == null ? const [] : [requestedFlowLocale!],
+        preferredLocales: preferredLocales(deviceLanguages: deviceLanguages, appLanguage: appLanguage),
+        localizationStrategy: localizationStrategy,
       );
       recordFlowView(view);
       final observer = _ModalFlowObserver(
@@ -275,16 +280,40 @@ class AppController extends ChangeNotifier {
     _applyProfile(value);
   }
 
-  /// Sets the localization for the next flow view. A blank value means the
-  /// default; surrounding whitespace is dropped.
-  void setRequestedFlowLocale(String? value) {
-    final trimmed = value?.trim();
-    final normalized = (trimmed == null || trimmed.isEmpty) ? null : trimmed;
-    if (normalized == requestedFlowLocale) {
+  /// The preferred locales for the next flow view, as the current choice
+  /// builds them from the languages of the device and the language of the app.
+  List<String> preferredLocales({required List<String> deviceLanguages, required String appLanguage}) {
+    return switch (flowLocalesChoice._kind) {
+      _FlowLocalesKind.deviceLanguages => List.unmodifiable(deviceLanguages),
+      _FlowLocalesKind.appLanguage => [appLanguage],
+      _FlowLocalesKind.flowDefault => const [],
+      _FlowLocalesKind.custom => flowLocalesChoice._tags,
+    };
+  }
+
+  /// The strategy for the next flow view, as the current choice builds it.
+  AdaptyUILocalizationStrategy get localizationStrategy => switch (strategyChoice) {
+    FlowStrategyChoice.auto => AdaptyUILocalizationStrategy.auto,
+    FlowStrategyChoice.system => AdaptyUILocalizationStrategy.system,
+    FlowStrategyChoice.legacy => AdaptyUILocalizationStrategy.legacy,
+    FlowStrategyChoice.customResolver => const AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow),
+  };
+
+  void setFlowLocalesChoice(FlowLocalesChoice value) {
+    if (value == flowLocalesChoice) {
       return;
     }
 
-    requestedFlowLocale = normalized;
+    flowLocalesChoice = value;
+    notifyListeners();
+  }
+
+  void setStrategyChoice(FlowStrategyChoice value) {
+    if (value == strategyChoice) {
+      return;
+    }
+
+    strategyChoice = value;
     notifyListeners();
   }
 
@@ -614,4 +643,80 @@ extension on AdaptyConfiguration {
 
     withCustomerUserId(value);
   }
+}
+
+enum _FlowLocalesKind { deviceLanguages, appLanguage, flowDefault, custom }
+
+/// Where the preferred locales of a flow view come from.
+final class FlowLocalesChoice {
+  const FlowLocalesChoice._(this._kind, [this._tags = const []]);
+
+  /// The languages of the device, in the order the user ranks them.
+  static const deviceLanguages = FlowLocalesChoice._(_FlowLocalesKind.deviceLanguages);
+
+  /// The language the app itself is shown in.
+  static const appLanguage = FlowLocalesChoice._(_FlowLocalesKind.appLanguage);
+
+  /// An empty list, which leaves the choice to the flow's default localization.
+  static const flowDefault = FlowLocalesChoice._(_FlowLocalesKind.flowDefault);
+
+  /// A list of language tags typed in by hand.
+  const FlowLocalesChoice.custom(List<String> tags) : this._(_FlowLocalesKind.custom, tags);
+
+  /// The custom list written as tags separated by commas; blanks are dropped.
+  factory FlowLocalesChoice.customFromText(String text) => FlowLocalesChoice.custom([
+    for (final part in text.split(','))
+      if (part.trim().isNotEmpty) part.trim(),
+  ]);
+
+  final _FlowLocalesKind _kind;
+  final List<String> _tags;
+
+  /// The tags of a custom list, empty for the other choices.
+  List<String> get customTags => _tags;
+
+  String get label => switch (_kind) {
+    _FlowLocalesKind.deviceLanguages => 'Device languages',
+    _FlowLocalesKind.appLanguage => 'App language',
+    _FlowLocalesKind.flowDefault => 'Flow default',
+    _FlowLocalesKind.custom => 'Custom list',
+  };
+
+  bool get isCustom => _kind == _FlowLocalesKind.custom;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FlowLocalesChoice && other._kind == _kind && listEquals(other._tags, _tags);
+
+  @override
+  int get hashCode => Object.hash(_kind, Object.hashAll(_tags));
+}
+
+/// How a flow view matches the preferred locales to the localizations of the flow.
+enum FlowStrategyChoice {
+  auto('Auto'),
+  system('System'),
+  legacy('Legacy'),
+  customResolver('Custom resolver');
+
+  const FlowStrategyChoice(this.label);
+
+  final String label;
+}
+
+/// The example resolver of the custom strategy: the first preferred language
+/// that has a localization in the flow, matching on the language code alone
+/// (`de-AT` finds `de`). `null` leaves the choice to the fallback.
+String? firstPreferredLanguageOfTheFlow(List<String> preferredLocales, AdaptyUILocalizationSource source) {
+  String languageOf(String tag) => tag.split(RegExp('[-_]')).first.toLowerCase();
+
+  for (final preferred in preferredLocales) {
+    final language = languageOf(preferred);
+    for (final available in source.locales) {
+      if (languageOf(available) == language) {
+        return available;
+      }
+    }
+  }
+  return null;
 }
