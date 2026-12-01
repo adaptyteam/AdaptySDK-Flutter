@@ -78,7 +78,7 @@ final Map<String, Future<void> Function(ContractRuntime rt)> _answers = {
 
 Future<void> _send(ContractRuntime rt, String event, {bool observer = false, bool localization = false}) async {
   if (observer) AdaptyUI().setObserverModeResolver(_StartAndFinish());
-  if (localization) rt.runtime.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', (_, _) => 'de');
+  if (localization) expect(rt.runtime.ui.localizationResolvers.register((_, _) => 'de'), 'flutter_contract_0');
   await rt.native.sendEvent(event);
   await pumpEventQueue();
 }

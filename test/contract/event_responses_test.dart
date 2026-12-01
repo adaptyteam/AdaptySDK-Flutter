@@ -36,7 +36,7 @@ final _localizationDecoders =
 /// Registers [resolver] under the custom id the contract runtime gives the first custom strategy, the resolver id of
 /// the default case of `flow_view_did_ask_localization`.
 void _registerLocalizationResolver(AdaptyRuntime runtime, AdaptyUICustomLocalizationResolver resolver) =>
-    runtime.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', resolver);
+    expect(runtime.ui.localizationResolvers.register(resolver), 'flutter_contract_0');
 
 String _observerDecoders(String request, int line) =>
     '${repositoryRefs.ios} $_plugin/Request.$request.swift:12-16 (event_id); '
@@ -315,6 +315,54 @@ void main() {
           expect(stale, isEmpty);
         });
       }
+    }
+  });
+
+  group('localization asks the table cannot express', () {
+    for (final platform in ContractPlatform.values) {
+      test('an empty list of preferred locales is passed to the resolver as it is on ${platform.name}', () async {
+        final rt = installContractRuntime(platform: platform);
+        final asked = <List<String>>[];
+        _registerLocalizationResolver(rt.runtime, (preferredLocales, source) {
+          asked.add(preferredLocales);
+          return source.defaultLocale;
+        });
+
+        await rt.native.sendEvent('flow_view_did_ask_localization', caseName: 'empty_preferred_locales');
+        await settle(rt.runtime);
+
+        expect(asked, [<String>[]]);
+        expect(rt.native.answersTo('hr_1').single.normalizedArguments, {'event_id': 'hr_1', 'result': 'en'});
+      });
+
+      test(
+        'a resolver id of another runtime is not answered and its resolver is not asked on ${platform.name}',
+        () async {
+          final rt = installContractRuntime(platform: platform);
+          var asked = 0;
+          _registerLocalizationResolver(rt.runtime, (preferredLocales, source) {
+            asked++;
+            return 'de';
+          });
+
+          await rt.native.sendEvent('flow_view_did_ask_localization', caseName: 'foreign_resolver_id');
+          await settle(rt.runtime);
+
+          expect(asked, 0);
+          expect(rt.native.calls, isEmpty);
+          expect(rt.takeErrorRecords(), isEmpty);
+        },
+      );
+
+      test('an own id whose resolver is gone is answered without a result on ${platform.name}', () async {
+        final rt = installContractRuntime(platform: platform);
+
+        await rt.native.sendEvent('flow_view_did_ask_localization');
+        await settle(rt.runtime);
+
+        expect(rt.native.answersTo('hr_1').single.normalizedArguments, {'event_id': 'hr_1'});
+        expect(rt.takeErrorRecords(), isEmpty);
+      });
     }
   });
 
