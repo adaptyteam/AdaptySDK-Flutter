@@ -21,6 +21,15 @@ void main() {
     expect(resolvers.register(_german), 'flutter_tok_1');
   });
 
+  test('register skips an id a test registered by hand', () {
+    final resolvers = installTestRuntime(resolverToken: 'tok').ui.localizationResolvers;
+    resolvers.debugRegisterAs('flutter_tok_0', _english);
+
+    expect(resolvers.register(_german), 'flutter_tok_1');
+    expect(resolvers.resolverFor('flutter_tok_0'), same(_english));
+    expect(resolvers.resolverFor('flutter_tok_1'), same(_german));
+  });
+
   test('the default token is eight characters of 0-9A-Za-z', () {
     final runtime = installTestRuntime();
     final token = runtime.environment.resolverToken;
@@ -85,7 +94,7 @@ void main() {
     expect(resolvers.owns('resolver_x'), isFalse);
   });
 
-  test('each runtime has its own registry', () async {
+  test('each runtime has its own registry', () {
     final first = installTestRuntime(resolverToken: 'first');
     final second = AdaptyRuntime(transport: FakeTransport(), resolverToken: 'second');
     addTearDown(second.debugDispose);
@@ -100,7 +109,7 @@ void main() {
     expect(first.ui.localizationResolvers.length, 1);
   });
 
-  test('two runtimes without a token get different ones', () async {
+  test('two runtimes without a token get different ones', () {
     final first = installTestRuntime();
     final second = AdaptyRuntime(transport: FakeTransport());
     addTearDown(second.debugDispose);

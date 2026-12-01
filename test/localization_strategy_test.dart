@@ -68,14 +68,34 @@ void main() {
     expect(withoutDefault.defaultLocale, isNull);
   });
 
+  test('a source prints its locales and default locale', () {
+    expect(
+      const AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en').toString(),
+      '(locales: [en, de], defaultLocale: en)',
+    );
+  });
+
   test('a source without locales or with a non-string locale fails to read', () {
-    expect(() => AdaptyUILocalizationSourceJSONBuilder.fromJsonValue({'default_locale': 'en'}), throwsA(anything));
-    expect(() => AdaptyUILocalizationSourceJSONBuilder.fromJsonValue({'locales': 'en'}), throwsA(anything));
+    expect(
+      () => AdaptyUILocalizationSourceJSONBuilder.fromJsonValue({'default_locale': 'en'}),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => AdaptyUILocalizationSourceJSONBuilder.fromJsonValue({'locales': 'en'}),
+      throwsA(isA<FormatException>()),
+    );
     expect(
       () => AdaptyUILocalizationSourceJSONBuilder.fromJsonValue({
         'locales': ['en', 1],
       }),
-      throwsA(anything),
+      throwsA(isA<TypeError>()),
+    );
+    expect(
+      () => AdaptyUILocalizationSourceJSONBuilder.fromJsonValue({
+        'locales': ['en'],
+        'default_locale': 1,
+      }),
+      throwsA(isA<TypeError>()),
     );
   });
 }
