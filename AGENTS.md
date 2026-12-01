@@ -64,7 +64,15 @@ tool/l2a/ci/android.sh local [<output directory>] [--flutter-activity]  # with -
 
 # Run the JVM unit tests of the Android plugin (android/src/test) through the example app's Gradle project (needs JDK 17+)
 cd example && flutter pub get && flutter build apk --config-only && cd android && ./gradlew :adapty_flutter:testDebugUnitTest
+
+# Run the XCTests of the iOS plugin (example/ios/RunnerTests, which import the shim with @testable) on one simulator.
+# FLUTTER_TARGET is kept for the reason given at the iOS build of the integration test app above.
+cd example && flutter pub get && cd ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
+  -destination 'platform=iOS Simulator,name=L2A-iPhone-it' -derivedDataPath <dir> -only-testing:RunnerTests \
+  FLUTTER_TARGET=lib/main.dart COMPILER_INDEX_STORE_ENABLE=NO
 ```
+
+CI does not run these XCTests (`l2a.yml` only builds the example and runs the probe), so run them by hand after a change to the iOS shim, with the simulator booted first (`xcrun simctl boot L2A-iPhone-it`) and shut down after. They passed only if the log ends with `** TEST SUCCEEDED **` and reports 2 or more executed tests; `** BUILD SUCCEEDED **` alone proves nothing. They cannot reach the guard of the embedded flow view after the flow has loaded, because a loaded configuration can only be made by the native SDK: that guard is checked on a device.
 
 The Android unit tests passed only if `example/build/adapty_flutter/test-results/testDebugUnitTest/TEST-*.xml` exist and report `tests` greater than 0 with `failures="0"`. `BUILD SUCCESSFUL` alone proves nothing: when Gradle finds no test sources (for example, `pub get` was run in another checkout, so `.flutter-plugins-dependencies` points the example at another copy of the plugin), the task is `NO-SOURCE` and the build still succeeds.
 
