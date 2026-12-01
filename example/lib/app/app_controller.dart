@@ -704,13 +704,20 @@ enum FlowStrategyChoice {
   final String label;
 }
 
-/// The example resolver of the custom strategy: the first preferred language
-/// that has a localization in the flow, matching on the language code alone
-/// (`de-AT` finds `de`). `null` leaves the choice to the fallback.
+/// The example resolver of the custom strategy: for each preferred locale in
+/// turn, the localization of the flow with that exact id (ignoring case), else
+/// the first one with the same language code (`de-AT` finds `de`, and `pt-BR`
+/// prefers `pt-BR` over `pt-PT`). `null` leaves the choice to the fallback.
 String? firstPreferredLanguageOfTheFlow(List<String> preferredLocales, AdaptyUILocalizationSource source) {
   String languageOf(String tag) => tag.split(RegExp('[-_]')).first.toLowerCase();
 
   for (final preferred in preferredLocales) {
+    for (final available in source.locales) {
+      if (available.toLowerCase() == preferred.toLowerCase()) {
+        return available;
+      }
+    }
+
     final language = languageOf(preferred);
     for (final available in source.locales) {
       if (languageOf(available) == language) {

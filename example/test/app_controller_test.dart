@@ -125,6 +125,15 @@ void main() {
     expect(firstPreferredLanguageOfTheFlow(const [], source), isNull);
   });
 
+  test('the example resolver prefers an exact id over a language-only match', () {
+    const source = AdaptyUILocalizationSource(locales: ['pt-PT', 'pt-BR']);
+
+    expect(firstPreferredLanguageOfTheFlow(const ['pt-BR'], source), 'pt-BR');
+    expect(firstPreferredLanguageOfTheFlow(const ['PT-br'], source), 'pt-BR');
+    expect(firstPreferredLanguageOfTheFlow(const ['pt-PT'], source), 'pt-PT');
+    expect(firstPreferredLanguageOfTheFlow(const ['pt-AO'], source), 'pt-PT');
+  });
+
   test('a changed choice notifies once and the same choice does not', () {
     var notifications = 0;
     controller.addListener(() => notifications += 1);
