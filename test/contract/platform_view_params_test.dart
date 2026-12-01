@@ -36,7 +36,7 @@ final _flowViewDecoders =
     '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, $_cross/ui/CreateFlowViewArgs.kt:22-32; $flowDecoders; '
     'the Flutter host on iOS also reads '
     'flow.placement.developer_id and flow.variation_id for the error of a view that is not shown: '
-    'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:232-241';
+    'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:273-282';
 
 /// The native decoders of the custom assets of a flow view.
 final _customAssetDecoders =

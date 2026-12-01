@@ -46,11 +46,14 @@ class AdaptyPaywallNativeViewFactory: NSObject, FlutterPlatformViewFactory {
 }
 
 class AdaptyPaywallNativeView: NSObject, FlutterPlatformView {
-    private var _view: FlowPlatformRootView
+    private let _view: FlowPlatformRootView
 
     private let viewId: Int64
     private let paywallJsonString: String?
     private let eventHandler: EventHandler
+
+    /// Loads the flow into the view; cancelled when Flutter releases this platform view.
+    private var creationTask: Task<Void, Never>?
 
     init(
         frame: CGRect,
@@ -77,6 +80,13 @@ class AdaptyPaywallNativeView: NSObject, FlutterPlatformView {
         }
     }
 
+    /// iOS platform views have no dispose callback: Flutter releasing this platform view is the only sign that its
+    /// widget is gone.
+    deinit {
+        Log.wrapper.verbose("flutter_native_\(viewId) released")
+        creationTask?.cancel()
+    }
+
     private func reportPlatformNotSupported() {
         let view = FlowViewIdentity(
             viewId: "flutter_native_\(viewId)",
@@ -94,8 +104,26 @@ class AdaptyPaywallNativeView: NSObject, FlutterPlatformView {
     }
 
     @available(iOS 16.0, macOS 13.0, visionOS 1.0, *)
-    private func createNativeView(view _view: FlowPlatformRootView) {
-        Task { @MainActor in
+    private func createNativeView(view rootView: FlowPlatformRootView) {
+        creationTask = Self.loadFlow(
+            into: rootView,
+            viewId: viewId,
+            paywallJsonString: paywallJsonString,
+            eventHandler: eventHandler
+        )
+    }
+
+    /// Loads the flow and adds it to `rootView`. Static, so that the task cannot hold this platform view, and it holds
+    /// `rootView` weakly: when the widget is removed while the flow loads, Flutter releases both, `deinit` cancels the
+    /// task, and the task builds and sends nothing for the view, as on Android.
+    @available(iOS 16.0, macOS 13.0, visionOS 1.0, *)
+    private static func loadFlow(
+        into rootView: FlowPlatformRootView,
+        viewId: Int64,
+        paywallJsonString: String?,
+        eventHandler: EventHandler
+    ) -> Task<Void, Never> {
+        Task { @MainActor [weak rootView] in
             do {
                 guard let paywallJsonString else {
                     throw AdaptyPluginError.platformViewError("Paywall Configuration Data Not Found")
@@ -105,10 +133,16 @@ class AdaptyPaywallNativeView: NSObject, FlutterPlatformView {
                     withJson: paywallJsonString
                 )
 
+                // The widget was removed while the flow loaded: build nothing and send nothing.
+                guard !Task.isCancelled, let rootView else {
+                    Log.wrapper.verbose("flutter_native_\(viewId) released before its flow loaded; not built")
+                    return
+                }
+
                 // The flow joins the view controller that shows this view. While the view is not in
                 // a window yet, that is the Flutter view controller in the key window of the active
                 // scene; without one, the flow is added once there is one.
-                _view.whenHosted { [viewId, eventHandler] view, parentVC in
+                rootView.whenHosted { [viewId, eventHandler] view, parentVC in
                     let uiView = AdaptyFlowPlatformViewWrapper(
                         viewId: "flutter_native_\(viewId)",
                         eventHandler: eventHandler,
@@ -127,6 +161,13 @@ class AdaptyPaywallNativeView: NSObject, FlutterPlatformView {
                     ])
                 }
             } catch {
+                // No error for a removed widget either: a cancelled load may also end here.
+                guard !Task.isCancelled, rootView != nil else {
+                    Log.wrapper.verbose(
+                        "flutter_native_\(viewId) released before its flow loaded; error dropped: \(error)"
+                    )
+                    return
+                }
                 // The view stays empty. Report the failure as a flow view error with the code and
                 // message of the error AdaptyUI.createFlowView fails with the same way, or as the
                 // plugin's platform view error when createFlowView has no such failure.
