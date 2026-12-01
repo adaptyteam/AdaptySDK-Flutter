@@ -9,8 +9,9 @@ import XCTest
 /// does and releases it as the engine does when the widget is removed.
 @MainActor
 final class RunnerTests: XCTestCase {
-  /// A platform view released before its flow loaded is freed and sends nothing for its view. Releasing it before the
-  /// first turn of its load stands for a release while the load is suspended.
+  /// A platform view released before its flow loaded is freed and sends nothing for its view. It covers the capture and the
+  /// guard of a failed load. The guard after the load (no build, no `flowViewDidAppear`) needs a loaded configuration
+  /// and is checked by the device case.
   func testReleasedFlowViewIsFreedAndSendsNothing() async throws {
     let handler = RecordingEventHandler()
     weak var released: AdaptyPaywallNativeView?
