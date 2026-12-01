@@ -27,7 +27,8 @@ final class AdaptyUILocalizationStrategy {
   /// Lets your code choose the localization.
   ///
   /// [resolver] receives the preferred locales and the [AdaptyUILocalizationSource] of the flow, and returns the id of
-  /// one of `source.locales`, or `null` to leave the choice to [fallbackResolver]. An exception counts as `null`.
+  /// one of `source.locales` or `source.defaultLocale`, spelled exactly as there, or `null` to leave the choice to
+  /// [fallbackResolver]. An exception counts as `null`, and so does any other id.
   ///
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
   /// localization. It must answer within 2 seconds: after that, [fallbackResolver] chooses and a later answer is ignored.
@@ -73,8 +74,7 @@ final class AdaptyUILocalizationSource {
   /// The ids of the localizations of the flow. The order is not specified.
   final List<String> locales;
 
-  /// The id of the default localization of the flow; `null` when the default localization of the flow is not one of
-  /// [locales].
+  /// The id of the default localization of the flow; `null` when the flow has none.
   final String? defaultLocale;
 
   @override
@@ -83,9 +83,9 @@ final class AdaptyUILocalizationSource {
 
 /// Chooses the localization of a flow.
 ///
-/// Returns one of `source.locales`, or `null` to leave the choice to the fallback resolver of the strategy. It is
-/// asked only when the flow has more than one localization, and must answer within 2 seconds. An exception counts as
-/// `null`, and so does an id that is not one of `source.locales`. An empty `preferredLocales` selects the default localization of the flow, and the resolver is still asked
-/// when the flow has a choice.
+/// Returns one of `source.locales` or `source.defaultLocale`, spelled exactly as there, or `null` to leave the choice
+/// to the fallback resolver of the strategy. It is asked only when the flow has more than one localization, and must
+/// answer within 2 seconds. An exception counts as `null`, and so does any other id. `preferredLocales` may be empty;
+/// the resolver is still asked when the flow has a choice.
 typedef AdaptyUICustomLocalizationResolver =
     FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);
