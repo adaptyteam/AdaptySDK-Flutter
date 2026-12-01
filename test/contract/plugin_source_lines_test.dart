@@ -31,7 +31,7 @@ const _tokens = {
   'lib/src/adapty.dart:449': 'Argument.parameters',
   'lib/src/adapty.dart:720': 'Argument.filter',
   'lib/src/adaptyui.dart:183': 'Argument.enableSafeAreaPaddings',
-  'lib/src/adaptyui.dart:190': 'Argument.productPurchaseParameters',
+  'lib/src/adaptyui.dart:193': 'Argument.productPurchaseParameters',
   'lib/src/models/adapty_configuration.dart:24-33': 'AdaptyStoreMessagesHandling',
   'lib/src/models/adapty_error_code.dart:66': 'invalidJson',
   'lib/src/models/adapty_error_code.dart:70': 'pendingPurchase',
