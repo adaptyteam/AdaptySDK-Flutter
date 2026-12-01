@@ -95,6 +95,14 @@ void main() {
 
     expect(runtime.ui.localizationResolvers.length, 0);
     expect(transport.calls.where((call) => call.$1 == _method), isEmpty);
+
+    // The id is drawn only after the arguments are encoded: the next custom call still gets the first one.
+    await AdaptyUI().createFlowView(
+      flow: _flow(),
+      preferredLocales: const [],
+      localizationStrategy: AdaptyUILocalizationStrategy.custom((preferred, source) => null),
+    );
+    expect(sent()['localization_strategy'], {'resolver': 'auto', 'custom_id': 'flutter_tok_0'});
   });
 
   test('two calls in flight keep their own resolvers', () async {

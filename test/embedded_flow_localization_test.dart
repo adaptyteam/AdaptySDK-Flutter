@@ -65,6 +65,19 @@ void main() {
     expect(resolvers.length, 0);
   });
 
+  testWidgets('the resolver is removed from the runtime it was registered in', (tester) async {
+    FakePlatformViews.install(tester);
+    final registeredIn = runtime;
+
+    await tester.pumpWidget(_hosted(_widget(AdaptyUILocalizationStrategy.custom((preferred, source) => 'de'))));
+    expect(registeredIn.ui.localizationResolvers.length, 1);
+    final other = installTestRuntime(platform: _uiKit, resolverToken: 'other');
+    await tester.pumpWidget(const SizedBox());
+
+    expect(registeredIn.ui.localizationResolvers.length, 0);
+    expect(other.ui.localizationResolvers.length, 0);
+  });
+
   testWidgets("the widget's current resolver answers after a rebuild", (tester) async {
     final views = FakePlatformViews.install(tester);
     final resolvers = runtime.ui.localizationResolvers;

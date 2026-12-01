@@ -35,8 +35,8 @@ final _localizationDecoders =
 
 /// Registers [resolver] under the custom id the contract runtime gives the first custom strategy, the resolver id of
 /// the default case of `flow_view_did_ask_localization`.
-void _registerLocalizationResolver(AdaptyUICustomLocalizationResolver resolver) =>
-    AdaptyRuntime.current.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', resolver);
+void _registerLocalizationResolver(AdaptyRuntime runtime, AdaptyUICustomLocalizationResolver resolver) =>
+    runtime.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', resolver);
 
 String _observerDecoders(String request, int line) =>
     '${repositoryRefs.ios} $_plugin/Request.$request.swift:12-16 (event_id); '
@@ -94,7 +94,7 @@ final class _Run {
   final String name;
   final String event;
   final String eventId;
-  final void Function() arrange;
+  final void Function(AdaptyRuntime runtime) arrange;
   final List<_Answer> answers;
   final List<AdaptyInternalErrorKind> reports;
 }
@@ -104,8 +104,8 @@ final _runs = [
     'a localization the resolver chooses',
     'flow_view_did_ask_localization',
     'hr_1',
-    () {
-      _registerLocalizationResolver((preferredLocales, source) => 'de');
+    (runtime) {
+      _registerLocalizationResolver(runtime, (preferredLocales, source) => 'de');
     },
     [
       (
@@ -120,8 +120,8 @@ final _runs = [
     'a resolver that leaves the choice to the fallback',
     'flow_view_did_ask_localization',
     'hr_1',
-    () {
-      _registerLocalizationResolver((preferredLocales, source) => null);
+    (runtime) {
+      _registerLocalizationResolver(runtime, (preferredLocales, source) => null);
     },
     [
       (
@@ -136,8 +136,8 @@ final _runs = [
     'a resolver that throws',
     'flow_view_did_ask_localization',
     'hr_1',
-    () {
-      _registerLocalizationResolver((preferredLocales, source) => throw StateError('resolver failed'));
+    (runtime) {
+      _registerLocalizationResolver(runtime, (preferredLocales, source) => throw StateError('resolver failed'));
     },
     [
       (
@@ -153,7 +153,7 @@ final _runs = [
     'a granted permission',
     'flow_view_did_ask_permission',
     'hr_1',
-    () {
+    (_) {
       AdaptyUI().setSystemRequestsHandler(_Handler(const AdaptyUIPermissionResult.granted()));
     },
     [
@@ -169,7 +169,7 @@ final _runs = [
     'a permission denied with a detail',
     'flow_view_did_ask_permission',
     'hr_1',
-    () {
+    (_) {
       AdaptyUI().setSystemRequestsHandler(_Handler(const AdaptyUIPermissionResult.denied('not now')));
     },
     [
@@ -181,7 +181,7 @@ final _runs = [
       ),
     ],
   ),
-  _Run('a permission without a handler', 'flow_view_did_ask_permission', 'hr_1', () {}, [
+  _Run('a permission without a handler', 'flow_view_did_ask_permission', 'hr_1', (_) {}, [
     (
       method: 'flow_view_did_answer_permission',
       caseName: 'without_handler',
@@ -193,7 +193,7 @@ final _runs = [
     'a purchase in observer mode',
     'flow_view_observer_did_initiate_purchase',
     'e1',
-    () {
+    (_) {
       AdaptyUI().setObserverModeResolver(_StartAndFinish());
     },
     [
@@ -215,7 +215,7 @@ final _runs = [
     'a restore in observer mode',
     'flow_view_observer_did_initiate_restore',
     'e2',
-    () {
+    (_) {
       AdaptyUI().setObserverModeResolver(_StartAndFinish());
     },
     [
@@ -290,7 +290,7 @@ void main() {
       for (final platform in ContractPlatform.values) {
         test('${run.name} on ${platform.name}', () async {
           final rt = installContractRuntime(platform: platform);
-          run.arrange();
+          run.arrange(rt.runtime);
 
           await rt.native.sendEvent(run.event);
           await settle(rt.runtime);

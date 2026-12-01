@@ -179,6 +179,8 @@ void main() {
     expect(sink.records, isEmpty);
   });
 
+  // The natives send `default_locale` only when it is one of `locales`; this guards the defensive branch of the
+  // dispatcher for a payload they never write.
   test('the default locale counts as a localization of the flow', () async {
     rt.ui.localizationResolvers.register((preferred, source) => 'fr');
 
@@ -318,7 +320,7 @@ void main() {
     expect(sink.records, isEmpty);
   });
 
-  test('a resolver that never finishes does not hold up the view', () async {
+  test('a slow resolver does not hold up the view; its late answer is still sent', () async {
     fake.reply(_create, _view);
     final held = fake.hold(_create);
     final choice = Completer<String?>();

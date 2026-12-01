@@ -527,14 +527,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final subscriptions = <StreamSubscription<Object>>[];
+  late AdaptyRuntime production;
 
   setUp(() {
     _log.clear();
     _resolverCallbacks.clear();
     // Installs the incoming method call handler without going through the native side.
     Adapty().setupAfterHotRestart();
+    production = AdaptyRuntime.current;
     // The resolver id of the case of the corpus, so that this runtime owns the request and answers it.
-    AdaptyRuntime.current.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', (preferred, source) {
+    production.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', (preferred, source) {
       _log.add(['localizationResolver', preferred, source.locales, source.defaultLocale]);
       return 'de';
     });
@@ -561,7 +563,7 @@ void main() {
       await subscription.cancel();
     }
     subscriptions.clear();
-    AdaptyRuntime.current.ui.localizationResolvers.unregister('flutter_contract_0');
+    production.ui.localizationResolvers.unregister('flutter_contract_0');
     AdaptyUI().setFlowsEventsObserver(null);
     AdaptyUI().setOnboardingsEventsObserver(null);
   });
