@@ -18,8 +18,8 @@ const _ask = 'flow_view_did_ask_localization';
 const _answer = 'flow_view_did_answer_localization';
 const _create = 'adapty_ui_create_flow_view';
 
-Map<String, dynamic> _request({String resolverId = 'flutter_tok_0'}) => {
-  'event_id': 'hr_1',
+Map<String, dynamic> _request({String resolverId = 'flutter_tok_0', String eventId = 'hr_1'}) => {
+  'event_id': eventId,
   'resolver_id': resolverId,
   'preferred_locales': ['de-DE'],
   'locales': ['en', 'de', 'pt-BR'],
@@ -296,6 +296,82 @@ void main() {
     ]);
     expect(records(), [(AdaptyInternalErrorKind.replyFailed, _answer, 'hr_1')]);
     expect(sink.records.single.error, isA<AdaptyError>());
+  });
+
+  test('overlapping asks are answered each with its own event id, whatever order they finish in', () async {
+    final slow = Completer<String?>();
+    final first = rt.ui.localizationResolvers.register((preferred, source) => slow.future);
+    final second = rt.ui.localizationResolvers.register((preferred, source) => 'b');
+    expect([first, second], ['flutter_tok_0', 'flutter_tok_1']);
+
+    final askedFirst = fake.deliver(_ask, _request(resolverId: first, eventId: 'hr_1'));
+    await fake.deliver(_ask, _request(resolverId: second, eventId: 'hr_2'));
+
+    expect(answers(), [
+      {'event_id': 'hr_2', 'result': 'b'},
+    ]);
+
+    slow.complete('a');
+    await askedFirst;
+
+    expect(answers(), [
+      {'event_id': 'hr_2', 'result': 'b'},
+      {'event_id': 'hr_1', 'result': 'a'},
+    ]);
+    expect(sink.records, isEmpty);
+  });
+
+  test('two asks of the same resolver with different event ids are answered separately', () async {
+    final choices = [Completer<String?>(), Completer<String?>()];
+    var next = 0;
+    final id = rt.ui.localizationResolvers.register((preferred, source) => choices[next++].future);
+
+    final a = fake.deliver(_ask, _request(resolverId: id, eventId: 'hr_1'));
+    final b = fake.deliver(_ask, _request(resolverId: id, eventId: 'hr_2'));
+    await pumpEventQueue();
+    choices[1].complete('de');
+    await b;
+    choices[0].complete('pt-BR');
+    await a;
+
+    expect(answers(), [
+      {'event_id': 'hr_2', 'result': 'de'},
+      {'event_id': 'hr_1', 'result': 'pt-BR'},
+    ]);
+  });
+
+  test('a resolver whose future never completes blocks no other ask and leaves no answer or error', () async {
+    final never = rt.ui.localizationResolvers.register((preferred, source) => Completer<String?>().future);
+    final other = rt.ui.localizationResolvers.register((preferred, source) => 'de');
+
+    // Not awaited: this reply would wait for ever, and the native side has its own timeout.
+    unawaited(fake.deliver(_ask, _request(resolverId: never, eventId: 'hr_1')));
+    await pumpEventQueue();
+    await fake.deliver(_ask, _request(resolverId: other, eventId: 'hr_2'));
+    await pumpEventQueue();
+
+    expect(answers(), [
+      {'event_id': 'hr_2', 'result': 'de'},
+    ]);
+    expect(sink.records, isEmpty);
+    expect(lines(AdaptyLogLevel.warn), isEmpty);
+    expect(rt.ui.localizationResolvers.length, 2);
+  });
+
+  test('keys the request does not know are ignored', () async {
+    rt.ui.localizationResolvers.register((preferred, source) => 'de');
+
+    await fake.deliver(_ask, {
+      ..._request(),
+      'view': {'id': 'view-1'},
+      'format': 2,
+    });
+
+    expect(answers(), [
+      {'event_id': 'hr_1', 'result': 'de'},
+    ]);
+    expect(sink.records, isEmpty);
+    expect(lines(AdaptyLogLevel.warn), isEmpty);
   });
 
   test('a modal view asks its resolver while it is created', () async {

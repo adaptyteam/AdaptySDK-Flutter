@@ -2,6 +2,7 @@
 /// side under, the ids the runtime answers for, and that a runtime keeps them apart from every other runtime.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/runtime/adapty_runtime.dart';
+import 'package:adapty_flutter/src/runtime/adapty_ui_localization_resolvers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_transport.dart';
@@ -83,6 +84,7 @@ void main() {
     expect(resolvers.owns('flutter_tok_9'), isTrue, reason: 'its own token, registered or not');
     expect(resolvers.owns('flutter_other_0'), isFalse);
     expect(resolvers.owns('flutter_tok'), isFalse);
+    expect(resolvers.owns('flutter_tok2_0'), isFalse, reason: 'the token ends at the underscore');
     expect(resolvers.owns('resolver_x'), isFalse);
 
     resolvers.debugRegisterAs('resolver_x', _german);
@@ -92,6 +94,12 @@ void main() {
 
     resolvers.unregister('resolver_x');
     expect(resolvers.owns('resolver_x'), isFalse);
+  });
+
+  test('a token that is not alphanumeric is refused', () {
+    expect(() => AdaptyUILocalizationResolvers('a_b'), throwsAssertionError);
+    expect(() => AdaptyUILocalizationResolvers(''), throwsAssertionError);
+    expect(() => AdaptyUILocalizationResolvers('tok'), returnsNormally);
   });
 
   test('each runtime has its own registry', () {
