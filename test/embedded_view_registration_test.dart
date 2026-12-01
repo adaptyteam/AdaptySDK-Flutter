@@ -47,8 +47,16 @@ void main() {
 
     await tester.pumpWidget(
       _hostedPair(
-        AdaptyUIFlowPlatformView(flow: _flow(), onDidAppear: (view) => appeared['first']!.add(view.id)),
-        AdaptyUIFlowPlatformView(flow: _flow(), onDidAppear: (view) => appeared['second']!.add(view.id)),
+        AdaptyUIFlowPlatformView(
+          flow: _flow(),
+          preferredLocales: const [],
+          onDidAppear: (view) => appeared['first']!.add(view.id),
+        ),
+        AdaptyUIFlowPlatformView(
+          flow: _flow(),
+          preferredLocales: const [],
+          onDidAppear: (view) => appeared['second']!.add(view.id),
+        ),
       ),
     );
     final [firstId, secondId] = _idsOf(views, _flowViewType);
@@ -111,6 +119,7 @@ void main() {
     final kept = AdaptyUIFlowPlatformView(
       key: const ValueKey('kept'),
       flow: _flow(),
+      preferredLocales: const [],
       onDidAppear: (view) => appeared['kept']!.add(view.id),
     );
 
@@ -120,6 +129,7 @@ void main() {
         AdaptyUIFlowPlatformView(
           key: const ValueKey('removed'),
           flow: _flow(),
+          preferredLocales: const [],
           onDidAppear: (view) => appeared['removed']!.add(view.id),
         ),
       ),
@@ -186,7 +196,7 @@ void main() {
     final views = FakePlatformViews.install(tester);
 
     // Flutter numbers platform views one after another, so the view built after this one gets the next id.
-    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow())));
+    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])));
     final nextId = _idsOf(views, _flowViewType).single + 1;
     await tester.pumpWidget(const SizedBox());
 
@@ -197,7 +207,11 @@ void main() {
     final errors = <(String, int)>[];
     await tester.pumpWidget(
       _hosted(
-        AdaptyUIFlowPlatformView(flow: _flow(), onDidReceiveError: (view, error) => errors.add((view.id, error.code))),
+        AdaptyUIFlowPlatformView(
+          flow: _flow(),
+          preferredLocales: const [],
+          onDidReceiveError: (view, error) => errors.add((view.id, error.code)),
+        ),
       ),
     );
 
@@ -212,7 +226,9 @@ void main() {
     final views = FakePlatformViews.install(tester);
     final appeared = <AdaptyUIFlowView>[];
 
-    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), onDidAppear: appeared.add)));
+    await tester.pumpWidget(
+      _hosted(AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [], onDidAppear: appeared.add)),
+    );
     final id = _idsOf(views, _flowViewType).single;
     await registeredIn.deliver('flow_view_did_appear', {'view': _view('flutter_native_$id')});
     expect(appeared, hasLength(1));
@@ -231,13 +247,25 @@ void main() {
     final appeared = <String>[];
 
     await tester.pumpWidget(
-      _hosted(AdaptyUIFlowPlatformView(flow: _flow(), onDidAppear: (view) => appeared.add(view.id))),
+      _hosted(
+        AdaptyUIFlowPlatformView(
+          flow: _flow(),
+          preferredLocales: const [],
+          onDidAppear: (view) => appeared.add(view.id),
+        ),
+      ),
     );
     final id = _idsOf(views, _flowViewType).single;
     final rebuiltUnder = FakeTransport();
     installTestRuntime(transport: rebuiltUnder, platform: _uiKit);
     await tester.pumpWidget(
-      _hosted(AdaptyUIFlowPlatformView(flow: _flow(), onDidAppear: (view) => appeared.add(view.id))),
+      _hosted(
+        AdaptyUIFlowPlatformView(
+          flow: _flow(),
+          preferredLocales: const [],
+          onDidAppear: (view) => appeared.add(view.id),
+        ),
+      ),
     );
     expect(_idsOf(views, _flowViewType), [id]);
     await registeredIn.deliver('flow_view_did_appear', {'view': _view('flutter_native_$id')});

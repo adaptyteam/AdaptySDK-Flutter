@@ -117,7 +117,7 @@ void main() {
     expect(seen, [_isLink]);
     expect(transport.calls, isEmpty);
 
-    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow())));
+    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])));
     await _deliverAction(tester, transport, viewId, _openUrl);
 
     expect(seen, [_isLink], reason: 'the callback of the widget before the rebuild gets no more actions');
@@ -135,7 +135,13 @@ void main() {
     expect(transport.calls.map((c) => c.$1), ['adapty_ui_open_url']);
 
     await tester.pumpWidget(
-      _hosted(AdaptyUIFlowPlatformView(flow: _flow(), onDidPerformAction: (view, action) => seen.add(action))),
+      _hosted(
+        AdaptyUIFlowPlatformView(
+          flow: _flow(),
+          preferredLocales: const [],
+          onDidPerformAction: (view, action) => seen.add(action),
+        ),
+      ),
     );
     await _deliverAction(tester, transport, viewId, _openUrl);
 
@@ -209,7 +215,11 @@ Future<(FakeTransport, String)> _mount(
     addTearDown(() => AdaptyUI().setFlowsEventsObserver(null));
   }
   final views = FakePlatformViews.install(tester);
-  await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), onDidPerformAction: onDidPerformAction)));
+  await tester.pumpWidget(
+    _hosted(
+      AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [], onDidPerformAction: onDidPerformAction),
+    ),
+  );
   return (transport, 'flutter_native_${_idsOf(views, _flowViewType).single}');
 }
 

@@ -232,6 +232,7 @@ void main() {
     test('sends a directional gradient to the native side', () async {
       final view = await AdaptyUI().createFlowView(
         flow: _flow(),
+        preferredLocales: const [],
         customAssets: {
           'bg_gradient': _asset(
             const LinearGradient(
@@ -257,6 +258,7 @@ void main() {
       await expectLater(
         AdaptyUI().createFlowView(
           flow: _flow(),
+          preferredLocales: const [],
           customAssets: {
             'ok_color': const AdaptyCustomAsset.color(color: Color(0xFF00FF00)),
             'broken_gradient': _asset(const LinearGradient(colors: _colors, stops: [0.0])),
@@ -281,6 +283,7 @@ void main() {
       await expectLater(
         AdaptyUI().createFlowView(
           flow: _flow(),
+          preferredLocales: const [],
           customAssets: {
             'nan_gradient': _asset(const LinearGradient(colors: _colors, stops: [0.0, double.nan])),
           },
@@ -300,7 +303,13 @@ void main() {
   // renders an empty SizedBox. When building the params throws, Flutter replaces the view with an ErrorWidget.
   group('AdaptyUIFlowPlatformView', () {
     Future<void> pumpFlowView(WidgetTester tester, LinearGradient gradient) =>
-        tester.pumpWidget(AdaptyUIFlowPlatformView(flow: _flow(), customAssets: {'bg_gradient': _asset(gradient)}));
+        tester.pumpWidget(
+          AdaptyUIFlowPlatformView(
+            flow: _flow(),
+            preferredLocales: const [],
+            customAssets: {'bg_gradient': _asset(gradient)},
+          ),
+        );
 
     final rendersEmptyBox = find.descendant(of: find.byType(AdaptyUIFlowPlatformView), matching: find.byType(SizedBox));
 
@@ -417,7 +426,8 @@ class _HostState extends State<_Host> {
   void rebuild() => setState(() {});
 
   @override
-  Widget build(BuildContext context) => AdaptyUIFlowPlatformView(flow: _flow(), customAssets: widget.assets());
+  Widget build(BuildContext context) =>
+      AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [], customAssets: widget.assets());
 }
 
 AdaptyFlow _flow() => AdaptyFlowJSONBuilder.fromJsonValue({

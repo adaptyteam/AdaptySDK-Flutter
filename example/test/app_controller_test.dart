@@ -78,7 +78,7 @@ void main() {
     await controller.presentFlowModally();
 
     expect(adaptyUI.createFlowViewCalls, 1);
-    expect(adaptyUI.lastLocale, 'fr');
+    expect(adaptyUI.lastPreferredLocales, ['fr']);
     expect(controller.flowViewLocale, 'fr');
     expect(controller.errorMessage, isNull);
     expect(controller.isPresentingFlow, isFalse);
@@ -880,13 +880,13 @@ final class _FakeAdaptyService implements AppAdaptyService {
 
 final class _FakeAdaptyUIService implements AppAdaptyUIService {
   Future<AdaptyUIFlowView> Function()? createFlowViewHandler;
-  String? lastLocale;
+  List<String>? lastPreferredLocales;
   int createFlowViewCalls = 0;
 
   @override
-  Future<AdaptyUIFlowView> createFlowView({required AdaptyFlow flow, String? locale}) {
+  Future<AdaptyUIFlowView> createFlowView({required AdaptyFlow flow, required List<String> preferredLocales}) {
     createFlowViewCalls += 1;
-    lastLocale = locale;
+    lastPreferredLocales = preferredLocales;
     return createFlowViewHandler?.call() ?? Future<AdaptyUIFlowView>.error(UnimplementedError());
   }
 

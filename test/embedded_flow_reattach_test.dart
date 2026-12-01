@@ -92,6 +92,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: AdaptyUIFlowPlatformView(
           flow: _flow(),
+          preferredLocales: const [],
           onDidAppear: (view) => widgetEvents.add('appear:${view.id}'),
           onDidDisappear: (view) => widgetEvents.add('disappear:${view.id}'),
         ),

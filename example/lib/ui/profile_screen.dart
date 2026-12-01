@@ -153,7 +153,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 InfoRow(
                   title: 'Requested Locale',
-                  subtitle: controller.requestedFlowLocale ?? 'Default (en)',
+                  subtitle: controller.requestedFlowLocale ?? 'Flow default',
                   trailing: _chevron(context),
                   onTap: () => _showFlowLocaleDialog(context),
                 ),

@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
+import 'package:adapty_flutter/src/models/adapty_flow.dart' show AdaptyFlowJSONBuilder;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,8 +29,12 @@ const _cross = 'crossplatform/src/main/java/com/adapty/internal/crossplatform';
 final _flowViewDecoders =
     '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:23-25 as '
     'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no '
-    'product_purchase_parameters); ${repositoryRefs.android} $_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20, '
-    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38; $flowDecoders; the Flutter host on iOS also reads '
+    'product_purchase_parameters), localization_strategy: '
+    'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; ${repositoryRefs.android} '
+    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20, '
+    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, preferred_locales and localization_strategy: '
+    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, $_cross/ui/CreateFlowViewArgs.kt:22-32; $flowDecoders; '
+    'the Flutter host on iOS also reads '
     'flow.placement.developer_id and flow.variation_id for the error of a view that is not shown: '
     'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:232-241';
 
@@ -64,16 +69,25 @@ const _viewTypes = {
 };
 
 /// One case of the creation parameters of an embedded view: the widget, built once the contract runtime is in place,
-/// and the parameters it has to give on each platform, with the keys a native does not act on ([ignoredBy], JSON
-/// Pointer to the platforms that ignore the key).
+/// and the parameters it has to give on each platform it runs on ([platforms]), with the keys a native does not act on
+/// ([ignoredBy], JSON Pointer to the platforms that ignore the key).
 final class _ViewCase {
-  const _ViewCase(this.view, this.caseName, this.build, this.params, {this.ignoredBy = const {}, this.moreDecoders});
+  const _ViewCase(
+    this.view,
+    this.caseName,
+    this.build,
+    this.params, {
+    this.ignoredBy = const {},
+    this.moreDecoders,
+    this.platforms = ContractPlatform.values,
+  });
 
   final String view;
   final String caseName;
   final Future<Widget> Function() build;
   final Map<String, Object?> Function(ContractPlatform platform) params;
   final Map<String, Set<ContractPlatform>> ignoredBy;
+  final List<ContractPlatform> platforms;
 
   /// The native decoders of what only this case gives, if any.
   final String? moreDecoders;
@@ -86,13 +100,19 @@ final class _ViewCase {
 
   /// What the case has to give on each platform, with the decoders.
   Map<ContractPlatform, ExpectedCase> get expected => {
-    for (final platform in ContractPlatform.values) platform: (payload: params(platform), notes: decoders),
+    for (final platform in platforms) platform: (payload: params(platform), notes: decoders),
   };
 }
 
 Future<AdaptyFlow> _flow() => Adapty().getFlow(placementId: 'placement-id');
 
 Future<AdaptyOnboarding> _onboarding() => Adapty().getOnboarding(placementId: 'placement-id');
+
+/// The flow of the case [caseName] of `get_flow` on iOS, read as the SDK reads it.
+AdaptyFlow _iosFlow(String caseName) {
+  final payload = Corpus.load('.').fixture(CorpusKind.response, 'get_flow', caseName, ContractPlatform.ios)!.payload!;
+  return AdaptyFlowJSONBuilder.fromJsonValue((payload as Map<String, dynamic>)['success'] as Map<String, dynamic>);
+}
 
 const _safeAreaIgnored = {
   '/enable_safe_area_paddings': {ContractPlatform.ios},
@@ -102,8 +122,13 @@ final _cases = [
   _ViewCase(
     'flow_platform_view',
     'default',
-    () async => AdaptyUIFlowPlatformView(flow: await _flow()),
-    (platform) => {'flow': flowSentBack(platform), 'enable_safe_area_paddings': false},
+    () async => AdaptyUIFlowPlatformView(flow: await _flow(), preferredLocales: const []),
+    (platform) => {
+      'flow': flowSentBack(platform),
+      'preferred_locales': const <String>[],
+      'localization_strategy': const {'resolver': 'auto'},
+      'enable_safe_area_paddings': false,
+    },
     ignoredBy: _safeAreaIgnored,
   ),
   _ViewCase(
@@ -111,6 +136,7 @@ final _cases = [
     'product_purchase_parameters',
     () async => AdaptyUIFlowPlatformView(
       flow: await _flow(),
+      preferredLocales: const [],
       productPurchaseParams: {
         const AdaptyProductIdentifier(vendorProductId: 'com.app.yearly', adaptyProductId: 'adapty-yearly'):
             purchaseParameters,
@@ -118,6 +144,8 @@ final _cases = [
     ),
     (platform) => {
       'flow': flowSentBack(platform),
+      'preferred_locales': const <String>[],
+      'localization_strategy': const {'resolver': 'auto'},
       'enable_safe_area_paddings': false,
       'product_purchase_parameters': const {'adapty-yearly': purchaseParametersSent},
     },
@@ -131,7 +159,8 @@ final _cases = [
     'full',
     () async => AdaptyUIFlowPlatformView(
       flow: await _flow(),
-      locale: 'fr',
+      preferredLocales: const ['fr-CA', 'fr'],
+      localizationStrategy: AdaptyUILocalizationStrategy.system,
       customLayoutId: 'layout-2',
       androidEnableSafeArea: true,
       customTags: const {'USERNAME': 'John'},
@@ -156,7 +185,8 @@ final _cases = [
     ),
     (platform) => {
       'flow': flowSentBack(platform),
-      'locale': 'fr',
+      'preferred_locales': const ['fr-CA', 'fr'],
+      'localization_strategy': const {'resolver': 'system'},
       'custom_layout_id': 'layout-2',
       'enable_safe_area_paddings': true,
       'custom_tags': const {'USERNAME': 'John'},
@@ -185,6 +215,43 @@ final _cases = [
     },
     ignoredBy: _safeAreaIgnored,
     moreDecoders: _customAssetDecoders,
+  ),
+  _ViewCase(
+    'flow_platform_view',
+    'custom_strategy',
+    () async => AdaptyUIFlowPlatformView(
+      flow: await _flow(),
+      preferredLocales: const ['de'],
+      localizationStrategy: AdaptyUILocalizationStrategy.custom(
+        (preferredLocales, source) => null,
+        fallbackResolver: AdaptyUILocalizationResolver.legacy,
+      ),
+    ),
+    (platform) => {
+      'flow': flowSentBack(platform),
+      'preferred_locales': const ['de'],
+      // The id of the first resolver the contract runtime registers.
+      'localization_strategy': const {'resolver': 'legacy', 'custom_id': 'flutter_contract_0'},
+      'enable_safe_area_paddings': false,
+    },
+    ignoredBy: _safeAreaIgnored,
+  ),
+  // A flow with its localizations gives them back; iOS only, as Android drops them when it reads a flow.
+  _ViewCase(
+    'flow_platform_view',
+    'flow_locales',
+    () async => AdaptyUIFlowPlatformView(flow: _iosFlow('locales'), preferredLocales: const []),
+    (platform) => {
+      'flow': flowSentBack(platform, caseName: 'locales'),
+      'preferred_locales': const <String>[],
+      'localization_strategy': const {'resolver': 'auto'},
+      'enable_safe_area_paddings': false,
+    },
+    ignoredBy: _safeAreaIgnored,
+    moreDecoders:
+        'ui_schema.locales and default_locale: '
+        '${repositoryRefs.ios} Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67',
+    platforms: const [ContractPlatform.ios],
   ),
   _ViewCase(
     'onboarding_platform_view',
@@ -331,7 +398,7 @@ void main() {
         final properties = (schema.resolve(entry.pointer)! as Map<String, Object?>)['properties']! as Map;
         final given = {
           for (final c in _cases.where((c) => c.view == view))
-            for (final platform in ContractPlatform.values) ...c.params(platform).keys,
+            for (final platform in c.platforms) ...c.params(platform).keys,
         };
         expect(
           properties.keys.where((key) => key != 'method' && !given.contains(key)).toSet(),
@@ -344,7 +411,7 @@ void main() {
 
   group('each case', () {
     for (final c in _cases) {
-      for (final platform in ContractPlatform.values) {
+      for (final platform in c.platforms) {
         testWidgets('${c.name} on ${platform.name}', (tester) async {
           installContractRuntime(platform: platform);
           final fake = FakePlatformViews.install(tester);

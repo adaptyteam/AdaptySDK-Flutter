@@ -1111,7 +1111,8 @@ Future<AdaptyFlow> _publicFlow() => Adapty().getFlow(placementId: 'placement-id'
 Future<AdaptyPaywallProduct> _publicProduct() async =>
     (await Adapty().getPaywallProducts(flow: await _publicFlow())).first;
 
-Future<AdaptyUIFlowView> _publicFlowView() async => AdaptyUI().createFlowView(flow: await _publicFlow());
+Future<AdaptyUIFlowView> _publicFlowView() async =>
+    AdaptyUI().createFlowView(flow: await _publicFlow(), preferredLocales: const []);
 
 AdaptyPromotedProduct _promotedProduct() {
   final event = _payload(CorpusKind.event, 'did_receive_promoted_purchase', 'default', ios)! as Map<String, dynamic>;

@@ -685,7 +685,6 @@ sensitivity:
       - {kind: swap_type, path: '/flow/variations/0/variation_id'}
       - {kind: swap_type, path: '/flow/variations/0/web_purchase_url'}
       - {kind: swap_type, path: '/load_timeout'}
-      - {kind: swap_type, path: '/locale'}
       - {kind: swap_type, path: '/preload_products'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/is_offer_personalized'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params'}

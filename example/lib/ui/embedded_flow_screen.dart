@@ -56,7 +56,9 @@ class _EmbeddedFlowScreenState extends State<EmbeddedFlowScreen> {
           children: [
             AdaptyUIFlowPlatformView(
               flow: flow,
-              locale: widget.controller.requestedFlowLocale,
+              preferredLocales: widget.controller.requestedFlowLocale == null
+                  ? const []
+                  : [widget.controller.requestedFlowLocale!],
               androidEnableSafeArea: true,
               onDidAppear: widget.controller.recordFlowView,
               onDidPerformAction: (view, action) {

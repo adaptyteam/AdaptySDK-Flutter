@@ -74,7 +74,7 @@ Map<String, Object?> _answer(String method, ContractPlatform platform, {String c
   return _copy(payload['success'])! as Map<String, Object?>;
 }
 
-/// The flow of the default `get_flow` case of [platform] as it has to go back to the native side:
+/// The flow of the case [caseName] of `get_flow` on [platform] as it has to go back to the native side:
 /// as that native wrote it, except the keys it writes in a variation and never reads back there,
 /// which the SDK does not keep:
 /// - iOS: `response_created_at` of a variation (written with the placement of the variation,
@@ -83,8 +83,8 @@ Map<String, Object?> _answer(String method, ContractPlatform platform, {String c
 /// - Android: `timestamp` of a product of a variation (written from the backend product,
 ///   `$_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:53-75`; read into `BackendProduct.timestamp`,
 ///   `adapty/src/main/java/com/adapty/internal/utils/ProductMapper.kt:206`, which nothing uses).
-Map<String, Object?> _flowSentBack(ContractPlatform platform) {
-  final flow = _answer('get_flow', platform);
+Map<String, Object?> _flowSentBack(ContractPlatform platform, {String caseName = 'default'}) {
+  final flow = _answer('get_flow', platform, caseName: caseName);
   for (final variation in (flow['variations']! as List).cast<Map<String, Object?>>()) {
     switch (platform) {
       case ContractPlatform.ios:
@@ -264,7 +264,8 @@ Future<AdaptyFlow> _flow() => Adapty().getFlow(placementId: 'placement-id');
 
 Future<AdaptyPaywallProduct> _product() async => (await Adapty().getPaywallProducts(flow: await _flow())).first;
 
-Future<AdaptyUIFlowView> _flowView() async => AdaptyUI().createFlowView(flow: await _flow());
+Future<AdaptyUIFlowView> _flowView() async =>
+    AdaptyUI().createFlowView(flow: await _flow(), preferredLocales: const []);
 
 Future<AdaptyUIOnboardingView> _onboardingView() async =>
     AdaptyUI().createOnboardingView(onboarding: await Adapty().getOnboarding(placementId: 'placement-id'));
@@ -358,8 +359,11 @@ final _profileParametersDecoders =
     '$_androidRef $_handler:370-379, $_cross/entities.kt:105-107, adapty/src/main/java/com/adapty/models/AdaptyProfileParameters.kt:6-14';
 
 final _createFlowViewDecoders =
-    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no product_purchase_parameters); '
-    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38';
+    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no product_purchase_parameters), '
+    'localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; '
+    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
+    'preferred_locales and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, '
+    '$_cross/ui/CreateFlowViewArgs.kt:22-32';
 
 final _webPaywallDecoders =
     '$_iosRef $_plugin/Request.CreateWebPaywallUrl.swift:17-26, $_plugin/Request.OpenWebPaywall.swift:18-29, '
@@ -1476,7 +1480,13 @@ final List<ApiCall> apiCalls = [
   ApiCall('adapty_ui_create_flow_view', 'default', (rt) => _flowView(), {
     for (final platform in ContractPlatform.values)
       platform: SentRequest(
-        {'flow': _flowSentBack(platform), 'preload_products': false, 'enable_safe_area_paddings': true},
+        {
+          'flow': _flowSentBack(platform),
+          'preferred_locales': const <String>[],
+          'localization_strategy': const {'resolver': 'auto'},
+          'preload_products': false,
+          'enable_safe_area_paddings': true,
+        },
         source: '$_createFlowViewDecoders; $_flowDecoders',
         ignoredBy: const {
           '/enable_safe_area_paddings': {ios},
@@ -1488,7 +1498,8 @@ final List<ApiCall> apiCalls = [
     'full',
     (rt) async => AdaptyUI().createFlowView(
       flow: await _flow(),
-      locale: 'fr',
+      preferredLocales: const ['fr-CA', 'fr'],
+      localizationStrategy: AdaptyUILocalizationStrategy.system,
       customLayoutId: 'layout-2',
       loadTimeout: const Duration(milliseconds: 4500),
       preloadProducts: true,
@@ -1518,7 +1529,8 @@ final List<ApiCall> apiCalls = [
         platform: SentRequest(
           {
             'flow': _flowSentBack(platform),
-            'locale': 'fr',
+            'preferred_locales': const ['fr-CA', 'fr'],
+            'localization_strategy': const {'resolver': 'system'},
             'custom_layout_id': 'layout-2',
             'preload_products': true,
             'enable_safe_area_paddings': false,
@@ -1562,6 +1574,7 @@ final List<ApiCall> apiCalls = [
     'product_purchase_parameters',
     (rt) async => AdaptyUI().createFlowView(
       flow: await _flow(),
+      preferredLocales: const [],
       productPurchaseParams: {
         const AdaptyProductIdentifier(vendorProductId: 'com.app.yearly', adaptyProductId: 'adapty-yearly'):
             _purchaseParameters,
@@ -1572,6 +1585,8 @@ final List<ApiCall> apiCalls = [
         platform: SentRequest(
           {
             'flow': _flowSentBack(platform),
+            'preferred_locales': const <String>[],
+            'localization_strategy': const {'resolver': 'auto'},
             'preload_products': false,
             'enable_safe_area_paddings': true,
             'product_purchase_parameters': const {'adapty-yearly': _purchaseParametersSent},
@@ -1582,6 +1597,62 @@ final List<ApiCall> apiCalls = [
             '/product_purchase_parameters': {ios},
           },
         ),
+    },
+  ),
+  ApiCall(
+    'adapty_ui_create_flow_view',
+    'custom_strategy',
+    (rt) async => AdaptyUI().createFlowView(
+      flow: await _flow(),
+      preferredLocales: const ['de'],
+      localizationStrategy: AdaptyUILocalizationStrategy.custom(
+        (preferredLocales, source) => null,
+        fallbackResolver: AdaptyUILocalizationResolver.legacy,
+      ),
+    ),
+    {
+      for (final platform in ContractPlatform.values)
+        platform: SentRequest(
+          {
+            'flow': _flowSentBack(platform),
+            'preferred_locales': const ['de'],
+            // The id of the first resolver the contract runtime registers.
+            'localization_strategy': const {'resolver': 'legacy', 'custom_id': 'flutter_contract_0'},
+            'preload_products': false,
+            'enable_safe_area_paddings': true,
+          },
+          source: '$_createFlowViewDecoders; $_flowDecoders',
+          ignoredBy: const {
+            '/enable_safe_area_paddings': {ios},
+          },
+        ),
+    },
+  ),
+  // A flow with its localizations goes back with them; iOS only, as Android drops them when it reads a flow (the
+  // not_written rows of ui_schema.locales and ui_schema.default_locale in contract/coverage_exceptions.yaml).
+  ApiCall(
+    'adapty_ui_create_flow_view',
+    'flow_locales',
+    (rt) async {
+      rt.native.respond('get_flow', 'locales');
+      await AdaptyUI().createFlowView(flow: await _flow(), preferredLocales: const []);
+    },
+    {
+      ios: SentRequest(
+        {
+          'flow': _flowSentBack(ios, caseName: 'locales'),
+          'preferred_locales': const <String>[],
+          'localization_strategy': const {'resolver': 'auto'},
+          'preload_products': false,
+          'enable_safe_area_paddings': true,
+        },
+        source:
+            '$_createFlowViewDecoders; $_flowDecoders; ui_schema.locales and default_locale: '
+            '$_iosRef Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67',
+        ignoredBy: const {
+          '/enable_safe_area_paddings': {ios},
+        },
+      ),
     },
   ),
   ApiCall(
@@ -1852,8 +1923,9 @@ final _openUrlDecoders = _decoders(
 /// Android skips (`AdaptyCustomAssetTypeAdapterFactory.kt:95-99`).
 const onePixelPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
-/// The flow of the default `get_flow` case of [platform] as it has to go back to the native side.
-Map<String, Object?> flowSentBack(ContractPlatform platform) => _flowSentBack(platform);
+/// The flow of the case [caseName] of `get_flow` on [platform] as it has to go back to the native side.
+Map<String, Object?> flowSentBack(ContractPlatform platform, {String caseName = 'default'}) =>
+    _flowSentBack(platform, caseName: caseName);
 
 /// The onboarding of the default `get_onboarding` case of [platform] as it has to go back to the native side.
 Map<String, Object?> onboardingSentBack(ContractPlatform platform) => _answer('get_onboarding', platform);

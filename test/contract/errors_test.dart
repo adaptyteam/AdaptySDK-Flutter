@@ -259,7 +259,10 @@ void main() {
     test('an unknown action of a dialog is the primary one', () async {
       final rt = installContractRuntime(platform: ios);
       rt.native.respond('adapty_ui_show_dialog', 'unknown_action');
-      final view = await AdaptyUI().createFlowView(flow: await Adapty().getFlow(placementId: 'placement-id'));
+      final view = await AdaptyUI().createFlowView(
+        flow: await Adapty().getFlow(placementId: 'placement-id'),
+        preferredLocales: const [],
+      );
 
       final action = await view.showDialog(title: 'Title', content: 'Content', primaryActionTitle: 'OK');
 

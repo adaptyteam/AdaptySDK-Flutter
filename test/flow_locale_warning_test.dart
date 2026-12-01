@@ -66,7 +66,7 @@ void main() {
           AdaptyLogLevel.warn,
           'Adapty.$name(locale: "en"): the locale is ignored for flows. '
               'Since Adapty SDK 4.0.0 a flow is localized when its view is built — '
-              'pass the locale to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
+              'pass preferredLocales to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
         ),
       ]);
     });

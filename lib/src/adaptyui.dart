@@ -103,11 +103,14 @@ class AdaptyUI {
   ///
   /// **Parameters**
   /// - [flow]: an [AdaptyFlow] object, for which you are trying to get a controller.
-  /// - [locale]: the identifier of the localization to render the flow with, e.g. `en`, `es`, `fr`.
-  /// If you don't pass it, the view is rendered in `en`, falling back to the flow's default
-  /// localization when the flow has no `en`. Asking for a localization the flow does not have
-  /// falls back to the flow default as well, without an error. Strings missing from the chosen
-  /// localization are filled in from the default one.
+  /// - [preferredLocales]: the locales to show the flow in, most preferred first, such as `['pt-BR', 'en']`.
+  /// [localizationStrategy] matches them to the localizations of the flow. With `[]` the flow is shown in its
+  /// default localization. To follow the languages of the device, pass
+  /// `WidgetsBinding.instance.platformDispatcher.locales.map((l) => l.toLanguageTag()).toList()`; to follow the
+  /// language of your app, `[Localizations.localeOf(context).toLanguageTag()]`; to show English when the flow has it,
+  /// `['en']`. Strings missing from the chosen localization are filled in from the default one.
+  /// - [localizationStrategy]: how [preferredLocales] are matched to the localizations of the flow;
+  /// [AdaptyUILocalizationStrategy.auto] by default. A custom resolver is asked while this call runs.
   /// - [customLayoutId]: the custom ID of a grid configured for this flow in the Adapty Flow Builder,
   /// to render instead of the grid selected automatically for the current device. Pass `null` to keep the
   /// automatic selection. The ID is matched exactly as given; an unknown ID fails with an [AdaptyError].
@@ -128,7 +131,8 @@ class AdaptyUI {
   /// - an [AdaptyUIFlowView] object, representing the requested flow screen.
   Future<AdaptyUIFlowView> createFlowView({
     required AdaptyFlow flow,
-    String? locale,
+    required List<String> preferredLocales,
+    AdaptyUILocalizationStrategy localizationStrategy = AdaptyUILocalizationStrategy.auto,
     String? customLayoutId,
     Duration? loadTimeout,
     bool preloadProducts = false,
@@ -154,32 +158,46 @@ class AdaptyUI {
       }
     }).toList();
 
-    return Adapty()._invokeMethod<AdaptyUIFlowView>(
-      NativeMethod.createFlowView,
-      (data) {
-        final viewMap = data as Map<String, dynamic>;
-        return AdaptyUIFlowViewJSONBuilder.fromJsonValue(viewMap);
-      },
-      {
-        Argument.flow: flow.jsonValue,
-        if (locale != null) Argument.locale: locale,
-        if (customLayoutId != null) Argument.customLayoutId: customLayoutId,
-        Argument.preloadProducts: preloadProducts,
-        Argument.enableSafeAreaPaddings: androidEnableSafeArea,
-        if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
-        if (customTags != null) Argument.customTags: customTags,
-        if (customTimers != null)
-          Argument.customTimers: customTimers.map((key, value) => MapEntry(
-                key,
-                value.toAdaptyValidString(),
-              )),
-        if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
-        if (productPurchaseParams != null)
-          Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
-            productPurchaseParams,
+    // The native side asks a custom resolver only while the view is being created.
+    final resolvers = AdaptyRuntime.current.ui.localizationResolvers;
+    String? resolverId;
+    try {
+      final customResolver = localizationStrategy.customResolver;
+      if (customResolver != null) resolverId = resolvers.register(customResolver);
+
+      return await Adapty()._invokeMethod<AdaptyUIFlowView>(
+        NativeMethod.createFlowView,
+        (data) {
+          final viewMap = data as Map<String, dynamic>;
+          return AdaptyUIFlowViewJSONBuilder.fromJsonValue(viewMap);
+        },
+        {
+          Argument.flow: flow.jsonValue,
+          ...flowViewLocalizationArguments(
+            preferredLocales: preferredLocales,
+            strategy: localizationStrategy,
+            resolverId: resolverId,
           ),
-      },
-    );
+          if (customLayoutId != null) Argument.customLayoutId: customLayoutId,
+          Argument.preloadProducts: preloadProducts,
+          Argument.enableSafeAreaPaddings: androidEnableSafeArea,
+          if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
+          if (customTags != null) Argument.customTags: customTags,
+          if (customTimers != null)
+            Argument.customTimers: customTimers.map((key, value) => MapEntry(
+                  key,
+                  value.toAdaptyValidString(),
+                )),
+          if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
+          if (productPurchaseParams != null)
+            Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
+              productPurchaseParams,
+            ),
+        },
+      );
+    } finally {
+      if (resolverId != null) resolvers.unregister(resolverId);
+    }
   }
 
   @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')

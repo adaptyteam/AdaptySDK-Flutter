@@ -247,7 +247,10 @@ class AppController extends ChangeNotifier {
       final currentFlow = flow ?? await _adapty.getFlow(placementId: AppConstants.placementId);
       flow = currentFlow;
 
-      final view = await _adaptyUI.createFlowView(flow: currentFlow, locale: requestedFlowLocale);
+      final view = await _adaptyUI.createFlowView(
+        flow: currentFlow,
+        preferredLocales: requestedFlowLocale == null ? const [] : [requestedFlowLocale!],
+      );
       recordFlowView(view);
       final observer = _ModalFlowObserver(
         viewId: view.id,
