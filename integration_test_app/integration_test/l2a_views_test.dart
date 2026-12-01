@@ -13,10 +13,10 @@ import 'support/l2a_probe.dart';
 /// Creates each embedded view of the corpus before activation, one test per view, and checks that the native
 /// side takes its creation params. iOS reports a flow view it cannot build as an event; before activation a
 /// flow view whose params decode fails as AdaptyUI not activated (4003), with the id of the view and the placement
-/// and variation of the flow in its params, which the plugin reads itself. On Android a flow view whose params
-/// parse asks for its configuration, which fails before activation as the SDK not activated (20), and reports
-/// that once as an event of the view, with the id, placement and variation of the view, and never again after the
-/// view is removed; an onboarding view reports nothing there.
+/// and variation of the flow in its params, which the plugin reads itself, and nothing after the view is removed.
+/// On Android a flow view whose params parse asks for its configuration, which fails before activation as the SDK
+/// not activated (20), and reports that once as an event of the view, with the id, placement and variation of the
+/// view, and never again after the view is removed; an onboarding view reports nothing there.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -102,6 +102,13 @@ void main() {
           'placement_id': (flow['placement']! as Map<String, Object?>)['developer_id'],
           'variation_id': flow['variation_id'],
         }, reason: '${view.id}: the event of the view carries its id, placement and variation');
+        // A removed view sends nothing, as on Android: no event arrives in the window after the removal.
+        final afterRemoval = [for (final e in events.skip(received.length)) '${e.method} ${e.arguments}'];
+        expect(
+          afterRemoval,
+          isEmpty,
+          reason: '${view.id}: the flow view reports something after its removal: $afterRemoval',
+        );
       }
       if (!Platform.isIOS) {
         // Every event from the creation of the view to the end of the window after its removal.
