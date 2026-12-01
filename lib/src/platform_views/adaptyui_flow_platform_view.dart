@@ -27,7 +27,8 @@ import '../models/custom_assets/adaptyui_custom_assets.dart';
 ///
 /// Flows require iOS 16 or later. When the flow can't be shown, the widget stays empty and reports
 /// the error to [onDidReceiveError] and to the observer set with [AdaptyUI.setFlowsEventsObserver]:
-/// show your own content instead.
+/// show your own content instead. A widget removed while its flow is loading reports nothing, neither
+/// an appear nor an error.
 ///
 /// On Android, show the widget in an activity that extends `FlutterFragmentActivity`. In an
 /// activity that can't host the flow, such as the plain `FlutterActivity` of the Flutter template,
@@ -142,6 +143,7 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// time its view appears while they are missing.
   final void Function(AdaptyUIFlowView, AdaptyError)? onDidFailLoadingProducts;
   final void Function(AdaptyUIFlowView, AdaptyPaywallProduct?, AdaptyError?)? onDidFinishWebPaymentNavigation;
+
   /// Called when the flow emits an analytic event, with the event's name and parameters. Read
   /// numeric parameters as `num`: a whole number can arrive as `int`.
   final void Function(AdaptyUIFlowView, String, Map<String, dynamic>)? onDidReceiveAnalyticEvent;
@@ -205,16 +207,10 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
     Argument.enableSafeAreaPaddings: androidEnableSafeArea,
     if (customTags != null) Argument.customTags: customTags,
     if (customTimers != null)
-      Argument.customTimers: customTimers.map((key, value) => MapEntry(
-            key,
-            value.toAdaptyValidString(),
-          )),
+      Argument.customTimers: customTimers.map((key, value) => MapEntry(key, value.toAdaptyValidString())),
     if (customAssets != null)
       Argument.customAssets: customAssets.entries
-          .map((entry) => {
-                Argument.id: entry.key,
-                ...entry.value.jsonValue,
-              })
+          .map((entry) => {Argument.id: entry.key, ...entry.value.jsonValue})
           .toList(),
     if (productPurchaseParams != null)
       Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
@@ -318,30 +314,34 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
   bool get handlesActions => widget.onDidPerformAction != null;
 
   @override
-  void flowViewDidPerformAction(AdaptyUIFlowView view, AdaptyUIAction action) => widget.onDidPerformAction?.call(view, action);
+  void flowViewDidPerformAction(AdaptyUIFlowView view, AdaptyUIAction action) =>
+      widget.onDidPerformAction?.call(view, action);
 
   @override
-  void flowViewDidSelectProduct(AdaptyUIFlowView view, String productId) => widget.onDidSelectProduct?.call(view, productId);
+  void flowViewDidSelectProduct(AdaptyUIFlowView view, String productId) =>
+      widget.onDidSelectProduct?.call(view, productId);
 
   @override
-  void flowViewDidStartPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product) => widget.onDidStartPurchase?.call(view, product);
+  void flowViewDidStartPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product) =>
+      widget.onDidStartPurchase?.call(view, product);
 
   @override
   void flowViewDidFinishPurchase(
     AdaptyUIFlowView view,
     AdaptyPaywallProduct product,
     AdaptyPurchaseResult purchaseResult,
-  ) =>
-      widget.onDidFinishPurchase?.call(view, product, purchaseResult);
+  ) => widget.onDidFinishPurchase?.call(view, product, purchaseResult);
 
   @override
-  void flowViewDidFailPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product, AdaptyError error) => widget.onDidFailPurchase?.call(view, product, error);
+  void flowViewDidFailPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product, AdaptyError error) =>
+      widget.onDidFailPurchase?.call(view, product, error);
 
   @override
   void flowViewDidStartRestore(AdaptyUIFlowView view) => widget.onDidStartRestore?.call(view);
 
   @override
-  void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) => widget.onDidFinishRestore?.call(view, profile);
+  void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) =>
+      widget.onDidFinishRestore?.call(view, profile);
 
   @override
   void flowViewDidFailRestore(AdaptyUIFlowView view, AdaptyError error) => widget.onDidFailRestore?.call(view, error);
@@ -350,15 +350,15 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
   void flowViewDidReceiveError(AdaptyUIFlowView view, AdaptyError error) => widget.onDidReceiveError?.call(view, error);
 
   @override
-  void flowViewDidFailLoadingProducts(AdaptyUIFlowView view, AdaptyError error) => widget.onDidFailLoadingProducts?.call(view, error);
+  void flowViewDidFailLoadingProducts(AdaptyUIFlowView view, AdaptyError error) =>
+      widget.onDidFailLoadingProducts?.call(view, error);
 
   @override
   void flowViewDidFinishWebPaymentNavigation(
     AdaptyUIFlowView view,
     AdaptyPaywallProduct? product,
     AdaptyError? error,
-  ) =>
-      widget.onDidFinishWebPaymentNavigation?.call(view, product, error);
+  ) => widget.onDidFinishWebPaymentNavigation?.call(view, product, error);
 
   @override
   void flowViewDidReceiveAnalyticEvent(AdaptyUIFlowView view, String name, Map<String, dynamic> params) =>

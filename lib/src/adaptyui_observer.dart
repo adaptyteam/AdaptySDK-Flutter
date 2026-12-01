@@ -18,9 +18,11 @@ abstract class AdaptyUIFlowsEventsObserver {
   /// This method is invoked when the flow view was presented. On iOS, it is invoked again for a
   /// flow created by [AdaptyUI.createFlowView] when, for example, the in-app browser opened over
   /// it closes. For a flow shown by [AdaptyUIFlowPlatformView], it is invoked when the flow has
-  /// loaded into the widget, whether or not the widget is on screen at that moment, and on Android
-  /// again each time the widget's native view is detached from the window and attached again, for
-  /// example when the app's Flutter view is recreated in the same activity.
+  /// loaded into the widget, whether or not the widget is on screen at that moment, but not when
+  /// the widget was removed before its flow loaded: that flow is not shown and this method is not
+  /// invoked for it. On Android, it is invoked again each time the widget's native view is detached
+  /// from the window and attached again, for example when the app's Flutter view is recreated in
+  /// the same activity.
   ///
   /// **Parameters**
   /// - [view]: an [AdaptyUIFlowView] within which the event occurred.
@@ -140,8 +142,9 @@ abstract class AdaptyUIFlowsEventsObserver {
   /// native SDK only logs it.
   ///
   /// It is also invoked, on both platforms, when an [AdaptyUIFlowPlatformView] can't show its flow
-  /// (see [AdaptyUIFlowPlatformView.onDidReceiveError] for the codes), possibly after the widget is
-  /// removed; [AdaptyUIFlowView.dismiss] fails for that view.
+  /// (see [AdaptyUIFlowPlatformView.onDidReceiveError] for the codes); [AdaptyUIFlowView.dismiss]
+  /// fails for that view. If the widget is removed while its flow is still loading, the failure is
+  /// not reported, except for a load that ends in the same frame as the removal.
   ///
   /// **Parameters**
   /// - [view]: an [AdaptyUIFlowView] within which the event occurred.
@@ -186,33 +189,15 @@ abstract class AdaptyUIFlowsEventsObserver {
 
 @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
 abstract class AdaptyUIOnboardingsEventsObserver {
-  void onboardingViewDidFinishLoading(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-  ) {}
+  void onboardingViewDidFinishLoading(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta) {}
 
-  void onboardingViewDidFailWithError(
-    AdaptyUIOnboardingView view,
-    AdaptyError error,
-  ) {}
+  void onboardingViewDidFailWithError(AdaptyUIOnboardingView view, AdaptyError error) {}
 
-  void onboardingViewOnCloseAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnCloseAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
-  void onboardingViewOnPaywallAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnPaywallAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
-  void onboardingViewOnCustomAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnCustomAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
   void onboardingViewOnStateUpdatedAction(
     AdaptyUIOnboardingView view,
