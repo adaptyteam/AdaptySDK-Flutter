@@ -22,6 +22,9 @@ final class AdaptyUILocalizationStrategy {
 
   /// Looks only at the first preferred locale and drops its trailing subtags, so that, for example, `en-GB` finds
   /// the localization `en`.
+  ///
+  /// The locale is lowercased first and compared with the localization ids exactly as written, so an id with
+  /// upper-case letters, such as `pt-BR`, is not found; use [system] for such flows.
   static const legacy = AdaptyUILocalizationStrategy._(AdaptyUILocalizationResolver.legacy, null);
 
   /// Lets your code choose the localization.
@@ -62,6 +65,9 @@ enum AdaptyUILocalizationResolver {
   system,
 
   /// Looks only at the first preferred locale and drops its trailing subtags (`en-GB` finds `en`).
+  ///
+  /// The locale is lowercased first and compared with the localization ids exactly as written, so an id with
+  /// upper-case letters, such as `pt-BR`, is not found; use [system] for such flows.
   legacy,
 }
 
