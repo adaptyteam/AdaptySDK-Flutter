@@ -23,12 +23,12 @@ const _cross = 'crossplatform/src/main/java/com/adapty/internal/crossplatform';
 
 final _permissionDecoders =
     '${repositoryRefs.ios} $_plugin/Request.FlowViewDidAnswerPermission.swift:12-28 (status and detail, matched by '
-    'event_id); ${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:564-574, $_cross/entities.kt:109 (event_id and status '
+    'event_id); ${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:569-579, $_cross/entities.kt:109 (event_id and status '
     'required)';
 
 String _observerDecoders(String request, int line) =>
     '${repositoryRefs.ios} $_plugin/Request.$request.swift:12-16 (event_id); '
-    '${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:$line, :600 (event_id required)';
+    '${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:$line, :617 (event_id required)';
 
 final class _Handler extends AdaptyUISystemRequestsHandler {
   _Handler(this.result);
@@ -139,13 +139,13 @@ final _runs = [
         method: 'observer_purchase_did_start',
         caseName: 'default',
         arguments: {'event_id': 'e1'},
-        source: _observerDecoders('ObserverPurchaseDidStart', 576),
+        source: _observerDecoders('ObserverPurchaseDidStart', 593),
       ),
       (
         method: 'observer_purchase_did_finish',
         caseName: 'default',
         arguments: {'event_id': 'e1'},
-        source: _observerDecoders('ObserverPurchaseDidFinish', 582),
+        source: _observerDecoders('ObserverPurchaseDidFinish', 599),
       ),
     ],
   ),
@@ -161,13 +161,13 @@ final _runs = [
         method: 'observer_restore_did_start',
         caseName: 'default',
         arguments: {'event_id': 'e2'},
-        source: _observerDecoders('ObserverRestoreDidStart', 588),
+        source: _observerDecoders('ObserverRestoreDidStart', 605),
       ),
       (
         method: 'observer_restore_did_finish',
         caseName: 'default',
         arguments: {'event_id': 'e2'},
-        source: _observerDecoders('ObserverRestoreDidFinish', 594),
+        source: _observerDecoders('ObserverRestoreDidFinish', 611),
       ),
     ],
   ),

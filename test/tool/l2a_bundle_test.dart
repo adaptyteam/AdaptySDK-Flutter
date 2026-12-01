@@ -20,7 +20,7 @@ const _denylistPath = 'integration_test_app/l2a_denylist.yaml';
 final _nativeRefs = NativeRefs.of(ContractSource.load('.'));
 final _iosSource = '${_nativeRefs.ios} Sources.AdaptyPlugin/AdaptyJsonData/AdaptyPlugin+AdaptyJsonData.swift:44';
 final _androidSource =
-    '${_nativeRefs.android} crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:696';
+    '${_nativeRefs.android} crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:713';
 
 /// The version of the crossplatform library of the contract record, as `probed.android` names it.
 final _androidVersion = _nativeRefs.android.substring('android@'.length);
