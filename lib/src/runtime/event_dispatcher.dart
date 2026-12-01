@@ -14,6 +14,7 @@ import '../models/adapty_promoted_product.dart';
 import '../models/adapty_purchase_result.dart';
 import '../models/adaptyui/adaptyui_action.dart';
 import '../models/adaptyui/adaptyui_flow_view.dart';
+import '../models/adaptyui/adaptyui_localization_strategy.dart';
 import '../models/adaptyui/adaptyui_onboarding_meta.dart';
 import '../models/adaptyui/adaptyui_onboarding_state_updated_params.dart';
 import '../models/adaptyui/adaptyui_onboarding_view.dart';
@@ -213,6 +214,8 @@ final class AdaptyEventDispatcher {
             );
           }
         });
+      case NativeEvent.flowViewDidAskLocalization:
+        return _answerLocalization(rt, eventName, arguments);
       case NativeEvent.flowViewDidRequestAppReview:
         final view = decodeView();
         final handler = rt.ui.systemRequestsHandler;
@@ -382,6 +385,113 @@ final class AdaptyEventDispatcher {
 
   Future<void> _completePromotedPurchase(AdaptyPromotedProduct product) async {
     await Adapty().makePromotedPurchase(product: product);
+  }
+
+  /// Answers the request of a flow view being created for the localization its custom resolver chooses.
+  ///
+  /// The request can reach every Flutter engine of the app and every runtime, so only the runtime that owns the
+  /// resolver id answers it (`AdaptyUILocalizationResolvers.owns`); another one stays silent, and the native side falls
+  /// back after its timeout. An owned request is always answered: with the choice of the resolver, or without a result
+  /// when the resolver is gone, returns null or throws, or the request can't be read. A request whose `resolver_id`
+  /// can't be read is not answered, since nothing tells whose it is. There is no timeout here: the native side stops
+  /// waiting after 2 seconds and ignores a later answer.
+  Future<void> _answerLocalization(AdaptyRuntime rt, String eventName, Map<String, dynamic> arguments) async {
+    // Without a readable event_id there is nothing to answer: the failure goes to the catch-all.
+    final eventId = arguments[Argument.eventId] as String;
+    final resolvers = rt.ui.localizationResolvers;
+
+    void reportUnreadable(Object error, StackTrace stack) => rt.diagnostics.errorSink.report(
+      AdaptyInternalErrorRecord(
+        AdaptyInternalErrorKind.eventDecodeFailed,
+        error,
+        stack: stack,
+        context: eventName,
+        correlationId: eventId,
+      ),
+    );
+
+    // The resolver id is read on its own, first: it tells whether the request is this runtime's to answer, also when
+    // the rest of it can't be read.
+    final String resolverId;
+    try {
+      resolverId = arguments[Argument.resolverId] as String;
+    } catch (e, s) {
+      reportUnreadable(e, s);
+      return;
+    }
+
+    final List<String> preferredLocales;
+    final AdaptyUILocalizationSource source;
+    try {
+      preferredLocales = List.unmodifiable((arguments[Argument.preferredLocales] as List).map((e) => e as String));
+      source = AdaptyUILocalizationSourceJSONBuilder.fromJsonValue(arguments);
+    } catch (e, s) {
+      reportUnreadable(e, s);
+      if (resolvers.owns(resolverId)) await _sendLocalizationAnswer(rt, eventId, null);
+      return;
+    }
+
+    if (!resolvers.owns(resolverId)) {
+      AdaptyLogger.write(
+        AdaptyLogLevel.verbose,
+        'Localization request $eventId for resolver $resolverId: not a resolver of this runtime; left to its owner.',
+      );
+      return;
+    }
+
+    String? result;
+    final resolver = resolvers.resolverFor(resolverId);
+    if (resolver == null) {
+      AdaptyLogger.write(
+        AdaptyLogLevel.warn,
+        'Localization request $eventId for resolver $resolverId, which is no longer registered (its view was created '
+        'or its widget removed); answering without a choice, so the fallback resolver chooses.',
+      );
+    } else {
+      try {
+        result = await resolver(preferredLocales, source);
+      } catch (e, s) {
+        rt.diagnostics.errorSink.report(
+          AdaptyInternalErrorRecord(
+            AdaptyInternalErrorKind.handlerThrew,
+            e,
+            stack: s,
+            context: eventName,
+            correlationId: eventId,
+          ),
+        );
+      }
+      if (result != null && !source.locales.contains(result) && result != source.defaultLocale) {
+        AdaptyLogger.write(
+          AdaptyLogLevel.warn,
+          "The custom localization resolver $resolverId chose '$result', which is not a localization of the flow "
+          '(${source.locales}); the native side ignores it and the fallback resolver chooses.',
+        );
+      }
+    }
+
+    await _sendLocalizationAnswer(rt, eventId, result);
+  }
+
+  /// Sends the answer to the localization request [eventId]: [result], or no result to let the fallback resolver
+  /// choose. A failure is reported to the error sink of [rt].
+  Future<void> _sendLocalizationAnswer(AdaptyRuntime rt, String eventId, String? result) async {
+    try {
+      await adaptyInvoke<void>(rt, NativeEventResponse.flowViewDidAnswerLocalization, (_) => null, {
+        Argument.eventId: eventId,
+        if (result != null) Argument.result: result,
+      });
+    } catch (e, s) {
+      rt.diagnostics.errorSink.report(
+        AdaptyInternalErrorRecord(
+          AdaptyInternalErrorKind.replyFailed,
+          e,
+          stack: s,
+          context: NativeEventResponse.flowViewDidAnswerLocalization.wireName,
+          correlationId: eventId,
+        ),
+      );
+    }
   }
 
   /// An Observer mode event that can't be read reaches no resolver, so nothing would ever answer it; the record keeps

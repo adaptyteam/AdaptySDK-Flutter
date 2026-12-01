@@ -745,6 +745,7 @@ void main() {
 
     test('the answers to events are the requests of the contract that require an event id', () {
       expect(eventAnswerMethods(ContractSchema.load('.')), {
+        'flow_view_did_answer_localization',
         'flow_view_did_answer_permission',
         'observer_purchase_did_start',
         'observer_purchase_did_finish',
