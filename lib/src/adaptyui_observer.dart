@@ -189,15 +189,33 @@ abstract class AdaptyUIFlowsEventsObserver {
 
 @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
 abstract class AdaptyUIOnboardingsEventsObserver {
-  void onboardingViewDidFinishLoading(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta) {}
+  void onboardingViewDidFinishLoading(
+    AdaptyUIOnboardingView view,
+    AdaptyUIOnboardingMeta meta,
+  ) {}
 
-  void onboardingViewDidFailWithError(AdaptyUIOnboardingView view, AdaptyError error) {}
+  void onboardingViewDidFailWithError(
+    AdaptyUIOnboardingView view,
+    AdaptyError error,
+  ) {}
 
-  void onboardingViewOnCloseAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
+  void onboardingViewOnCloseAction(
+    AdaptyUIOnboardingView view,
+    AdaptyUIOnboardingMeta meta,
+    String actionId,
+  ) {}
 
-  void onboardingViewOnPaywallAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
+  void onboardingViewOnPaywallAction(
+    AdaptyUIOnboardingView view,
+    AdaptyUIOnboardingMeta meta,
+    String actionId,
+  ) {}
 
-  void onboardingViewOnCustomAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
+  void onboardingViewOnCustomAction(
+    AdaptyUIOnboardingView view,
+    AdaptyUIOnboardingMeta meta,
+    String actionId,
+  ) {}
 
   void onboardingViewOnStateUpdatedAction(
     AdaptyUIOnboardingView view,
