@@ -1,0 +1,85 @@
+import 'dart:async' show FutureOr;
+
+import 'package:meta/meta.dart' show immutable;
+
+part '../private/adaptyui_localization_strategy_json_builder.dart';
+
+/// How a flow chooses the localization to show from `preferredLocales`.
+///
+/// `preferredLocales` is the list of locales the user prefers, most preferred first. The flow has its own list of
+/// localizations; the strategy matches the one to the other.
+@immutable
+final class AdaptyUILocalizationStrategy {
+  /// Uses [AdaptyUILocalizationResolver.legacy] for flows made in the legacy Paywall Builder and
+  /// [AdaptyUILocalizationResolver.system] for all other flows. This is the default.
+  static const auto = AdaptyUILocalizationStrategy._(AdaptyUILocalizationResolver.auto, null);
+
+  /// Matches the whole list of preferred locales the way the platform matches the localizations of an app, so that,
+  /// for example, `pt-BR` finds the localization `pt`.
+  static const system = AdaptyUILocalizationStrategy._(AdaptyUILocalizationResolver.system, null);
+
+  /// Looks only at the first preferred locale and drops its trailing subtags, so that, for example, `en-GB` finds
+  /// the localization `en`.
+  static const legacy = AdaptyUILocalizationStrategy._(AdaptyUILocalizationResolver.legacy, null);
+
+  /// Lets your code choose the localization.
+  ///
+  /// [resolver] receives the preferred locales and the [AdaptyUILocalizationSource] of the flow, and returns the id of
+  /// one of `source.locales`, or `null` to leave the choice to [fallbackResolver]. An exception counts as `null`.
+  ///
+  /// The resolver is asked while the flow view is being created, and only when the flow has more than one
+  /// localization. It must answer within 2 seconds: after that, [fallbackResolver] chooses.
+  ///
+  /// With several Flutter engines, on Android every engine that activated Adapty receives the request; only the engine
+  /// that created the view answers, so its resolver is used. On Android, a Flutter engine that attaches while a view
+  /// is being created makes the request fall back.
+  const AdaptyUILocalizationStrategy.custom(
+    AdaptyUICustomLocalizationResolver resolver, {
+    AdaptyUILocalizationResolver fallbackResolver = AdaptyUILocalizationResolver.auto,
+  }) : _resolver = fallbackResolver,
+       _customResolver = resolver;
+
+  const AdaptyUILocalizationStrategy._(this._resolver, this._customResolver);
+
+  final AdaptyUILocalizationResolver _resolver;
+  final AdaptyUICustomLocalizationResolver? _customResolver;
+
+  @override
+  String toString() => _customResolver == null
+      ? 'AdaptyUILocalizationStrategy.${_resolver.name}'
+      : 'AdaptyUILocalizationStrategy.custom(fallbackResolver: ${_resolver.name})';
+}
+
+/// A built-in way to match the preferred locales to the localizations of a flow.
+enum AdaptyUILocalizationResolver {
+  /// [legacy] for flows made in the legacy Paywall Builder, [system] otherwise.
+  auto,
+
+  /// Matches the whole list of preferred locales the way the platform matches app localizations (`pt-BR` finds `pt`).
+  system,
+
+  /// Looks only at the first preferred locale and drops its trailing subtags (`en-GB` finds `en`).
+  legacy,
+}
+
+/// The localizations a flow offers, as given to an [AdaptyUICustomLocalizationResolver].
+@immutable
+final class AdaptyUILocalizationSource {
+  /// Creates a source, for example to test a custom resolver.
+  const AdaptyUILocalizationSource({required this.locales, this.defaultLocale});
+
+  /// The ids of the localizations of the flow. The order is not specified.
+  final List<String> locales;
+
+  /// The id of the default localization of the flow; `null` when the flow does not name one.
+  final String? defaultLocale;
+}
+
+/// Chooses the localization of a flow.
+///
+/// Returns one of `source.locales`, or `null` to leave the choice to the fallback resolver of the strategy. It is
+/// asked only when the flow has more than one localization, and must answer within 2 seconds. An exception counts as
+/// `null`. An empty `preferredLocales` selects the default localization of the flow, and the resolver is still asked
+/// when the flow has a choice.
+typedef AdaptyUICustomLocalizationResolver =
+    FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);

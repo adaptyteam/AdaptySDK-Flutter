@@ -9693,6 +9693,206 @@
             "isDeprecated": false,
             "isExperimental": false,
             "isStatic": false,
+            "name": "custom",
+            "parameters": [
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": false,
+                "isRequired": true,
+                "name": "resolver",
+                "typeName": "FutureOr<String?> Function(List<String>, AdaptyUILocalizationSource)"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
+                "name": "fallbackResolver",
+                "typeName": "AdaptyUILocalizationResolver"
+              }
+            ],
+            "returnTypeName": "AdaptyUILocalizationStrategy",
+            "type": "constructor",
+            "typeParameterNames": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "auto",
+            "typeName": "AdaptyUILocalizationStrategy"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "system",
+            "typeName": "AdaptyUILocalizationStrategy"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "legacy",
+            "typeName": "AdaptyUILocalizationStrategy"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyUILocalizationStrategy",
+        "superTypeNames": [
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "auto",
+            "typeName": "AdaptyUILocalizationResolver"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "system",
+            "typeName": "AdaptyUILocalizationResolver"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "legacy",
+            "typeName": "AdaptyUILocalizationResolver"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "values",
+            "typeName": "List<AdaptyUILocalizationResolver>"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyUILocalizationResolver",
+        "superTypeNames": [
+          "Enum",
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "name": "new",
+            "parameters": [
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": true,
+                "name": "locales",
+                "typeName": "List<String>"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
+                "name": "defaultLocale",
+                "typeName": "String?"
+              }
+            ],
+            "returnTypeName": "AdaptyUILocalizationSource",
+            "type": "constructor",
+            "typeParameterNames": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "locales",
+            "typeName": "List<String>"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "defaultLocale",
+            "typeName": "String?"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyUILocalizationSource",
+        "superTypeNames": [
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
             "name": "new",
             "parameters": [
               {
@@ -10461,6 +10661,16 @@
     "semantics": [
       "containsPlatformConstraints"
     ],
-    "typeAliasDeclarations": []
+    "typeAliasDeclarations": [
+      {
+        "aliasedTypeName": "FutureOr<String?> Function(List<String>, AdaptyUILocalizationSource)",
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "name": "AdaptyUICustomLocalizationResolver"
+      }
+    ]
   }
 }
