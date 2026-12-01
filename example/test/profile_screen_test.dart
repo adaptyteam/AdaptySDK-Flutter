@@ -1,3 +1,4 @@
+import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,6 +52,46 @@ void main() {
     );
     expect(premiumRow, findsOneWidget);
     expect(find.descendant(of: premiumRow, matching: find.byType(CircularProgressIndicator)), findsOneWidget);
+  });
+
+  testWidgets('the flow locale and strategy rows set what the next flow view is built with', (tester) async {
+    await _pumpProfileScreen(tester, controller);
+    await tester.scrollUntilVisible(find.text('Flow locales'), 200, scrollable: find.byType(Scrollable).first);
+
+    expect(find.text('Localization strategy'), findsOneWidget);
+    expect(controller.localizationStrategy, same(AdaptyUILocalizationStrategy.auto));
+
+    await tester.tap(find.text('Flow locales'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom list'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), ' pt-BR , ,en ');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Custom list: pt-BR, en'), findsOneWidget);
+    expect(controller.flowLocalesChoice, FlowLocalesChoice.custom(const ['pt-BR', 'en']));
+    expect(controller.preferredLocales(deviceLanguages: const ['de'], appLanguage: 'fr'), ['pt-BR', 'en']);
+
+    await tester.tap(find.text('Localization strategy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom resolver'));
+    await tester.pumpAndSettle();
+
+    expect(controller.strategyChoice, FlowStrategyChoice.customResolver);
+    expect(
+      controller.localizationStrategy,
+      const AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow),
+    );
+    expect(find.text('Custom resolver'), findsOneWidget);
+
+    await tester.tap(find.text('Flow locales'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Flow default'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Flow default: []'), findsOneWidget);
+    expect(controller.preferredLocales(deviceLanguages: const ['de'], appLanguage: 'fr'), isEmpty);
   });
 }
 
