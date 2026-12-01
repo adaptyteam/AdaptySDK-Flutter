@@ -164,7 +164,7 @@ class AdaptyPaywallNativeView: NSObject, FlutterPlatformView {
                 // No error for a removed widget either: a cancelled load may also end here.
                 guard !Task.isCancelled, rootView != nil else {
                     Log.wrapper.verbose(
-                        "flutter_native_\(viewId) released before its flow loaded; error dropped: \(error)"
+                        "flutter_native_\(viewId) released before its flow loaded; error dropped: \(error.localizedDescription)"
                     )
                     return
                 }
