@@ -13,13 +13,13 @@
 - pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/locales'
   platforms: [android]
   kind: not_written
-  reason: the Android coder of a flow writes only the layouts and the grids into ui_schema
-  source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:74-87'
+  reason: the Android coder of a flow reads and writes only the layouts and the grids of ui_schema
+  source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:35-56,74-87'
 - pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/default_locale'
   platforms: [android]
   kind: not_written
-  reason: the Android coder of a flow writes only the layouts and the grids into ui_schema
-  source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:74-87'
+  reason: the Android coder of a flow reads and writes only the layouts and the grids of ui_schema
+  source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:35-56,74-87'
 - pointer: '#/$defs/AdaptyOnboarding/properties/payload_data'
   platforms: [ios, android]
   kind: not_written
