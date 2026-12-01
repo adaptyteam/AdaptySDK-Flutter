@@ -39,8 +39,8 @@ const _tokens = {
   'lib/src/models/adapty_profile_parameters.dart:54': 'customAttributes',
   'lib/src/models/private/adapty_configuration_json_builder.dart:38': '_Keys.storeMessagesHandling',
   'lib/src/models/private/adapty_customer_identity_json_builder.dart:5-6': '_Keys.appAccountToken',
-  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:36-38,46-62': '_Keys.platforms',
-  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:36-39,46-62': '_Keys.devices',
+  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-34,42-58': '_Keys.platforms',
+  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-35,42-58': '_Keys.devices',
   'lib/src/models/private/adapty_ios_app_tracking_transparency_status_json_builder.dart:9-18':
       'AdaptyIOSAppTrackingTransparencyStatus.notDetermined',
   'lib/src/models/private/adapty_onboarding_json_builder.dart:10': '_Keys.remoteConfig',
