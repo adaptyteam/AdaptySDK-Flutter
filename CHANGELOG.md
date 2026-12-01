@@ -2,10 +2,17 @@
 
 ### ⚠️ Breaking
 
+- `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` take the required `preferredLocales`: the locales to show the flow in, in order of preference, matched to the flow's localizations by `localizationStrategy` (`AdaptyUILocalizationStrategy.auto` by default). The `locale` parameter is removed. To migrate, replace `locale: 'fr'` with `preferredLocales: ['fr']`. Where you passed no locale, pass `preferredLocales: []` to show the flow's default localization; before, the flow was shown in `en` when it had it, so pass `['en']` to keep that. You can also pass the device languages, `WidgetsBinding.instance.platformDispatcher.locales.map((l) => l.toLanguageTag()).toList()`, or your app's language, `[Localizations.localeOf(context).toLanguageTag()]`.
+- A locale the flow doesn't have exactly, such as `en-GB` for a flow with `en`, now shows the closest localization (`en`) instead of the flow's default.
 - [iOS] A number in `AdaptyProfile.customAttributes` now always comes as a `double`, as on Android and as `setCustomDoubleAttribute()` sets it. Before, a whole number such as `30` came as an `int` on iOS, so reading it as a `double` failed. If your app reads such a value as an `int` (`as int`, `is int` or an `int` variable), read it as a `num` instead, for example `(value as num).toInt()`; this works with earlier versions too. A whole number also turns into text as `30.0` instead of `30`, for example in string interpolation or `jsonEncode`. A comparison such as `value == 30` still holds.
+
+### ✨ Added
+
+- `localizationStrategy` of `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` chooses how `preferredLocales` are matched to the flow's localizations: `AdaptyUILocalizationStrategy.auto`, `.system` and `.legacy`, or `.custom(resolver, fallbackResolver: ...)`, which lets your code choose from the flow's `AdaptyUILocalizationSource`. The custom resolver is asked only for a flow with more than one localization, and it must answer within 2 seconds; otherwise, or when it returns `null` or throws, `fallbackResolver` chooses.
 
 ### 🐛 Fixed
 
+- [Android] Flow layout fixes: a pager in a container of limited height no longer takes all of its height, and an image or video in a stack cell that fills the remaining height can shrink to fit instead of pushing the other content out.
 - [iOS] A promoted purchase sent to `Adapty().didReceivePromotedPurchaseStream` that no subscription received — because the subscription was paused and then cancelled, or was cancelled before the event reached it — is now completed by the SDK when the last subscription is cancelled, as when nothing is subscribed. Before, nothing completed it.
 - [Android] `AdaptyCustomAsset.localImageFile(path:)` and `.localVideoFile(path:)` with an absolute file path now show the image or video from that file. Before, the flow couldn't find the file and showed its default content. `Adapty().setFallback()` also reads a file by an absolute path now; on iOS it still takes only an asset path, as the documentation shows.
 - An error of an `AdaptyUIFlowPlatformView` that arrives before its widget listens is kept for the widget, for up to 16 views. When 16 errors were already kept, a second error of one of those views dropped the kept error of another view, which then never reached its widget. The second error now replaces the earlier error of its own view.
@@ -14,6 +21,8 @@
 ### 🛠 Internal
 
 - A large internal refactoring makes the package testable without the native SDKs: calls to the native side go through one replaceable transport, and event delivery, background work and logging are separate components. The test suite now covers the public API against a fake native side. The public API is unchanged, and an app sees behavior changes only as the lines above describe. The package also no longer sends the native SDKs values they don't read: the `locale` of `Adapty().getFlow()` and `getFlowForDefaultAudience()` (still ignored with a warning) and `payload_data: null` when it creates an onboarding view, and no longer listens for `paywall_view_did_perform_system_back_action`, an event no native SDK sends; `AndroidSystemBackAction` arrives as before.
+
+Native dependencies in this release: iOS **4.5.0**, Android **4.5.0** (crossplatform **4.5.0**).
 
 # 4.4.1
 
