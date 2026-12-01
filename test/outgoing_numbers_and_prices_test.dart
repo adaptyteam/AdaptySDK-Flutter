@@ -2,7 +2,6 @@
 /// `updateProfile` go out as JSON numbers, never as strings, and the prices of products come back as the same
 /// double, whole or fractional. A numeric parameter of a flow analytics event reaches the observer as the number it
 /// was sent as.
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
