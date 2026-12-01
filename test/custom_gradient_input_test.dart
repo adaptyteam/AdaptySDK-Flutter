@@ -302,14 +302,13 @@ void main() {
   // On the host neither Platform.isIOS nor Platform.isAndroid holds: the view builds its creation params and then
   // renders an empty SizedBox. When building the params throws, Flutter replaces the view with an ErrorWidget.
   group('AdaptyUIFlowPlatformView', () {
-    Future<void> pumpFlowView(WidgetTester tester, LinearGradient gradient) =>
-        tester.pumpWidget(
-          AdaptyUIFlowPlatformView(
-            flow: _flow(),
-            preferredLocales: const [],
-            customAssets: {'bg_gradient': _asset(gradient)},
-          ),
-        );
+    Future<void> pumpFlowView(WidgetTester tester, LinearGradient gradient) => tester.pumpWidget(
+      AdaptyUIFlowPlatformView(
+        flow: _flow(),
+        preferredLocales: const [],
+        customAssets: {'bg_gradient': _asset(gradient)},
+      ),
+    );
 
     final rendersEmptyBox = find.descendant(of: find.byType(AdaptyUIFlowPlatformView), matching: find.byType(SizedBox));
 

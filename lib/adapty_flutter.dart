@@ -65,7 +65,11 @@ export 'src/platform_views/adaptyui_onboarding_platform_view.dart' show AdaptyUI
 export 'src/platform_views/adaptyui_flow_platform_view.dart' show AdaptyUIFlowPlatformView;
 export 'src/models/adaptyui/adaptyui_ios_presentation_style.dart' show AdaptyUIIOSPresentationStyle;
 export 'src/models/adaptyui/adaptyui_localization_strategy.dart'
-    show AdaptyUILocalizationStrategy, AdaptyUILocalizationResolver, AdaptyUILocalizationSource, AdaptyUICustomLocalizationResolver;
+    show
+        AdaptyUILocalizationStrategy,
+        AdaptyUILocalizationResolver,
+        AdaptyUILocalizationSource,
+        AdaptyUICustomLocalizationResolver;
 
 export 'src/models/adaptyui/adaptyui_onboarding_meta.dart' show AdaptyUIOnboardingMeta;
 

@@ -117,5 +117,7 @@ final class AdaptyUILocalizationSource {
 /// `preferredLocales` are the ones passed to the flow view, trimmed and without blank entries, in an unmodifiable list
 /// (a resolver that sorts it throws, which counts as `null`). The list may be empty: unlike a built-in strategy, which
 /// then shows the default localization, a custom resolver is still asked when the flow has a choice.
-typedef AdaptyUICustomLocalizationResolver =
-    FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);
+typedef AdaptyUICustomLocalizationResolver = FutureOr<String?> Function(
+  List<String> preferredLocales,
+  AdaptyUILocalizationSource source,
+);

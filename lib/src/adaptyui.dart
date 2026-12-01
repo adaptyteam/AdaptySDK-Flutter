@@ -184,10 +184,7 @@ class AdaptyUI {
           if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
           if (customTags != null) Argument.customTags: customTags,
           if (customTimers != null)
-            Argument.customTimers: customTimers.map((key, value) => MapEntry(
-                  key,
-                  value.toAdaptyValidString(),
-                )),
+            Argument.customTimers: customTimers.map((key, value) => MapEntry(key, value.toAdaptyValidString())),
           if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
           if (productPurchaseParams != null)
             Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(

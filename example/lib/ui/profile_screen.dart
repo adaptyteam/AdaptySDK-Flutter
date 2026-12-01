@@ -392,10 +392,7 @@ Future<T?> showAdaptiveChoiceDialog<T>(
         title: Text(title),
         actions: [
           for (final (label, value) in options)
-            CupertinoDialogAction(
-              onPressed: () => Navigator.of(context).pop(value),
-              child: Text(label),
-            ),
+            CupertinoDialogAction(onPressed: () => Navigator.of(context).pop(value), child: Text(label)),
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(),
@@ -412,10 +409,7 @@ Future<T?> showAdaptiveChoiceDialog<T>(
       title: Text(title),
       children: [
         for (final (label, value) in options)
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(value),
-            child: Text(label),
-          ),
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(value), child: Text(label)),
       ],
     ),
   );
