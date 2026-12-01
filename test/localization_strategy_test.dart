@@ -98,4 +98,50 @@ void main() {
       throwsA(isA<TypeError>()),
     );
   });
+
+  group('equality', () {
+    String? first(List<String> preferred, AdaptyUILocalizationSource source) => null;
+    String? second(List<String> preferred, AdaptyUILocalizationSource source) => null;
+
+    test('built-in strategies are equal to themselves and different from each other', () {
+      expect(AdaptyUILocalizationStrategy.auto, AdaptyUILocalizationStrategy.auto);
+      expect(AdaptyUILocalizationStrategy.auto, isNot(AdaptyUILocalizationStrategy.system));
+      expect(AdaptyUILocalizationStrategy.system, isNot(AdaptyUILocalizationStrategy.legacy));
+    });
+
+    test('custom strategies from the same resolver and fallback are equal, even when not const', () {
+      final a = AdaptyUILocalizationStrategy.custom(first, fallbackResolver: AdaptyUILocalizationResolver.system);
+      final b = AdaptyUILocalizationStrategy.custom(first, fallbackResolver: AdaptyUILocalizationResolver.system);
+
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('custom strategies differ by resolver function or by fallback', () {
+      final base = AdaptyUILocalizationStrategy.custom(first);
+
+      expect(base, isNot(AdaptyUILocalizationStrategy.custom(second)));
+      expect(
+        base,
+        isNot(AdaptyUILocalizationStrategy.custom(first, fallbackResolver: AdaptyUILocalizationResolver.legacy)),
+      );
+      expect(base, isNot(AdaptyUILocalizationStrategy.auto));
+    });
+
+    test('sources with the same lists and default locale are equal', () {
+      final a = AdaptyUILocalizationSource(locales: ['en', 'fr'], defaultLocale: 'en');
+      final b = AdaptyUILocalizationSource(locales: ['en', 'fr'], defaultLocale: 'en');
+
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('sources differ by list content, list order or default locale', () {
+      final base = AdaptyUILocalizationSource(locales: ['en', 'fr'], defaultLocale: 'en');
+
+      expect(base, isNot(AdaptyUILocalizationSource(locales: ['en'], defaultLocale: 'en')));
+      expect(base, isNot(AdaptyUILocalizationSource(locales: ['fr', 'en'], defaultLocale: 'en')));
+      expect(base, isNot(AdaptyUILocalizationSource(locales: ['en', 'fr'])));
+    });
+  });
 }

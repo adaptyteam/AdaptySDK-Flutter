@@ -1,5 +1,6 @@
 import 'dart:async' show FutureOr;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:meta/meta.dart' show immutable;
 
 import '../private/json_builder.dart';
@@ -50,6 +51,15 @@ final class AdaptyUILocalizationStrategy {
   final AdaptyUILocalizationResolver _resolver;
   final AdaptyUICustomLocalizationResolver? _customResolver;
 
+  /// Two strategies are equal when they use the same built-in resolver, the same custom resolver function and the same
+  /// fallback.
+  @override
+  bool operator ==(Object other) =>
+      other is AdaptyUILocalizationStrategy && other._resolver == _resolver && other._customResolver == _customResolver;
+
+  @override
+  int get hashCode => Object.hash(_resolver, _customResolver);
+
   @override
   String toString() => _customResolver == null
       ? 'AdaptyUILocalizationStrategy.${_resolver.name}'
@@ -82,6 +92,14 @@ final class AdaptyUILocalizationSource {
 
   /// The id of the default localization of the flow; `null` when the flow has none.
   final String? defaultLocale;
+
+  /// Two sources are equal when their lists have the same ids in the same order and the default locales are equal.
+  @override
+  bool operator ==(Object other) =>
+      other is AdaptyUILocalizationSource && listEquals(other.locales, locales) && other.defaultLocale == defaultLocale;
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(locales), defaultLocale);
 
   @override
   String toString() => '(locales: $locales, defaultLocale: $defaultLocale)';

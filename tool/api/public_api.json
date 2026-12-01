@@ -7335,6 +7335,16 @@
             "isWriteable": false,
             "name": "legacy",
             "typeName": "AdaptyUILocalizationStrategy"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
           }
         ],
         "isDeprecated": false,
@@ -9897,6 +9907,16 @@
             "isWriteable": false,
             "name": "defaultLocale",
             "typeName": "String?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
           }
         ],
         "isDeprecated": false,
