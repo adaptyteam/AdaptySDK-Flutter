@@ -18,7 +18,7 @@ extension AdaptyUILocalizationSourceJSONBuilder on AdaptyUILocalizationSource {
 
     return AdaptyUILocalizationSource(
       locales: List.unmodifiable(locales.map((e) => e as String)),
-      defaultLocale: json[_Keys.defaultLocale] as String?,
+      defaultLocale: json.stringIfPresent(_Keys.defaultLocale),
     );
   }
 }

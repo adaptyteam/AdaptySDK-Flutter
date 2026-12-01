@@ -11,13 +11,16 @@ import '../models/adaptyui/adaptyui_localization_strategy.dart' show AdaptyUICus
 /// every runtime, and the token keeps engines and runtimes from answering for each other.
 final class AdaptyUILocalizationResolvers {
   /// Resolvers whose ids carry [token].
-  AdaptyUILocalizationResolvers(String token) : _prefix = 'flutter_${token}_';
+  AdaptyUILocalizationResolvers(String token)
+    : assert(RegExp(r'^[0-9A-Za-z]+$').hasMatch(token), 'the token must be alphanumeric, it was "$token"'),
+      _prefix = 'flutter_${token}_';
 
   final String _prefix;
   final _resolvers = <String, AdaptyUICustomLocalizationResolver>{};
   var _next = 0;
 
-  /// Keeps [resolver] and returns its new id, `flutter_<token>_<n>` with `n` counting from 0.
+  /// Keeps [resolver] and returns its new id: the next `flutter_<token>_<n>` (`n` counting from 0) that holds no
+  /// resolver, so an id taken by [debugRegisterAs] is skipped.
   String register(AdaptyUICustomLocalizationResolver resolver) {
     String id;
     do {

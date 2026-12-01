@@ -2,11 +2,13 @@ import 'dart:async' show FutureOr;
 
 import 'package:meta/meta.dart' show immutable;
 
+import '../private/json_builder.dart';
+
 part '../private/adaptyui_localization_strategy_json_builder.dart';
 
 /// How a flow chooses the localization to show from `preferredLocales`.
 ///
-/// `preferredLocales` is the list of locales the user prefers, most preferred first. The flow has its own list of
+/// `preferredLocales` is the list of locales to show the flow in, most preferred first. The flow has its own list of
 /// localizations; the strategy matches the one to the other.
 @immutable
 final class AdaptyUILocalizationStrategy {
@@ -28,7 +30,7 @@ final class AdaptyUILocalizationStrategy {
   /// one of `source.locales`, or `null` to leave the choice to [fallbackResolver]. An exception counts as `null`.
   ///
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
-  /// localization. It must answer within 2 seconds: after that, [fallbackResolver] chooses.
+  /// localization. It must answer within 2 seconds: after that, [fallbackResolver] chooses and a later answer is ignored.
   ///
   /// With several Flutter engines, on Android every engine that activated Adapty receives the request; only the engine
   /// that created the view answers, so its resolver is used. On Android, a Flutter engine that attaches while a view
@@ -71,15 +73,19 @@ final class AdaptyUILocalizationSource {
   /// The ids of the localizations of the flow. The order is not specified.
   final List<String> locales;
 
-  /// The id of the default localization of the flow; `null` when the flow does not name one.
+  /// The id of the default localization of the flow; `null` when the default localization of the flow is not one of
+  /// [locales].
   final String? defaultLocale;
+
+  @override
+  String toString() => '(locales: $locales, defaultLocale: $defaultLocale)';
 }
 
 /// Chooses the localization of a flow.
 ///
 /// Returns one of `source.locales`, or `null` to leave the choice to the fallback resolver of the strategy. It is
 /// asked only when the flow has more than one localization, and must answer within 2 seconds. An exception counts as
-/// `null`. An empty `preferredLocales` selects the default localization of the flow, and the resolver is still asked
+/// `null`, and so does an id that is not one of `source.locales`. An empty `preferredLocales` selects the default localization of the flow, and the resolver is still asked
 /// when the flow has a choice.
 typedef AdaptyUICustomLocalizationResolver =
     FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);
