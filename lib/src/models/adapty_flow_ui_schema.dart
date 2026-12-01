@@ -16,7 +16,7 @@ class AdaptyFlowUiSchema {
   const AdaptyFlowUiSchema._(this.layouts, this.grids, this._locales, this._defaultLocale);
 
   @override
-  String toString() => '(layouts: $layouts, grids: $grids, _locales: $_locales, _defaultLocale: $_defaultLocale)';
+  String toString() => '(layouts: $layouts, grids: $grids, locales: $_locales, defaultLocale: $_defaultLocale)';
 }
 
 @immutable

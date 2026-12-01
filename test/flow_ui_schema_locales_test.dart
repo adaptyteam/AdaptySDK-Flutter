@@ -1,4 +1,5 @@
 import 'package:adapty_flutter/src/models/adapty_flow.dart';
+import 'package:adapty_flutter/src/models/adapty_flow_ui_schema.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The localizations of a flow travel in its `ui_schema`: newer native SDKs read `locales` and `default_locale` from
@@ -34,6 +35,22 @@ void main() {
     expect(schema.containsKey('locales'), isFalse);
     expect(schema.containsKey('default_locale'), isFalse);
     expect(schema.keys, unorderedEquals(['layouts', 'grids']));
+  });
+
+  test('toString names the localizations without the underscore of the private fields', () {
+    final schema = AdaptyFlowUiSchemaJSONBuilder.fromJsonValue({
+      'layouts': <dynamic>[],
+      'grids': <dynamic>[],
+      'locales': ['en', 'de'],
+      'default_locale': 'en',
+    });
+
+    final text = schema.toString();
+
+    expect(text, contains('locales: [en, de]'));
+    expect(text, contains('defaultLocale: en'));
+    expect(text, isNot(contains('_locales')));
+    expect(text, isNot(contains('_defaultLocale')));
   });
 
   test('a non-string locale fails the read', () {
