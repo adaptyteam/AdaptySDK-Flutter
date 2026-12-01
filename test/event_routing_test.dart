@@ -535,6 +535,7 @@ void main() {
     // Installs the incoming method call handler without going through the native side.
     Adapty().setupAfterHotRestart();
     production = AdaptyRuntime.current;
+    // The token of the production runtime is random, so register cannot produce flutter_contract_0; debugRegisterAs can.
     // The resolver id of the case of the corpus, so that this runtime owns the request and answers it.
     production.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', (preferred, source) {
       _log.add(['localizationResolver', preferred, source.locales, source.defaultLocale]);
