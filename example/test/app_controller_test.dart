@@ -111,8 +111,8 @@ void main() {
     expect(await presented(FlowStrategyChoice.system), same(AdaptyUILocalizationStrategy.system));
     expect(await presented(FlowStrategyChoice.legacy), same(AdaptyUILocalizationStrategy.legacy));
     expect(
-      (await presented(FlowStrategyChoice.customResolver)).toString(),
-      AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow).toString(),
+      await presented(FlowStrategyChoice.customResolver),
+      same(const AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow)),
     );
   });
 
