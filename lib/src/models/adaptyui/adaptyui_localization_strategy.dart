@@ -24,8 +24,9 @@ final class AdaptyUILocalizationStrategy {
   /// Looks only at the first preferred locale and drops its trailing subtags, so that, for example, `en-GB` finds
   /// the localization `en`.
   ///
-  /// The locale is lowercased first and compared with the localization ids exactly as written, so an id with
-  /// upper-case letters, such as `pt-BR`, is not found; use [system] for such flows.
+  /// The locale is lowercased first, with `_` turned into `-` (so `en_GB` also finds `en`), and compared with the
+  /// localization ids exactly as written, so an id with upper-case letters, such as `pt-BR`, is not found; use
+  /// [system] for such flows.
   static const legacy = AdaptyUILocalizationStrategy._(AdaptyUILocalizationResolver.legacy, null);
 
   /// Lets your code choose the localization.
@@ -35,7 +36,8 @@ final class AdaptyUILocalizationStrategy {
   /// [fallbackResolver]. An exception counts as `null`, and so does any other id.
   ///
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
-  /// localization. It must answer within 2 seconds: after that, [fallbackResolver] chooses and a later answer is ignored.
+  /// localization. It must answer within 2 seconds:
+  /// after that, [fallbackResolver] chooses and a later answer is ignored.
   ///
   /// With several Flutter engines, on Android every engine that activated Adapty receives the request; only the engine
   /// that created the view answers, so its resolver is used. On Android, a Flutter engine that attaches while a view
@@ -76,8 +78,9 @@ enum AdaptyUILocalizationResolver {
 
   /// Looks only at the first preferred locale and drops its trailing subtags (`en-GB` finds `en`).
   ///
-  /// The locale is lowercased first and compared with the localization ids exactly as written, so an id with
-  /// upper-case letters, such as `pt-BR`, is not found; use [system] for such flows.
+  /// The locale is lowercased first, with `_` turned into `-` (so `en_GB` also finds `en`), and compared with the
+  /// localization ids exactly as written, so an id with upper-case letters, such as `pt-BR`, is not found; use
+  /// [system] for such flows.
   legacy,
 }
 
@@ -109,7 +112,10 @@ final class AdaptyUILocalizationSource {
 ///
 /// Returns one of `source.locales` or `source.defaultLocale`, spelled exactly as there, or `null` to leave the choice
 /// to the fallback resolver of the strategy. It is asked only when the flow has more than one localization, and must
-/// answer within 2 seconds. An exception counts as `null`, and so does any other id. `preferredLocales` may be empty;
-/// the resolver is still asked when the flow has a choice.
+/// answer within 2 seconds. An exception counts as `null`, and so does any other id.
+///
+/// `preferredLocales` are the ones passed to the flow view, trimmed and without blank entries, in an unmodifiable list
+/// (a resolver that sorts it throws, which counts as `null`). The list may be empty: unlike a built-in strategy, which
+/// then shows the default localization, a custom resolver is still asked when the flow has a choice.
 typedef AdaptyUICustomLocalizationResolver =
     FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);

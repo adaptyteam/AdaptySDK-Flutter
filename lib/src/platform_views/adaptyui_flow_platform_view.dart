@@ -45,8 +45,8 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
 
   /// The locales to show the flow in, most preferred first, such as `['pt-BR', 'en']`.
   ///
-  /// [localizationStrategy] matches them to the localizations of the flow. With `[]` the flow is shown in its
-  /// default localization. To follow the languages of the device, pass
+  /// [localizationStrategy] matches them to the localizations of the flow. With `[]` a built-in strategy shows the
+  /// flow in its default localization. To follow the languages of the device, pass
   /// `WidgetsBinding.instance.platformDispatcher.locales.map((l) => l.toLanguageTag()).toList()`; to follow the
   /// language of your app, `[Localizations.localeOf(context).toLanguageTag()]`; to show English when the flow has it,
   /// `['en']`. Strings missing from the chosen localization are filled in from the default one.
