@@ -55,6 +55,8 @@ final class AdaptyUILocalizationStrategy {
 
   /// Two strategies are equal when they use the same built-in resolver, the same custom resolver function and the same
   /// fallback.
+  ///
+  /// A custom strategy compares its resolver functions by identity, so two closures with the same body are not equal.
   @override
   bool operator ==(Object other) =>
       other is AdaptyUILocalizationStrategy && other._resolver == _resolver && other._customResolver == _customResolver;
