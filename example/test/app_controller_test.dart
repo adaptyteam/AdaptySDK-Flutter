@@ -117,7 +117,7 @@ void main() {
   });
 
   test('the example resolver picks the first language the flow has', () {
-    const source = AdaptyUILocalizationSource(locales: ['en', 'de']);
+    final source = AdaptyUILocalizationSource(locales: ['en', 'de']);
 
     expect(firstPreferredLanguageOfTheFlow(const ['de-AT', 'en'], source), 'de');
     expect(firstPreferredLanguageOfTheFlow(const ['ja', 'EN_gb'], source), 'en');
@@ -126,7 +126,7 @@ void main() {
   });
 
   test('the example resolver prefers an exact id over a language-only match', () {
-    const source = AdaptyUILocalizationSource(locales: ['pt-PT', 'pt-BR']);
+    final source = AdaptyUILocalizationSource(locales: ['pt-PT', 'pt-BR']);
 
     expect(firstPreferredLanguageOfTheFlow(const ['pt-BR'], source), 'pt-BR');
     expect(firstPreferredLanguageOfTheFlow(const ['PT-br'], source), 'pt-BR');

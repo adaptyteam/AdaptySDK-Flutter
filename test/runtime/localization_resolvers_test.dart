@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_transport.dart';
 import '../support/test_runtime.dart';
 
-const _source = AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en');
+final _source = AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en');
 
 String? _english(List<String> preferredLocales, AdaptyUILocalizationSource source) => 'en';
 

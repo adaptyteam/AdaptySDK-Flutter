@@ -17,7 +17,7 @@ import 'support/fake_transport.dart';
 import 'support/test_platform_info.dart';
 import 'support/test_runtime.dart';
 
-const _source = AdaptyUILocalizationSource(locales: ['en', 'de', 'fr'], defaultLocale: 'en');
+final _source = AdaptyUILocalizationSource(locales: ['en', 'de', 'fr'], defaultLocale: 'en');
 
 void main() {
   late AdaptyRuntime runtime;

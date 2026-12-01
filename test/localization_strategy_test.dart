@@ -44,8 +44,8 @@ void main() {
   });
 
   test('an app can build a source to test its resolver', () {
-    const source = AdaptyUILocalizationSource(locales: ['en', 'fr'], defaultLocale: 'en');
-    const withoutDefault = AdaptyUILocalizationSource(locales: ['en']);
+    final source = AdaptyUILocalizationSource(locales: ['en', 'fr'], defaultLocale: 'en');
+    final withoutDefault = AdaptyUILocalizationSource(locales: ['en']);
 
     expect(source.locales, ['en', 'fr']);
     expect(source.defaultLocale, 'en');
@@ -70,7 +70,7 @@ void main() {
 
   test('a source prints its locales and default locale', () {
     expect(
-      const AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en').toString(),
+      AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en').toString(),
       '(locales: [en, de], defaultLocale: en)',
     );
   });
@@ -126,6 +126,18 @@ void main() {
         isNot(AdaptyUILocalizationStrategy.custom(first, fallbackResolver: AdaptyUILocalizationResolver.legacy)),
       );
       expect(base, isNot(AdaptyUILocalizationStrategy.auto));
+    });
+
+    test('a source keeps its own unmodifiable copy of the list', () {
+      final given = ['en', 'fr'];
+      final source = AdaptyUILocalizationSource(locales: given, defaultLocale: 'en');
+      final hash = source.hashCode;
+
+      given.add('de');
+
+      expect(source.locales, ['en', 'fr']);
+      expect(source.hashCode, hash);
+      expect(() => source.locales.add('de'), throwsUnsupportedError);
     });
 
     test('sources with the same lists and default locale are equal', () {

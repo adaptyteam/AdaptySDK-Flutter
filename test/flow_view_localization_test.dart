@@ -10,7 +10,7 @@ import 'support/fake_transport.dart';
 import 'support/test_runtime.dart';
 
 const _method = 'adapty_ui_create_flow_view';
-const _source = AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en');
+final _source = AdaptyUILocalizationSource(locales: ['en', 'de'], defaultLocale: 'en');
 
 void main() {
   late FakeTransport transport;

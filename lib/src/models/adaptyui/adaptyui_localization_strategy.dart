@@ -89,8 +89,9 @@ enum AdaptyUILocalizationResolver {
 /// The localizations a flow offers, as given to an [AdaptyUICustomLocalizationResolver].
 @immutable
 final class AdaptyUILocalizationSource {
-  /// Creates a source, for example to test a custom resolver.
-  const AdaptyUILocalizationSource({required this.locales, this.defaultLocale});
+  /// Creates a source, for example to test a custom resolver. It keeps its own unmodifiable copy of [locales].
+  AdaptyUILocalizationSource({required List<String> locales, this.defaultLocale})
+    : locales = List.unmodifiable(locales);
 
   /// The ids of the localizations of the flow. The order is not specified.
   final List<String> locales;
@@ -119,7 +120,5 @@ final class AdaptyUILocalizationSource {
 /// `preferredLocales` are the ones passed to the flow view, trimmed and without blank entries, in an unmodifiable list
 /// (a resolver that sorts it throws, which counts as `null`). The list may be empty: unlike a built-in strategy, which
 /// then shows the default localization, a custom resolver is still asked when the flow has a choice.
-typedef AdaptyUICustomLocalizationResolver = FutureOr<String?> Function(
-  List<String> preferredLocales,
-  AdaptyUILocalizationSource source,
-);
+typedef AdaptyUICustomLocalizationResolver =
+    FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);
