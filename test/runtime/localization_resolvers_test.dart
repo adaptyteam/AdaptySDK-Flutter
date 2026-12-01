@@ -86,6 +86,8 @@ void main() {
     expect(resolvers.owns('flutter_tok'), isFalse);
     expect(resolvers.owns('flutter_tok2_0'), isFalse, reason: 'the token ends at the underscore');
     expect(resolvers.owns('resolver_x'), isFalse);
+    expect(resolvers.owns('xflutter_tok_0'), isFalse, reason: 'the prefix is at the start');
+    expect(resolvers.owns('Flutter_tok_0'), isFalse, reason: 'the prefix is case sensitive');
 
     resolvers.debugRegisterAs('resolver_x', _german);
     expect(resolvers.owns('resolver_x'), isTrue);

@@ -425,6 +425,34 @@ void main() {
     ]);
     expect(sink.records, isEmpty);
   });
+
+  test('the preferred locales a resolver receives are unmodifiable, and rebuilt for each ask', () async {
+    final seen = <List<String>>[];
+    var first = true;
+    rt.ui.localizationResolvers.register((preferred, source) {
+      seen.add(preferred);
+      if (first) {
+        first = false;
+        preferred.sort();
+      }
+      return 'de';
+    });
+    final request = _request()..['preferred_locales'] = ['pt-BR', 'de-DE'];
+
+    await fake.deliver(_ask, request);
+
+    expect(answers(), [
+      {'event_id': 'hr_1'},
+    ]);
+    expect(records(), [(AdaptyInternalErrorKind.handlerThrew, _ask, 'hr_1')]);
+    expect(sink.records.single.error, isA<UnsupportedError>());
+
+    await fake.deliver(_ask, request..['event_id'] = 'hr_2');
+
+    expect(seen.last, ['pt-BR', 'de-DE']);
+    expect(() => seen.last.add('fr'), throwsUnsupportedError);
+    expect(answers().last, {'event_id': 'hr_2', 'result': 'de'});
+  });
 }
 
 const _view = {'id': 'view-1', 'placement_id': 'placement-id', 'variation_id': 'variation-id'};
