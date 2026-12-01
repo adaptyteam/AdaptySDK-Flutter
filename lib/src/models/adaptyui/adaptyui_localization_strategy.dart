@@ -39,9 +39,8 @@ final class AdaptyUILocalizationStrategy {
   /// localization. It must answer within 2 seconds:
   /// after that, [fallbackResolver] chooses and a later answer is ignored.
   ///
-  /// With several Flutter engines, on Android every engine that activated Adapty receives the request; only the engine
-  /// that created the view answers, so its resolver is used. On Android, a Flutter engine that attaches while a view
-  /// is being created makes the request fall back.
+  /// With more than one Flutter engine on Android, do not attach a new engine while a flow view is being created: the
+  /// request then falls back, and [fallbackResolver] chooses.
   const AdaptyUILocalizationStrategy.custom(
     AdaptyUICustomLocalizationResolver resolver, {
     AdaptyUILocalizationResolver fallbackResolver = AdaptyUILocalizationResolver.auto,
@@ -53,10 +52,11 @@ final class AdaptyUILocalizationStrategy {
   final AdaptyUILocalizationResolver _resolver;
   final AdaptyUICustomLocalizationResolver? _customResolver;
 
-  /// Two strategies are equal when they use the same built-in resolver, the same custom resolver function and the same
-  /// fallback.
+  /// Two strategies are equal when they use the same resolver (the built-in one, or the fallback of a custom strategy)
+  /// and the same custom resolver function.
   ///
-  /// A custom strategy compares its resolver functions by identity, so two closures with the same body are not equal.
+  /// Resolver functions are compared with `==`: the same top-level or static function, or the same method of the same
+  /// object, is equal; two function literals are not, even with the same body.
   @override
   bool operator ==(Object other) =>
       other is AdaptyUILocalizationStrategy && other._resolver == _resolver && other._customResolver == _customResolver;
