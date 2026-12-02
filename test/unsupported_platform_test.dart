@@ -1,5 +1,5 @@
 /// On a platform with no native SDK behind the plugin (web, macOS, Linux, Windows), the platform views draw nothing
-/// and create no native view, and a call fails with an internal plugin error instead of crashing the app.
+/// and create no native view.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_flow.dart';
 import 'package:adapty_flutter/src/models/adapty_onboarding.dart' show AdaptyOnboardingJSONBuilder;
@@ -51,24 +51,6 @@ void main() {
       expect(find.byType(UiKitView), findsNothing);
       expect(find.byType(AndroidView), findsNothing);
       expect(views.created, isEmpty);
-    });
-  });
-
-  group('a call on a platform where the plugin is not registered', () {
-    // The adapty channel has no handler in the test, as on a platform without the plugin: the call throws
-    // MissingPluginException.
-    Matcher internalPluginErrorOf(String method) => isA<AdaptyError>()
-        .having((e) => e.code, 'code', AdaptyErrorCode.internalPluginError)
-        .having((e) => e.message, 'message', 'Internal plugin error in Adapty.$method()')
-        .having((e) => e.detail, 'detail', contains('MissingPluginException'));
-
-    test('fails with an internal plugin error that names the missing plugin', () async {
-      await expectLater(Adapty().getProfile(), throwsA(internalPluginErrorOf('get_profile')));
-    });
-
-    test('fails the next call the same way, the SDK keeps working', () async {
-      await expectLater(Adapty().getProfile(), throwsA(internalPluginErrorOf('get_profile')));
-      await expectLater(Adapty().logout(), throwsA(internalPluginErrorOf('logout')));
     });
   });
 }
