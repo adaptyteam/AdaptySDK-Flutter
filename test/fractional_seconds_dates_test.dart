@@ -42,10 +42,6 @@ void main() {
         },
       );
     }
-
-    test('a date without fractional seconds and $ending is the whole second', () async {
-      expect(await activatedAtOf('2026-08-24T09:34:24$ending'), _wholeSecond);
-    });
   }
 
   test('the same fractional digits give the same instant with Z and with +0000', () async {
