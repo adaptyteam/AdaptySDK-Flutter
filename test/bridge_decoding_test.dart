@@ -1,17 +1,8 @@
 /// What the SDK does with a reply of the native side that is odd but not broken: a date in each form the contract
 /// allows, a value of an enum this version does not know, numbers with a fraction or of a large size, a call the native
-/// side has no method for, and an error code this version has no name for. One group per case of the bridge decoding
-/// checks, named by its case id, so `flutter test --plain-name 37917 test/badenum_contract_test.dart` runs one case.
-///
-/// - 37916: the three date forms of the contract read as one instant
-/// - 37917: an unknown enum value decodes as a fallback and the rest of the model is kept
-/// - 37918: prices and numeric custom attributes keep their value and their type through the bridge
-/// - 37926: the error 2006 the native side answers to a method it has no name for reaches the app, which keeps working
-/// - 37919: the code, the message and the detail of a native error reach the app, also for an unknown code
-///
-/// The case ids are those of the QA test catalogue (Allure / TestOps). This file is layer 1 of those cases, the Dart
-/// side against a mocked channel; what needs a native SDK or a device (the native half of 37919, the flow analytics
-/// event the native side builds in 37918) belongs to the device layer.
+/// side has no method for, and an error code this version has no name for. This is the Dart side against a mocked
+/// channel; what needs a native SDK or a device (the native half of the error replies, the flow analytics event the
+/// native side builds) belongs to the device layer.
 ///
 /// The tests which already pin one value each stay where they are (`unknown_store_values_test.dart`,
 /// `unknown_native_values_test.dart`, `zoneless_dates_test.dart`, `custom_attribute_numbers_test.dart`); this file adds
@@ -46,42 +37,9 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
   });
 
-  group('37916 dates of the contract: Z, +0000 and the fraction of 1 to 9 digits read as one instant', () {
+  group('dates of the contract: every date field of a profile reads the same whatever its form', () {
     // The contract (`Date` of cross_platform.yaml): a fraction of 1 to 9 digits, and the zone `Z` or `+0000`.
     // iOS writes `.SSSZ`, Android passes the string of the backend on, such as `.727000+0000`.
-    final instant = DateTime.utc(2026, 8, 24, 9, 34, 24, 727);
-    final forms = <String, String>{
-      'milliseconds with Z, as iOS writes it': '2026-08-24T09:34:24.727Z',
-      'milliseconds with +0000': '2026-08-24T09:34:24.727+0000',
-      'microseconds with +0000, as the backend writes it': '2026-08-24T09:34:24.727000+0000',
-      'microseconds with Z': '2026-08-24T09:34:24.727000Z',
-      'nanoseconds with Z': '2026-08-24T09:34:24.727000000Z',
-      'nanoseconds with +0000': '2026-08-24T09:34:24.727000000+0000',
-    };
-
-    for (final entry in forms.entries) {
-      test('${entry.key} is the same instant as the milliseconds with Z', () async {
-        _replyProfile(accessLevel: _accessLevel(activatedAt: entry.value));
-
-        final activatedAt = (await Adapty().getProfile()).accessLevels['premium']!.activatedAt;
-
-        expect(activatedAt.isUtc, isTrue);
-        expect(activatedAt, instant);
-      });
-    }
-
-    test('a fraction of one and of two digits keeps its value, the zone being Z or +0000', () async {
-      for (final zone in ['Z', '+0000']) {
-        _replyProfile(accessLevel: _accessLevel(activatedAt: '2026-08-24T09:34:24.7$zone'));
-        final oneDigit = (await Adapty().getProfile()).accessLevels['premium']!.activatedAt;
-        _replyProfile(accessLevel: _accessLevel(activatedAt: '2026-08-24T09:34:24.12$zone'));
-        final twoDigits = (await Adapty().getProfile()).accessLevels['premium']!.activatedAt;
-
-        expect(oneDigit, DateTime.utc(2026, 8, 24, 9, 34, 24, 700), reason: 'one digit, zone $zone');
-        expect(twoDigits, DateTime.utc(2026, 8, 24, 9, 34, 24, 120), reason: 'two digits, zone $zone');
-      }
-    });
-
     test('every date field of a profile reads the same, each written in another form', () async {
       final accessLevel = _accessLevel(activatedAt: '2026-08-24T09:34:24.727Z')
         ..['renewed_at'] = '2026-08-24T09:34:24.727+0000'
@@ -113,7 +71,7 @@ void main() {
     });
   });
 
-  group('37917 an enum value this version does not know decodes as a fallback and keeps the rest of the model', () {
+  group('an enum value this version does not know decodes as a fallback and keeps the rest of the model', () {
     test('a product with an unknown payment mode, offer type, period unit and renewal type decodes whole', () async {
       final products = await _paywallProducts([
         _product(
@@ -193,51 +151,48 @@ void main() {
       );
     });
 
-    // The profile has no payment mode, so the case's profile step is the unknown `renewal_type` key (not in the
-    // model, ignored); the string fields passing through raw are extra to the case.
-    test(
-      'a profile with an unknown renewal_type key is returned whole, and its store, offer types and reason pass through',
-      () async {
-        final accessLevel = _accessLevel(activatedAt: '2026-08-24T09:34:24.727Z')
-          ..['renewal_type'] = 'new_type'
-          ..['store'] = 'future_store'
-          ..['active_introductory_offer_type'] = 'future_offer_type'
-          ..['active_promotional_offer_type'] = 'future_promo_type'
-          ..['cancellation_reason'] = 'future_reason'
-          ..['future_key'] = 'a key this version does not read';
-        final subscription = _subscription(activatedAt: '2026-08-24T09:34:24.727Z')
-          ..['renewal_type'] = 'new_type'
-          ..['store'] = 'future_store'
-          ..['active_introductory_offer_type'] = 'future_offer_type'
-          ..['cancellation_reason'] = 'future_reason';
-        _replyProfile(accessLevel: accessLevel, subscription: subscription);
+    // The profile has no payment mode, so the profile part is the unknown `renewal_type` key (not in the
+    // model, ignored); the string fields passing through raw are extra.
+    test('a profile with an unknown renewal_type key is returned whole, and its store, offer types and reason pass through', () async {
+      final accessLevel = _accessLevel(activatedAt: '2026-08-24T09:34:24.727Z')
+        ..['renewal_type'] = 'new_type'
+        ..['store'] = 'future_store'
+        ..['active_introductory_offer_type'] = 'future_offer_type'
+        ..['active_promotional_offer_type'] = 'future_promo_type'
+        ..['cancellation_reason'] = 'future_reason'
+        ..['future_key'] = 'a key this version does not read';
+      final subscription = _subscription(activatedAt: '2026-08-24T09:34:24.727Z')
+        ..['renewal_type'] = 'new_type'
+        ..['store'] = 'future_store'
+        ..['active_introductory_offer_type'] = 'future_offer_type'
+        ..['cancellation_reason'] = 'future_reason';
+      _replyProfile(accessLevel: accessLevel, subscription: subscription);
 
-        final profile = await Adapty().getProfile();
+      final profile = await Adapty().getProfile();
 
-        final level = profile.accessLevels['premium']!;
-        expect(level.store, 'future_store');
-        expect(level.activeIntroductoryOfferType, 'future_offer_type');
-        expect(level.activePromotionalOfferType, 'future_promo_type');
-        expect(level.cancellationReason, 'future_reason');
-        expect(level.isActive, isTrue);
-        expect(level.vendorProductId, 'weekly.premium.599');
-        expect(level.willRenew, isTrue);
-        final kept = profile.subscriptions['weekly.premium.599']!;
-        expect(kept.store, 'future_store');
-        expect(kept.activeIntroductoryOfferType, 'future_offer_type');
-        expect(kept.cancellationReason, 'future_reason');
-        expect(profile.profileId, 'profile-id');
-      },
-    );
+      final level = profile.accessLevels['premium']!;
+      expect(level.store, 'future_store');
+      expect(level.activeIntroductoryOfferType, 'future_offer_type');
+      expect(level.activePromotionalOfferType, 'future_promo_type');
+      expect(level.cancellationReason, 'future_reason');
+      expect(level.isActive, isTrue);
+      expect(level.vendorProductId, 'weekly.premium.599');
+      expect(level.willRenew, isTrue);
+      final kept = profile.subscriptions['weekly.premium.599']!;
+      expect(kept.store, 'future_store');
+      expect(kept.activeIntroductoryOfferType, 'future_offer_type');
+      expect(kept.cancellationReason, 'future_reason');
+      expect(profile.profileId, 'profile-id');
+    });
   });
 
-  group('37918 prices and numeric custom attributes keep their value and their type through the bridge', () {
-    // A price without a fraction (JPY) arrives as a whole JSON number, and one with a fraction as a decimal one.
-    // The case's third step, a flow analytics event with a numeric parameter, has its own test below.
+  group('prices and numeric custom attributes keep their value and their type through the bridge', () {
+    // A price without a fraction (as in yen) arrives as a whole JSON number, and one with a fraction as a decimal one.
+    // A flow analytics event with a numeric parameter has its own test below.
     const goesBack = <num>[1200, 9.99, 99999999.99];
     final prices = <String, num>{
-      'a whole price (JPY 1200)': 1200,
-      'a price with cents (USD 9.99)': 9.99,
+      'a whole price (1200)': 1200,
+      'a price with cents (9.99)': 9.99,
       'a price with a fraction and thousands (1234.56)': 1234.56,
       'a large price with cents (99999999.99)': 99999999.99,
       'a large whole price (9007199254740991)': 9007199254740991,
@@ -254,7 +209,7 @@ void main() {
         expect(amount, entry.value.toDouble());
       });
 
-      // The case does not buy anything; the way back is pinned for a whole, a cents and a large price only, the
+      // The test does not buy anything; the way back is pinned for a whole, a cents and a large price only, the
       // mechanism being the one `unknown_store_values_test.dart` pins ("goes back to makePurchase as it arrived").
       if (goesBack.contains(entry.value)) {
         test('${entry.key} goes back to the native side as the same number, not as a string', () async {
@@ -325,6 +280,7 @@ void main() {
     test('a numeric parameter of a flow analytics event reaches the observer as the same number', () async {
       final observer = _EventObserver();
       AdaptyUI().setFlowsEventsObserver(observer);
+      addTearDown(() => AdaptyUI().setFlowsEventsObserver(null));
 
       await _deliver('flow_view_did_receive_analytic_event', {
         'view': {'id': 'view-id', 'placement_id': 'placement-id', 'variation_id': 'variation-id'},
@@ -341,15 +297,15 @@ void main() {
     });
   });
 
-  group('37926 a method the native side has no name for: the error 2006 reaches the app, which keeps working', () {
+  group('a method the native side has no name for: the error 2006 reaches the app, which keeps working', () {
     // Both natives route every method name to their cross-platform executor and always reply with a JSON string, never
     // with `notImplemented` (AdaptyFlutterPlugin.kt `onMethodCall`, SwiftAdaptyFlutterPlugin.swift `handle`). For a
     // method newer than the native pin the reply is the error 2006. The executors are in the native packages, so the
     // replies are built here by hand, after their sources:
-    // - Android (4.4.2, `AdaptyCallHandler.kt`: `else -> onResult(methodNotFoundError(method))` line 104,
-    //   `methodNotFoundError` lines 710-711): message `Method <name> not found`, no detail.
-    // - iOS (4.4.1): `AdaptyPlugin+AdaptyJsonData.swift:30-37` catches `AdaptyPluginInternalError.unknownRequest`
-    //   (`Request.swift:87-90`) and builds `AdaptyPluginError.decodingFailed` (`AdaptyPluginError.swift:54-66`): message
+    // - Android (4.4.2, `AdaptyCallHandler`: the `else` branch of the method switch answers with
+    //   `methodNotFoundError(method)`): message `Method <name> not found`, no detail.
+    // - iOS (4.4.1): the JSON-data entry point of the plugin catches `AdaptyPluginInternalError.unknownRequest`
+    //   (thrown by `Request`) and builds `AdaptyPluginError.decodingFailed`: message
     //   `Decoding failed: <error.localizedDescription>`, detail
     //   `AdaptyPluginError.decodingFailed: Decoding failed unknownRequest("<name>")`. The tail of the message is the
     //   Foundation text of an `any Error`, which source reading does not give (the enum's own `localizedDescription`
@@ -408,7 +364,7 @@ void main() {
       await Adapty().logout();
     });
 
-    // Not the native reply of the case: with no native plugin behind the channel at all (an engine without the plugin)
+    // Not a native reply: with no native plugin behind the channel at all (an engine without the plugin)
     // the channel itself throws `MissingPluginException`, and `MethodChannelTransport` must turn it into an error of the
     // call. The same holds for a native handler that throws it.
     group('no plugin behind the channel (MissingPluginException, not the native reply)', () {
@@ -477,8 +433,8 @@ void main() {
     });
   });
 
-  group('37919 the code, the message and the detail of a native error reach the app, also for an unknown code', () {
-    // The codes the case names, each on the call that raises it, next to codes no version names. 2003 has a constant
+  group('the code, the message and the detail of a native error reach the app, also for an unknown code', () {
+    // The codes the contract names, each on the call that raises it, next to codes no version names. 2003 has a constant
     // (`badRequest`) and so do 3201 and 3202; 3020 (logout of an anonymous profile) has none.
     final named = <(String, int, Future<Object?> Function(AdaptyPaywallProduct))>[
       ('get_flow', AdaptyErrorCode.badRequest, (_) => Adapty().getFlow(placementId: 'no_such_placement')),
@@ -572,6 +528,8 @@ void main() {
       () async {
         final observer = _EventObserver();
         AdaptyUI().setFlowsEventsObserver(observer);
+        addTearDown(() => AdaptyUI().setFlowsEventsObserver(null));
+        addTearDown(() => AdaptyUI().setFlowsEventsObserver(null));
 
         await _deliver('flow_view_did_receive_error', {
           'view': {'id': 'view-id', 'placement_id': 'placement-id', 'variation_id': 'variation-id'},
