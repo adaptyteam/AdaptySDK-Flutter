@@ -98,16 +98,16 @@ expectations:
     platform: ios
     kind: remove_required
     path: /paywall
-    outcome: {error: {code: 0, class: other}}
-    reason: without the paywall and the product the request throws its own error, which the plugin answers with code 0
-    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.CreateWebPaywallUrl.swift:47, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-41'
+    outcome: {error: {code: 3001, class: other}}
+    reason: without the paywall and the product the request throws a wrong param error, which the plugin answers as it is
+    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.CreateWebPaywallUrl.swift:47, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-28,82-88'
   - method: create_web_paywall_url
     platform: ios
     kind: remove_required
     path: /product
-    outcome: {error: {code: 0, class: other}}
-    reason: without the paywall and the product the request throws its own error, which the plugin answers with code 0
-    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.CreateWebPaywallUrl.swift:47, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-41'
+    outcome: {error: {code: 3001, class: other}}
+    reason: without the paywall and the product the request throws a wrong param error, which the plugin answers as it is
+    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.CreateWebPaywallUrl.swift:47, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-28,82-88'
   - method: get_pending_store_message_types
     platform: ios
     outcome: success
@@ -138,16 +138,16 @@ expectations:
     platform: ios
     kind: remove_required
     path: /paywall
-    outcome: {error: {code: 0, class: other}}
-    reason: without the paywall and the product the request throws its own error, which the plugin answers with code 0
-    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.OpenWebPaywall.swift:49, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-41'
+    outcome: {error: {code: 3001, class: other}}
+    reason: without the paywall and the product the request throws a wrong param error, which the plugin answers as it is
+    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.OpenWebPaywall.swift:49, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-28,82-88'
   - method: open_web_paywall
     platform: ios
     kind: remove_required
     path: /product
-    outcome: {error: {code: 0, class: other}}
-    reason: without the paywall and the product the request throws its own error, which the plugin answers with code 0
-    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.OpenWebPaywall.swift:49, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-41'
+    outcome: {error: {code: 3001, class: other}}
+    reason: without the paywall and the product the request throws a wrong param error, which the plugin answers as it is
+    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.OpenWebPaywall.swift:49, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-28,82-88'
   - method: set_log_level
     platform: ios
     outcome: success
@@ -1245,16 +1245,16 @@ after_probe:
     platform: ios
     method: set_fallback
     arguments: '{"asset_id":"assets/no_such_fallback.json"}'
-    outcome: {error: {code: 0, class: other}}
-    reason: the plugin finds no such asset and answers its own error with code 0
-    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.SetFallback.swift:51-56,68-73, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-41; ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyFlutterPlugin.swift:64-67,72'
+    outcome: {error: {code: 2006, class: other}}
+    reason: the plugin finds no such asset and answers a decoding error, as for a fallback file it cannot read
+    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.SetFallback.swift:51-56,68-73, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-28,58-70; ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyFlutterPlugin.swift:64-67,72'
   - id: set_fallback/absolute_path
     platform: ios
     method: set_fallback
     arguments: '{"asset_id":"/tmp/l2a_fallback.json"}'
-    outcome: {error: {code: 0, class: other}}
-    reason: the plugin looks an absolute path up as an asset key, finds none and answers its own error with code 0
-    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.SetFallback.swift:51-56,68-73, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-41; ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyFlutterPlugin.swift:64-67,72'
+    outcome: {error: {code: 2006, class: other}}
+    reason: the plugin looks an absolute path up as an asset key, finds none and answers a decoding error, as for a fallback file it cannot read
+    source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.SetFallback.swift:51-56,68-73, Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:24-28,58-70; ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyFlutterPlugin.swift:64-67,72'
   - id: set_fallback/broken_meta
     platform: ios
     method: set_fallback
