@@ -310,14 +310,14 @@ final class ContractNative {
   }
 
   /// The methods both plugins answer before activation as after it: they do not go through the
-  /// activated SDK. iOS 4.5.0 `Sources.AdaptyPlugin/Requests/Request.Activate.swift`,
+  /// activated SDK. iOS 4.6.0 `Sources.AdaptyPlugin/Requests/Request.Activate.swift`,
   /// `Request.LogLevel.swift`, `Request.SDKVersion.swift`; Android 4.5.0
   /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:113,191,466`.
   static const _answeredBeforeActivation = {'activate', 'set_log_level', 'get_log_level', 'get_sdk_version'};
 
   /// The methods that look up a view by its id; before activation there is none, and both plugins
-  /// answer that the view is not found. iOS 4.5.0
-  /// `Sources.AdaptyUI/Crossplatform/Plugin.swift:147,181,206,231,250,346,376`; Android 4.5.0
+  /// answer that the view is not found. iOS 4.6.0
+  /// `Sources.AdaptyUI/Crossplatform/Plugin.swift:163,201,226,251,270,366,400`; Android 4.5.0
   /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:60,114,166,232,251,376,439`.
   static const _viewMethods = {
     'adapty_ui_present_flow_view',

@@ -51,7 +51,7 @@ String _repo(Map<String, Object> files) {
 /// its native, so it can be checked out, and each is named by a fixture of this repository. `android@4.4.0` is the
 /// crossplatform library 4.4.0, read in AdaptySDK-Android at the tag 4.4.1, and `android@4.4.1` the crossplatform
 /// library 4.4.1, read at the tag 4.4.2.
-const _earlierRefs = {'ios@4.4.1', 'android@4.4.0', 'android@4.4.1'};
+const _earlierRefs = {'ios@4.4.1', 'ios@4.5.0', 'android@4.4.0', 'android@4.4.1'};
 
 const _item = {'id': 'item-1', 'shared': true};
 const _androidItem = {'id': 'item-1', 'plan': 'base'};

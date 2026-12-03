@@ -348,7 +348,7 @@ const _configurationIgnored = {
 };
 
 final _activateDecoders =
-    '$_iosRef $_plugin/Request.Activate.swift:20-46, Sources/Configuration/AdaptyConfiguration.Builder+Decodable.swift:13-70, '
+    '$_iosRef $_plugin/Request.Activate.swift:20-50, Sources/Configuration/AdaptyConfiguration.Builder+Decodable.swift:13-70, '
     'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.Configuration+Decodable.swift:12-41 (media_cache, only with activate_ui); '
     '$_androidRef $_handler:113-139, $_cross/CrossplatformConfigTypeAdapterFactory.kt:33-72, '
     '$_cross/AdaptyUIMediaCacheConfigurationDeserializer.kt:18';
@@ -461,7 +461,7 @@ final List<ApiCall> apiCalls = [
           // CrossplatformConfigTypeAdapterFactory.kt:44-49 the obfuscated id only.
           '/configuration/customer_identity_parameters/obfuscated_account_id': {ios},
           '/configuration/customer_identity_parameters/app_account_token': {android},
-          // Without activate_ui iOS does not read the media cache (Request.Activate.swift:36-41).
+          // Without activate_ui iOS does not read the media cache (Request.Activate.swift:40-45).
           '/configuration/media_cache': {ios},
         },
       ),

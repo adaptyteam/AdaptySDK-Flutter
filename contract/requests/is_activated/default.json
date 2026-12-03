@@ -4,6 +4,6 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "ios@4.5.0 Sources.AdaptyPlugin/Requests/Request.IsActivated.swift:12; android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:462-464",
+  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.IsActivated.swift:12; android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:462-464",
   "payload": {}
 }

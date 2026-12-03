@@ -4,7 +4,7 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "ios@4.5.0 Sources.AdaptyPlugin/Requests/Request.FlowViewDidAnswerLocalization.swift:12-18 (result optional, matched by event_id); android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:581-591, crossplatform/src/main/java/com/adapty/internal/crossplatform/entities.kt:115-118 (event_id required and not empty, result optional)",
+  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.FlowViewDidAnswerLocalization.swift:12-18 (result optional, matched by event_id); android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:581-591, crossplatform/src/main/java/com/adapty/internal/crossplatform/entities.kt:115-118 (event_id required and not empty, result optional)",
   "payload": {
     "event_id": "hr_1"
   }

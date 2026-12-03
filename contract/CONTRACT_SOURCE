@@ -1,11 +1,11 @@
 {
   "schema_file": "contract/cross_platform.yaml",
-  "schema_sha256": "eab16dce94ca24af40936ad263a71bf4de5a8f444ef144a452daa1018cd5e663",
-  "schema_version": "4.5.0",
+  "schema_sha256": "67521fb10065dc35e7b7cd4d978fa8100996601f741460780b2443d28b5f14a2",
+  "schema_version": "4.6.0",
   "ios": {
     "repo": "https://github.com/adaptyteam/AdaptySDK-iOS.git",
-    "ref": "4.5.0",
-    "synced_sha": "862d4f76cb45fedb3b9d1b54b2ea117cddb82f65"
+    "ref": "4.6.0",
+    "synced_sha": "acf6d738e20f3ed82f6dbf937ce9190a58485f51"
   },
   "android": {
     "bom": "4.5.0",

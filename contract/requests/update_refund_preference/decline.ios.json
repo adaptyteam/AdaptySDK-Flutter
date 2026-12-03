@@ -1,10 +1,10 @@
 {
   "provenance": {
     "source": "golden",
-    "native": "ios@4.5.0"
+    "native": "ios@4.6.0"
   },
   "expect": null,
-  "notes": "ios@4.5.0 Sources.AdaptyPlugin/Requests/Request.UpdateRefundPreference.swift:17-19, Sources/Events/Entities.Public/AdaptyRefundPreference.swift:10-16; android has no branch for it: android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109",
+  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.UpdateRefundPreference.swift:17-19, Sources/Events/Entities.Public/AdaptyRefundPreference.swift:10-16; android has no branch for it: android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109",
   "payload": {
     "refund_preference": "decline"
   }
