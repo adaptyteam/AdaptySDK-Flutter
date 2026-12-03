@@ -289,10 +289,10 @@ class AdaptyUI {
 
   /// Releases [view] when you won't present it again: one never presented, or one kept alive by
   /// [dismissFlowView] with `destroy: false`. A view dismissed with `destroy: true` is already
-  /// released. A presented view is closed, on iOS without the animation, and the call doesn't wait
-  /// for it: to close it, use [dismissFlowView] instead. On iOS, a page sheet the user swiped down
-  /// also stays alive until released, but at that moment no event tells it apart from the in-app
-  /// browser opening over the flow: both invoke only
+  /// released. A presented view is closed, on iOS without the animation and together with what
+  /// is over it, and the call doesn't wait for it: to close it, use [dismissFlowView] instead. On
+  /// iOS, a page sheet the user swiped down also stays alive until released, but at that moment no
+  /// event tells it apart from the in-app browser opening over the flow: both invoke only
   /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear]. Don't release a view on that method alone.
   ///
   /// Works only with a view created by [createFlowView]: for a view shown by

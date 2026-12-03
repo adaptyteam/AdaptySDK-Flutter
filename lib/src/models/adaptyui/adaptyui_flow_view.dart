@@ -70,8 +70,8 @@ class AdaptyUIFlowView {
 
   /// Releases this view when you won't present it again: if it was never presented, or if
   /// [dismiss] kept it alive with `destroy: false`. After [dismiss] with `destroy: true` it is
-  /// already released. A presented view is closed, on iOS without the animation, and the call
-  /// doesn't wait for it: to close it, use [dismiss] instead. On iOS, a page sheet the user swiped
+  /// already released. A presented view is closed, on iOS without the animation and together
+  /// with what is over it, and the call doesn't wait for it: to close it, use [dismiss] instead. On iOS, a page sheet the user swiped
   /// down also stays alive until released, but at that moment no event tells it apart from the
   /// in-app browser opening over the flow: both invoke only
   /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear]. Don't release it on that method alone.
@@ -96,6 +96,9 @@ class AdaptyUIFlowView {
   /// On Android, show it only while the flow is on screen: a call while the app is in the
   /// background or while another screen, for example the in-app browser, covers the flow can
   /// crash the app.
+  ///
+  /// On iOS, if the view is dismissed or released while the dialog is open, the returned Future
+  /// never completes.
   ///
   /// **Parameters**
   /// - [title]: The title of the dialog.
