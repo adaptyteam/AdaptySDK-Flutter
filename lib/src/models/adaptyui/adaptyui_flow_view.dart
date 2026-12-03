@@ -45,12 +45,11 @@ class AdaptyUIFlowView {
   ///
   /// Works only with a view created by [AdaptyUI.createFlowView]. Fails with
   /// [AdaptyErrorCode.wrongParam] for a view shown by [AdaptyUIFlowPlatformView], once this view is
-  /// released, or while a flow view is already presented. On iOS, it doesn't fail while the
-  /// presented flow has the in-app browser, a dialog shown with [showDialog] or another screen over
-  /// it: another flow is shown on top, but if this view is the presented flow, the app terminates.
-  /// Don't present a flow that is already presented, for example from
-  /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear], which iOS also invokes when the in-app
-  /// browser opens over the flow.
+  /// released, while this view is presented, also with the in-app browser, a dialog shown with
+  /// [showDialog] or another screen over it, or while another flow view is presented. On iOS, while
+  /// the presented flow has such a screen over it, another flow is shown on top. iOS also invokes
+  /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear] when the in-app browser opens over the flow,
+  /// so presenting this view again from there fails.
   Future<void> present({
     AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen,
   }) =>
@@ -58,7 +57,8 @@ class AdaptyUIFlowView {
 
   /// Dismisses this view. Works only with a view created by [AdaptyUI.createFlowView]: for a view
   /// shown by [AdaptyUIFlowPlatformView], or once this view is released, it fails with
-  /// [AdaptyErrorCode.wrongParam].
+  /// [AdaptyErrorCode.wrongParam]. On iOS, the in-app browser, a dialog or another screen over this
+  /// view closes with it.
   ///
   /// **Parameters**
   /// - [destroy]: with `true`, the default, the view is released: create a new one to show the

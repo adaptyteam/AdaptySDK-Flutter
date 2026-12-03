@@ -124,6 +124,7 @@ class AdaptyUI {
   /// - [customTimers]: the end of each custom timer of the flow, by timer id, sent in UTC to the millisecond.
   /// - [customAssets]: the asset for each custom asset of the flow, by asset id. An asset that can't be
   /// encoded fails the call with an [AdaptyError] with [AdaptyErrorCode.wrongParam] before anything is sent.
+  /// On iOS, a Flutter asset that isn't found also fails the call with [AdaptyErrorCode.wrongParam].
   /// - [productPurchaseParams]: A map that contains purchase parameters for specific products.
   /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific configuration.
   ///
@@ -222,12 +223,12 @@ class AdaptyUI {
   /// sheet the user can swipe down; Android ignores it.
   ///
   /// Works only with a view created by [createFlowView]. Fails with [AdaptyErrorCode.wrongParam]
-  /// for a view shown by [AdaptyUIFlowPlatformView], for a released view, or while a flow view is
-  /// already presented. On iOS, it doesn't fail while the presented flow has the in-app browser,
-  /// a dialog shown with [showDialog] or another screen over it: another flow is shown on top, but
-  /// if [view] is the presented flow, the app terminates. Don't present a flow that is already
-  /// presented, for example from [AdaptyUIFlowsEventsObserver.flowViewDidDisappear], which iOS
-  /// also invokes when the in-app browser opens over the flow.
+  /// for a view shown by [AdaptyUIFlowPlatformView], for a released view, for [view] while it is
+  /// presented, also with the in-app browser, a dialog shown with [showDialog] or another screen
+  /// over it, or while another flow view is presented. On iOS, while the presented flow has such a
+  /// screen over it, another flow is shown on top. iOS also invokes
+  /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear] when the in-app browser opens over the flow,
+  /// so presenting the flow again from there fails.
   ///
   /// **Parameters**
   /// - [view]: the [AdaptyUIFlowView] to present.
@@ -265,7 +266,8 @@ class AdaptyUI {
   }
 
   /// Dismisses [view]. Works only with a view created by [createFlowView]: for a view shown by
-  /// [AdaptyUIFlowPlatformView], or a released one, it fails with [AdaptyErrorCode.wrongParam].
+  /// [AdaptyUIFlowPlatformView], or a released one, it fails with [AdaptyErrorCode.wrongParam]. On
+  /// iOS, the in-app browser, a dialog or another screen over [view] closes with it.
   ///
   /// **Parameters**
   /// - [view]: the [AdaptyUIFlowView] to dismiss.
