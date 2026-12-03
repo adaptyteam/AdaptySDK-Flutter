@@ -359,6 +359,9 @@ class AdaptyUI {
   /// background or while another screen, for example the in-app browser, covers the flow can
   /// crash the app.
   ///
+  /// On iOS, if the view is dismissed or released while the dialog is open, the returned Future
+  /// never completes.
+  ///
   /// **Parameters**
   /// - [title]: The title of the dialog.
   /// - [content]: Descriptive text that provides additional details about the reason for the dialog.
