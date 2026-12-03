@@ -608,7 +608,8 @@ class Adapty {
   /// **Parameters:**
   /// - [assetId]: a path to the asset file with fallback paywalls. iOS always looks it up among the Flutter assets; on
   ///   Android a name that starts with `/` is read as the path of a file on the device, and any other name, a
-  ///   `file:///…` URI included, is looked up among the Flutter assets.
+  ///   `file:///…` URI included, is looked up among the Flutter assets. On iOS, an asset that isn't found
+  ///   fails the call with [AdaptyErrorCode.decodingFailed], as a fallback file the SDK can't read does.
   Future<void> setFallback(String assetId) {
     return _invokeMethod<void>(
       NativeMethod.setFallback,

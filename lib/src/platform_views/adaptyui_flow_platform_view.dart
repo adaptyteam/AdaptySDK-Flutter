@@ -86,6 +86,9 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
 
   final Map<String, String>? customTags;
   final Map<String, DateTime>? customTimers;
+
+  /// The asset for each custom asset of the flow, by asset id. On iOS, a Flutter asset that isn't
+  /// found leaves the widget empty and reports [AdaptyErrorCode.wrongParam] to [onDidReceiveError].
   final Map<String, AdaptyCustomAsset>? customAssets;
   final Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams;
 
