@@ -34,8 +34,9 @@ final class AdaptyUILocalizationStrategy {
   /// [fallbackResolver]. An exception counts as `null`, and so does any other id.
   ///
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
-  /// localization. It is synchronous, so keep it quick: an answer that comes too late is ignored and
-  /// [fallbackResolver] chooses.
+  /// localization. It is synchronous and runs on the app's UI thread, blocking it while it runs, so keep it quick and
+  /// do no I/O there. It also delays the first display of the flow. If it takes too long, the native side stops
+  /// waiting after a short timeout, ignores the answer, and [fallbackResolver] chooses.
   /// For a flow whose localizations come with it, as in a flow made in the Flow Builder, the resolver is asked
   /// before the flow is loaded, so it may be asked even when creating the view then fails. A flow made in the
   /// legacy Paywall Builder is asked after it is loaded.
@@ -116,8 +117,8 @@ final class AdaptyUILocalizationSource {
 ///
 /// Returns one of `source.locales` or `source.defaultLocale`, spelled exactly as there, or `null` to leave the choice
 /// to the fallback resolver of the strategy. It is asked only when the flow has more than one localization. It is
-/// synchronous: it is called while the flow view is being created, so keep it quick. An exception counts as `null`,
-/// and so does any other id.
+/// synchronous and runs on the app's UI thread, so keep it quick (see [AdaptyUILocalizationStrategy.custom]). An
+/// exception counts as `null`, and so does any other id.
 ///
 /// `preferredLocales` are the ones passed to the flow view, trimmed and without blank entries, in an unmodifiable list
 /// (a resolver that sorts it throws, which counts as `null`). The list may be empty: unlike a built-in strategy, which
