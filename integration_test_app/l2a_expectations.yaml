@@ -20,8 +20,8 @@ probed:
   ios_sha: acf6d738e20f3ed82f6dbf937ce9190a58485f51
   ios_runtime: '27.0'
   xcode: '27.0'
-  android: 4.5.0
-  android_bom: '4.5.0'
+  android: 4.6.0
+  android_bom: '4.6.0'
 defaults:
   not_activated:
     ios:
@@ -667,10 +667,15 @@ sensitivity:
       - {kind: swap_type, path: '/flow/remote_configs/0/data'}
       - {kind: swap_type, path: '/flow/remote_configs/0/lang'}
       - {kind: swap_type, path: '/flow/ui_schema'}
+      - {kind: swap_type, path: '/flow/ui_schema/default_locale'}
       - {kind: swap_type, path: '/flow/ui_schema/grids'}
       - {kind: swap_type, path: '/flow/ui_schema/grids/0/custom_id'}
       - {kind: swap_type, path: '/flow/ui_schema/grids/0/platforms/0'}
       - {kind: swap_type, path: '/flow/ui_schema/layouts/0/flow_layout_id'}
+      - {kind: swap_type, path: '/flow/ui_schema/locales'}
+      - {kind: swap_type, path: '/flow/ui_schema/locales/0'}
+      - {kind: swap_type, path: '/flow/ui_schema/locales/1'}
+      - {kind: swap_type, path: '/flow/ui_schema/locales/2'}
       - {kind: swap_type, path: '/flow/variation_id'}
       - {kind: swap_type, path: '/flow/variation_name'}
       - {kind: swap_type, path: '/flow/variations/0/paywall_id'}
@@ -694,8 +699,8 @@ sensitivity:
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/is_offer_personalized'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params/old_sub_vendor_product_id'}
-    reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
+    reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it; the localizations of ui_schema are copied only when locales is an array and default_locale a primitive, so a value of another type is left out
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:56,97-101'
   - method: adapty_ui_create_onboarding_view
     platform: android
     sensitivity: decodes
