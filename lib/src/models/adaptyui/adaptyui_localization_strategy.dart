@@ -38,9 +38,9 @@ final class AdaptyUILocalizationStrategy {
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
   /// localization. It must answer within 2 seconds:
   /// after that, [fallbackResolver] chooses and a later answer is ignored.
-  /// On iOS, for a flow whose localizations come with the flow, as in a flow made in the Flow Builder, the resolver is
-  /// asked before the flow is loaded, so it may be asked even when creating the view then fails. A flow made in the
-  /// legacy Paywall Builder is asked after it is loaded, as on Android.
+  /// For a flow whose localizations come with it, as in a flow made in the Flow Builder, the resolver is asked
+  /// before the flow is loaded, so it may be asked even when creating the view then fails. A flow made in the
+  /// legacy Paywall Builder is asked after it is loaded.
   ///
   /// With more than one Flutter engine on Android, do not attach a new engine while a flow view is being created: the
   /// request then falls back, and [fallbackResolver] chooses.
