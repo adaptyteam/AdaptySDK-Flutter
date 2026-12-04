@@ -85,17 +85,26 @@ void main() {
     expect(sink.records, isEmpty);
   });
 
-  test('a throwing resolver is answered without a result and reported', () async {
-    rt.ui.localizationResolvers.register((preferred, source) => throw StateError('boom'));
+  for (final (name, resolver, error) in <(String, AdaptyUICustomLocalizationResolver, Matcher)>[
+    ('a synchronous throw', (preferred, source) => throw StateError('boom'), isA<StateError>()),
+    (
+      'a Future smuggled through dynamic',
+      (preferred, source) => Future<String?>.value('de') as dynamic,
+      isA<TypeError>(),
+    ),
+  ]) {
+    test('a throwing resolver is answered without a result and reported: $name', () async {
+      rt.ui.localizationResolvers.register(resolver);
 
-    await fake.deliver(_ask, _request());
+      await fake.deliver(_ask, _request());
 
-    expect(answers(), [
-      {'event_id': 'hr_1'},
-    ]);
-    expect(records(), [(AdaptyInternalErrorKind.handlerThrew, _ask, 'hr_1')]);
-    expect(sink.records.single.error, isA<StateError>());
-  });
+      expect(answers(), [
+        {'event_id': 'hr_1'},
+      ]);
+      expect(records(), [(AdaptyInternalErrorKind.handlerThrew, _ask, 'hr_1')]);
+      expect(sink.records.single.error, error);
+    });
+  }
 
   test('an own id that is no longer registered is answered without a result', () async {
     final id = rt.ui.localizationResolvers.register((preferred, source) => 'de');

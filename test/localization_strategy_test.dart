@@ -156,4 +156,12 @@ void main() {
       expect(base, isNot(AdaptyUILocalizationSource(locales: ['en', 'fr'])));
     });
   });
+
+  test('the custom resolver is synchronous', () {
+    final Object sync = (List<String> p, AdaptyUILocalizationSource s) => null;
+    final Object async = (List<String> p, AdaptyUILocalizationSource s) async => 'en';
+
+    expect(sync, isA<AdaptyUICustomLocalizationResolver>());
+    expect(async, isNot(isA<AdaptyUICustomLocalizationResolver>()));
+  });
 }
