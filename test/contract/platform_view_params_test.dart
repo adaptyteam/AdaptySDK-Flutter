@@ -72,22 +72,16 @@ const _viewTypes = {
 /// and the parameters it has to give on each platform it runs on ([platforms]), with the keys a native does not act on
 /// ([ignoredBy], JSON Pointer to the platforms that ignore the key).
 final class _ViewCase {
-  const _ViewCase(
-    this.view,
-    this.caseName,
-    this.build,
-    this.params, {
-    this.ignoredBy = const {},
-    this.moreDecoders,
-    this.platforms = ContractPlatform.values,
-  });
+  const _ViewCase(this.view, this.caseName, this.build, this.params, {this.ignoredBy = const {}, this.moreDecoders});
 
   final String view;
   final String caseName;
   final Future<Widget> Function(ContractPlatform platform) build;
   final Map<String, Object?> Function(ContractPlatform platform) params;
   final Map<String, Set<ContractPlatform>> ignoredBy;
-  final List<ContractPlatform> platforms;
+
+  /// Every case runs on both platforms.
+  List<ContractPlatform> get platforms => ContractPlatform.values;
 
   /// The native decoders of what only this case gives, if any.
   final String? moreDecoders;
