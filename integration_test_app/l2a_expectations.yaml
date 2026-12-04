@@ -699,7 +699,7 @@ sensitivity:
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/is_offer_personalized'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params/old_sub_vendor_product_id'}
-    reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it; the localizations of ui_schema are copied only when locales is an array and default_locale a primitive, so a value of another type is left out
+    reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it; a ui_schema.locales that is not an array is left out together with default_locale (copyLocalization), and a number in default_locale or in locales is taken by Gson as a string; either way the pre-activation probe answers notActivated (20)
     source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:56,97-101'
   - method: adapty_ui_create_onboarding_view
     platform: android

@@ -318,7 +318,8 @@ final class ContractNative {
   /// The methods that look up a view by its id; before activation there is none, and both plugins
   /// answer that the view is not found. iOS 4.6.0
   /// `Sources.AdaptyUI/Crossplatform/Plugin.swift:163,201,226,251,270,366,400`; Android 4.6.0
-  /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:60,114,172,238,257,382,445`.
+  /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:
+  /// 60,114,172,238,257,382,445`.
   static const _viewMethods = {
     'adapty_ui_present_flow_view',
     'adapty_ui_dismiss_flow_view',
