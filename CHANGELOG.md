@@ -23,12 +23,7 @@
 - [iOS] Flow layout fixes: a pager swipe starts anywhere in the pager and a scroll can start on a pager on iOS 18 and later, a box that fills its parent keeps its parent's size, and a video that fills its slot stays inside it.
 - [iOS] A text field in a flow reports a focus change to the flow's script once per change, with the right previous and next fields, also when the focus is cleared.
 - [Android] `AdaptyCustomAsset.localImageFile(path:)` and `.localVideoFile(path:)` with an absolute file path now show the image or video from that file. Before, the flow couldn't find the file and showed its default content. `Adapty().setFallback()` also reads a file by an absolute path now; on iOS it still takes only an asset path, as the documentation shows.
-- An error of an `AdaptyUIFlowPlatformView` that arrives before its widget listens is kept for the widget, for up to 16 views. When 16 errors were already kept, a second error of one of those views dropped the kept error of another view, which then never reached its widget. The second error now replaces the earlier error of its own view.
-- The SDK log now shows a warning when the native SDK sends an event this version doesn't know, which the SDK ignores, and when it drops a kept error of an `AdaptyUIFlowPlatformView` to make room for another one. Before, both happened without a trace.
-
-### 🛠 Internal
-
-- A large internal refactoring makes the package testable without the native SDKs: calls to the native side go through one replaceable transport, and event delivery, background work and logging are separate components. The test suite now covers the public API against a fake native side. The refactoring doesn't change the public API, and an app sees behavior changes only as the lines above describe. The package also no longer sends the native SDKs values they don't read: the `locale` of `Adapty().getFlow()` and `getFlowForDefaultAudience()` (still ignored with a warning) and `payload_data: null` when it creates an onboarding view, and no longer listens for `paywall_view_did_perform_system_back_action`, an event no native SDK sends; `AndroidSystemBackAction` arrives as before.
+- An error of an `AdaptyUIFlowPlatformView` that arrives before its widget listens is no longer lost when many views report errors at once.
 
 Native dependencies in this release: iOS **4.6.0**, Android **4.6.0** (crossplatform **4.6.0**).
 
