@@ -34,8 +34,8 @@ final class AdaptyUILocalizationStrategy {
   /// [fallbackResolver]. An exception counts as `null`, and so does any other id.
   ///
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
-  /// localization. [resolver] is synchronous and is called while the flow view is being created, so keep it quick; an
-  /// answer that comes too late is ignored and [fallbackResolver] chooses.
+  /// localization. It is synchronous, so keep it quick: an answer that comes too late is ignored and
+  /// [fallbackResolver] chooses.
   /// For a flow whose localizations come with it, as in a flow made in the Flow Builder, the resolver is asked
   /// before the flow is loaded, so it may be asked even when creating the view then fails. A flow made in the
   /// legacy Paywall Builder is asked after it is loaded.

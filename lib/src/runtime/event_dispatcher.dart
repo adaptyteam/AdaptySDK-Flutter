@@ -394,8 +394,8 @@ final class AdaptyEventDispatcher {
   /// back after its timeout. An owned request is always answered: with the choice of the resolver, or without a result
   /// when the resolver is gone, returns null or throws, or the request can't be read. A request whose `resolver_id`
   /// can't be read is not answered, since nothing tells whose it is. The resolver is synchronous, so the answer goes
-  /// out in the same turn as the request; the native side still stops waiting after its timeout (2 s) for a request
-  /// nobody answers.
+  /// out in the same turn as the request; the native side still stops waiting after its timeout (2 s) and ignores a
+  /// later answer.
   Future<void> _answerLocalization(AdaptyRuntime rt, String eventName, Map<String, dynamic> arguments) async {
     // Without a readable event_id there is nothing to answer: the failure goes to the catch-all.
     final eventId = arguments[Argument.eventId] as String;

@@ -292,8 +292,9 @@ void main() {
     final second = rt.ui.localizationResolvers.register((preferred, source) => 'b');
     expect([first, second], ['flutter_tok_0', 'flutter_tok_1']);
 
-    await fake.deliver(_ask, _request(resolverId: first, eventId: 'hr_1'));
-    await fake.deliver(_ask, _request(resolverId: second, eventId: 'hr_2'));
+    final a = fake.deliver(_ask, _request(resolverId: first, eventId: 'hr_1'));
+    final b = fake.deliver(_ask, _request(resolverId: second, eventId: 'hr_2'));
+    await Future.wait([a, b]);
 
     expect(answers(), [
       {'event_id': 'hr_1', 'result': 'a'},

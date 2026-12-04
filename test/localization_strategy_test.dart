@@ -158,7 +158,7 @@ void main() {
   });
 
   test('the custom resolver is synchronous', () {
-    final Object sync = (List<String> p, AdaptyUILocalizationSource s) => null;
+    final Object sync = (List<String> p, AdaptyUILocalizationSource s) => 'en';
     final Object async = (List<String> p, AdaptyUILocalizationSource s) async => 'en';
 
     expect(sync, isA<AdaptyUICustomLocalizationResolver>());
