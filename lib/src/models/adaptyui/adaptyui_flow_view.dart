@@ -21,7 +21,8 @@ class AdaptyUIFlowView {
   /// The localization the view was actually built with.
   ///
   /// It is the localization of the flow that the `localizationStrategy` chose from the `preferredLocales` passed to
-  /// [AdaptyUI.createFlowView] or [AdaptyUIFlowPlatformView], or the flow's default localization when it chose none.
+  /// [AdaptyUI.createFlowView] or [AdaptyUIFlowPlatformView], or, when it chose none, the flow's default localization
+  /// (`en` when the flow has no default but has `en`).
   /// On iOS it is `null` in the view passed to the [AdaptyUISystemRequestsHandler] and
   /// [AdaptyUIObserverModeResolver] methods for a flow shown by [AdaptyUIFlowPlatformView], and in the view passed
   /// with the error of a flow that widget never showed.
