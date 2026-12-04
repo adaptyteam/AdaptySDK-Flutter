@@ -8,11 +8,12 @@
 
 ### ✨ Added
 
-- `localizationStrategy` of `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` chooses how `preferredLocales` are matched to the flow's localizations: `AdaptyUILocalizationStrategy.auto`, `.system` and `.legacy`, or `.custom(resolver, fallbackResolver: ...)`, which lets your code choose from the flow's `AdaptyUILocalizationSource`. The custom resolver is asked only for a flow with more than one localization, and it must answer within 2 seconds; otherwise, or when it returns `null`, an id the flow doesn't have, or throws, `fallbackResolver` chooses.
+- `localizationStrategy` of `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` chooses how `preferredLocales` are matched to the flow's localizations: `AdaptyUILocalizationStrategy.auto`, `.system` and `.legacy`, or `.custom(resolver, fallbackResolver: ...)`, which lets your code choose from the flow's `AdaptyUILocalizationSource`. The custom resolver is asked only for a flow with more than one localization, and it must answer within 2 seconds; otherwise, or when it returns `null`, an id the flow doesn't have, or throws, `fallbackResolver` chooses. For a flow made in the Flow Builder, the resolver is asked before the flow loads, so it can be asked even when creating the view fails.
+- A flow made in the Flow Builder now downloads only the localization chosen for the user instead of all of them.
 
 ### 🐛 Fixed
 
-- [Android] Flow layout fixes: a pager in a container of limited height no longer takes all of its height, and an image or video in a stack cell that fills the remaining height can shrink to fit instead of pushing the other content out.
+- [Android] Flow layout fixes: a pager in a container of limited height no longer takes all of its height, an image or video in a stack cell that fills the remaining height can shrink to fit instead of pushing the other content out, and the page indicator above or below a pager can be swiped to change pages.
 - [iOS] A promoted purchase sent to `Adapty().didReceivePromotedPurchaseStream` that no subscription received — because the subscription was paused and then cancelled, or was cancelled before the event reached it — is now completed by the SDK when the last subscription is cancelled, as when nothing is subscribed. Before, nothing completed it.
 - [iOS] An `AdaptyUIFlowPlatformView` removed while its flow was still loading no longer shows the flow off screen once it has loaded, as on Android. Before, the flow was built for the removed widget anyway, out of sight, and kept in memory, and `flowViewDidAppear`, or `flowViewDidReceiveError` if the load failed, reached the observer set with `AdaptyUI().setFlowsEventsObserver()` for a view the user never saw, and a flow made in the legacy Paywall Builder could also be counted as shown in Adapty analytics.
 - [iOS] `AdaptyUI().presentFlowView()` and `AdaptyUIFlowView.present()` for a flow that is already presented now fail with `AdaptyErrorCode.wrongParam` also while the in-app browser, a dialog shown with `AdaptyUI().showDialog()` or another screen is over it. Before, the call with such a screen over the flow terminated the app. The same holds for `AdaptyUI().presentOnboardingView()`.
@@ -29,7 +30,7 @@
 
 - A large internal refactoring makes the package testable without the native SDKs: calls to the native side go through one replaceable transport, and event delivery, background work and logging are separate components. The test suite now covers the public API against a fake native side. The refactoring doesn't change the public API, and an app sees behavior changes only as the lines above describe. The package also no longer sends the native SDKs values they don't read: the `locale` of `Adapty().getFlow()` and `getFlowForDefaultAudience()` (still ignored with a warning) and `payload_data: null` when it creates an onboarding view, and no longer listens for `paywall_view_did_perform_system_back_action`, an event no native SDK sends; `AndroidSystemBackAction` arrives as before.
 
-Native dependencies in this release: iOS **4.6.0**, Android **4.5.0** (crossplatform **4.5.0**).
+Native dependencies in this release: iOS **4.6.0**, Android **4.6.0** (crossplatform **4.6.0**).
 
 # 4.4.1
 
