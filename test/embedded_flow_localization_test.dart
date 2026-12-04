@@ -102,20 +102,20 @@ void main() {
     final resolvers = runtime.ui.localizationResolvers;
     const id = 'flutter_tok_0';
 
-    Future<String?> ask() async => resolvers.resolverFor(id)!(const ['fr'], _source);
+    String? ask() => resolvers.resolverFor(id)!(const ['fr'], _source);
 
     await tester.pumpWidget(_hosted(_widget(AdaptyUILocalizationStrategy.custom((preferred, source) => 'a'))));
     expect((params(views)['localization_strategy'] as Map<String, dynamic>)['custom_id'], id);
-    expect(await ask(), 'a');
+    expect(ask(), 'a');
 
     await tester.pumpWidget(_hosted(_widget(AdaptyUILocalizationStrategy.custom((preferred, source) => 'b'))));
-    expect(await ask(), 'b');
+    expect(ask(), 'b');
 
     await tester.pumpWidget(_hosted(_widget(AdaptyUILocalizationStrategy.system)));
-    expect(await ask(), isNull);
+    expect(ask(), isNull);
 
     await tester.pumpWidget(_hosted(_widget(AdaptyUILocalizationStrategy.custom((preferred, source) => 'c'))));
-    expect(await ask(), 'c');
+    expect(ask(), 'c');
 
     expect(views.created, hasLength(1));
     expect(resolvers.length, 1);

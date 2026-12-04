@@ -1,6 +1,8 @@
 // How the SDK answers the native side when a flow view asks a custom localization resolver: the choice of the resolver,
 // or no choice when the resolver is gone, throws or the request can't be read. Only a resolver id of this runtime is
 // answered; another runtime's request is left to its owner, and the native side falls back after its timeout.
+import 'dart:async';
+
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_flow.dart';
 import 'package:adapty_flutter/src/runtime/adapty_internal_error_sink.dart';
@@ -291,16 +293,36 @@ void main() {
     final first = rt.ui.localizationResolvers.register((preferred, source) => 'a');
     final second = rt.ui.localizationResolvers.register((preferred, source) => 'b');
     expect([first, second], ['flutter_tok_0', 'flutter_tok_1']);
+    final release = fake.hold(_answer);
 
     final a = fake.deliver(_ask, _request(resolverId: first, eventId: 'hr_1'));
     final b = fake.deliver(_ask, _request(resolverId: second, eventId: 'hr_2'));
-    await Future.wait([a, b]);
+    var done = 0;
+    unawaited(a.whenComplete(() => done++));
+    unawaited(b.whenComplete(() => done++));
+    await pumpEventQueue();
 
+    expect(done, 0);
     expect(answers(), [
       {'event_id': 'hr_1', 'result': 'a'},
       {'event_id': 'hr_2', 'result': 'b'},
     ]);
+
+    release.complete();
+    await Future.wait([a, b]);
+    expect(done, 2);
     expect(sink.records, isEmpty);
+  });
+
+  test('the answer is sent in the same turn as the ask, before anything is awaited', () {
+    rt.ui.localizationResolvers.register((preferred, source) => 'de');
+
+    final pending = fake.deliver(_ask, _request());
+
+    expect(answers(), [
+      {'event_id': 'hr_1', 'result': 'de'},
+    ]);
+    return pending;
   });
 
   test('two asks of the same resolver with different event ids are answered separately', () async {
