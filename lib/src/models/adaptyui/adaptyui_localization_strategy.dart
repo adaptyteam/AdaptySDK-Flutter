@@ -1,5 +1,3 @@
-import 'dart:async' show FutureOr;
-
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:meta/meta.dart' show immutable;
 
@@ -36,8 +34,8 @@ final class AdaptyUILocalizationStrategy {
   /// [fallbackResolver]. An exception counts as `null`, and so does any other id.
   ///
   /// The resolver is asked while the flow view is being created, and only when the flow has more than one
-  /// localization. It must answer within 2 seconds:
-  /// after that, [fallbackResolver] chooses and a later answer is ignored.
+  /// localization. [resolver] is synchronous and is called while the flow view is being created, so keep it quick; an
+  /// answer that comes too late is ignored and [fallbackResolver] chooses.
   /// For a flow whose localizations come with it, as in a flow made in the Flow Builder, the resolver is asked
   /// before the flow is loaded, so it may be asked even when creating the view then fails. A flow made in the
   /// legacy Paywall Builder is asked after it is loaded.
@@ -117,11 +115,12 @@ final class AdaptyUILocalizationSource {
 /// Chooses the localization of a flow.
 ///
 /// Returns one of `source.locales` or `source.defaultLocale`, spelled exactly as there, or `null` to leave the choice
-/// to the fallback resolver of the strategy. It is asked only when the flow has more than one localization, and must
-/// answer within 2 seconds. An exception counts as `null`, and so does any other id.
+/// to the fallback resolver of the strategy. It is asked only when the flow has more than one localization. It is
+/// synchronous: it is called while the flow view is being created, so keep it quick. An exception counts as `null`,
+/// and so does any other id.
 ///
 /// `preferredLocales` are the ones passed to the flow view, trimmed and without blank entries, in an unmodifiable list
 /// (a resolver that sorts it throws, which counts as `null`). The list may be empty: unlike a built-in strategy, which
 /// then shows the default localization, a custom resolver is still asked when the flow has a choice.
 typedef AdaptyUICustomLocalizationResolver =
-    FutureOr<String?> Function(List<String> preferredLocales, AdaptyUILocalizationSource source);
+    String? Function(List<String> preferredLocales, AdaptyUILocalizationSource source);

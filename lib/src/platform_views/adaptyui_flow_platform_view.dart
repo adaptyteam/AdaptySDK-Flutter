@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'dart:async' show FutureOr;
 import 'dart:convert' show json;
 
 import '../adapty.dart';
@@ -251,7 +250,7 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
     }
   }
 
-  FutureOr<String?> _forwardLocalization(List<String> preferred, AdaptyUILocalizationSource source) =>
+  String? _forwardLocalization(List<String> preferred, AdaptyUILocalizationSource source) =>
       widget.localizationStrategy.customResolver?.call(preferred, source);
 
   void _onPlatformViewCreated(int id) {

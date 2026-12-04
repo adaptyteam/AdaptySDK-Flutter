@@ -1,7 +1,6 @@
 // What `AdaptyUIFlowPlatformView` gives the native side for the localization of a flow, and how long the runtime keeps
 // the resolver of a custom strategy: from the creation of the widget to its removal, answering with the strategy the
 // widget has when the native side asks.
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
@@ -161,26 +160,6 @@ void main() {
       ],
       [allOf(contains(id), contains('hr_1'))],
     );
-  });
-
-  testWidgets('a widget removed while its resolver is still thinking still sends the answer', (tester) async {
-    final views = FakePlatformViews.install(tester);
-    final choice = Completer<String?>();
-
-    await tester.pumpWidget(
-      _hosted(_widget(AdaptyUILocalizationStrategy.custom((preferred, source) => choice.future))),
-    );
-    final asked = fake.deliver(_ask, _request(customId(params(views))));
-    await tester.pump();
-
-    await tester.pumpWidget(const SizedBox());
-    expect(runtime.ui.localizationResolvers.length, 0);
-    choice.complete('de');
-    await asked;
-
-    expect(answers(), [
-      {'event_id': 'hr_1', 'result': 'de'},
-    ]);
   });
 
   testWidgets('a widget under a changed key is a new view with a new resolver id', (tester) async {

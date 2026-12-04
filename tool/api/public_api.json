@@ -7289,7 +7289,7 @@
                 "isNamed": false,
                 "isRequired": true,
                 "name": "resolver",
-                "typeName": "FutureOr<String?> Function(List<String>, AdaptyUILocalizationSource)"
+                "typeName": "String? Function(List<String>, AdaptyUILocalizationSource)"
               },
               {
                 "isDeprecated": false,
@@ -10709,7 +10709,7 @@
     ],
     "typeAliasDeclarations": [
       {
-        "aliasedTypeName": "FutureOr<String?> Function(List<String>, AdaptyUILocalizationSource)",
+        "aliasedTypeName": "String? Function(List<String>, AdaptyUILocalizationSource)",
         "entryPoints": [
           "adapty_flutter.dart"
         ],

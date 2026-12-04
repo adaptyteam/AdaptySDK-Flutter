@@ -49,8 +49,8 @@ const _tokens = {
   'lib/src/models/private/adapty_subscription_json_builder.dart:15': '_Keys.vendorTransactionId',
   'lib/src/models/private/adapty_subscription_json_builder.dart:16': '_Keys.vendorOriginalTransactionId',
   'lib/src/models/private/adapty_subscription_offer_identifier_json_builder.dart:5': '_Keys.id',
-  'lib/src/platform_views/adaptyui_flow_platform_view.dart:209': 'Argument.enableSafeAreaPaddings',
-  'lib/src/platform_views/adaptyui_flow_platform_view.dart:224': 'Argument.productPurchaseParameters',
+  'lib/src/platform_views/adaptyui_flow_platform_view.dart:208': 'Argument.enableSafeAreaPaddings',
+  'lib/src/platform_views/adaptyui_flow_platform_view.dart:223': 'Argument.productPurchaseParameters',
   'lib/src/runtime/bridge.dart:33': 'emptyResult',
   'lib/src/runtime/bridge.dart:58-63': 'internalPluginError',
 };

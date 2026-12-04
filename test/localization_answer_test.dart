@@ -1,8 +1,6 @@
 // How the SDK answers the native side when a flow view asks a custom localization resolver: the choice of the resolver,
 // or no choice when the resolver is gone, throws or the request can't be read. Only a resolver id of this runtime is
 // answered; another runtime's request is left to its owner, and the native side falls back after its timeout.
-import 'dart:async';
-
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_flow.dart';
 import 'package:adapty_flutter/src/runtime/adapty_internal_error_sink.dart';
@@ -76,19 +74,6 @@ void main() {
     expect(lines(AdaptyLogLevel.warn), isEmpty);
   });
 
-  test('an async resolver is awaited', () async {
-    rt.ui.localizationResolvers.register((preferred, source) async {
-      await Future<void>.delayed(Duration.zero);
-      return 'pt-BR';
-    });
-
-    await fake.deliver(_ask, _request());
-
-    expect(answers(), [
-      {'event_id': 'hr_1', 'result': 'pt-BR'},
-    ]);
-  });
-
   test('null is sent back without a result', () async {
     rt.ui.localizationResolvers.register((preferred, source) => null);
 
@@ -100,22 +85,17 @@ void main() {
     expect(sink.records, isEmpty);
   });
 
-  for (final (name, resolver) in <(String, AdaptyUICustomLocalizationResolver)>[
-    ('a synchronous throw', (preferred, source) => throw StateError('boom')),
-    ('a failed future', (preferred, source) => Future<String?>.error(StateError('boom'))),
-  ]) {
-    test('a throwing resolver is answered without a result and reported: $name', () async {
-      rt.ui.localizationResolvers.register(resolver);
+  test('a throwing resolver is answered without a result and reported', () async {
+    rt.ui.localizationResolvers.register((preferred, source) => throw StateError('boom'));
 
-      await fake.deliver(_ask, _request());
+    await fake.deliver(_ask, _request());
 
-      expect(answers(), [
-        {'event_id': 'hr_1'},
-      ]);
-      expect(records(), [(AdaptyInternalErrorKind.handlerThrew, _ask, 'hr_1')]);
-      expect(sink.records.single.error, isA<StateError>());
-    });
-  }
+    expect(answers(), [
+      {'event_id': 'hr_1'},
+    ]);
+    expect(records(), [(AdaptyInternalErrorKind.handlerThrew, _ask, 'hr_1')]);
+    expect(sink.records.single.error, isA<StateError>());
+  });
 
   test('an own id that is no longer registered is answered without a result', () async {
     final id = rt.ui.localizationResolvers.register((preferred, source) => 'de');
@@ -298,64 +278,32 @@ void main() {
     expect(sink.records.single.error, isA<AdaptyError>());
   });
 
-  test('overlapping asks are answered each with its own event id, whatever order they finish in', () async {
-    final slow = Completer<String?>();
-    final first = rt.ui.localizationResolvers.register((preferred, source) => slow.future);
+  test('overlapping asks are answered each with its own event id', () async {
+    final first = rt.ui.localizationResolvers.register((preferred, source) => 'a');
     final second = rt.ui.localizationResolvers.register((preferred, source) => 'b');
     expect([first, second], ['flutter_tok_0', 'flutter_tok_1']);
 
-    final askedFirst = fake.deliver(_ask, _request(resolverId: first, eventId: 'hr_1'));
+    await fake.deliver(_ask, _request(resolverId: first, eventId: 'hr_1'));
     await fake.deliver(_ask, _request(resolverId: second, eventId: 'hr_2'));
 
     expect(answers(), [
-      {'event_id': 'hr_2', 'result': 'b'},
-    ]);
-
-    slow.complete('a');
-    await askedFirst;
-
-    expect(answers(), [
-      {'event_id': 'hr_2', 'result': 'b'},
       {'event_id': 'hr_1', 'result': 'a'},
+      {'event_id': 'hr_2', 'result': 'b'},
     ]);
     expect(sink.records, isEmpty);
   });
 
   test('two asks of the same resolver with different event ids are answered separately', () async {
-    final choices = [Completer<String?>(), Completer<String?>()];
     var next = 0;
-    final id = rt.ui.localizationResolvers.register((preferred, source) => choices[next++].future);
+    final id = rt.ui.localizationResolvers.register((preferred, source) => ['pt-BR', 'de'][next++]);
 
-    final a = fake.deliver(_ask, _request(resolverId: id, eventId: 'hr_1'));
-    final b = fake.deliver(_ask, _request(resolverId: id, eventId: 'hr_2'));
-    await pumpEventQueue();
-    choices[1].complete('de');
-    await b;
-    choices[0].complete('pt-BR');
-    await a;
+    await fake.deliver(_ask, _request(resolverId: id, eventId: 'hr_1'));
+    await fake.deliver(_ask, _request(resolverId: id, eventId: 'hr_2'));
 
     expect(answers(), [
-      {'event_id': 'hr_2', 'result': 'de'},
       {'event_id': 'hr_1', 'result': 'pt-BR'},
-    ]);
-  });
-
-  test('a resolver whose future never completes blocks no other ask and leaves no answer or error', () async {
-    final never = rt.ui.localizationResolvers.register((preferred, source) => Completer<String?>().future);
-    final other = rt.ui.localizationResolvers.register((preferred, source) => 'de');
-
-    // Not awaited: this reply would wait for ever, and the native side has its own timeout.
-    unawaited(fake.deliver(_ask, _request(resolverId: never, eventId: 'hr_1')));
-    await pumpEventQueue();
-    await fake.deliver(_ask, _request(resolverId: other, eventId: 'hr_2'));
-    await pumpEventQueue();
-
-    expect(answers(), [
       {'event_id': 'hr_2', 'result': 'de'},
     ]);
-    expect(sink.records, isEmpty);
-    expect(lines(AdaptyLogLevel.warn), isEmpty);
-    expect(rt.ui.localizationResolvers.length, 2);
   });
 
   test('keys the request does not know are ignored', () async {
@@ -393,36 +341,6 @@ void main() {
       {'event_id': 'hr_1', 'result': 'de'},
     ]);
     expect(rt.ui.localizationResolvers.length, 0);
-    expect(sink.records, isEmpty);
-  });
-
-  test('a slow resolver does not hold up the view; its late answer is still sent', () async {
-    fake.reply(_create, _view);
-    final held = fake.hold(_create);
-    final choice = Completer<String?>();
-    final created = AdaptyUI().createFlowView(
-      flow: _flow(),
-      preferredLocales: const ['de-DE'],
-      localizationStrategy: AdaptyUILocalizationStrategy.custom((preferred, source) => choice.future),
-    );
-    await pumpEventQueue();
-
-    final asked = fake.deliver(_ask, _request());
-    await pumpEventQueue();
-    held.complete();
-    final view = await created;
-
-    expect(view.id, 'view-1');
-    expect(rt.ui.localizationResolvers.length, 0);
-    expect(answers(), isEmpty);
-
-    // The native side has stopped waiting by now; the late answer still goes, and nothing fails.
-    choice.complete('de');
-    await asked;
-
-    expect(answers(), [
-      {'event_id': 'hr_1', 'result': 'de'},
-    ]);
     expect(sink.records, isEmpty);
   });
 
