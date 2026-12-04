@@ -8,7 +8,7 @@
 
 ### ✨ Added
 
-- `localizationStrategy` of `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` chooses how `preferredLocales` are matched to the flow's localizations: `AdaptyUILocalizationStrategy.auto`, `.system` and `.legacy`, or `.custom(resolver, fallbackResolver: ...)`, which lets your code choose from the flow's `AdaptyUILocalizationSource`. The custom resolver is asked only for a flow with more than one localization, and it must answer within 2 seconds; otherwise, or when it returns `null`, an id the flow doesn't have, or throws, `fallbackResolver` chooses. For a flow made in the Flow Builder, the resolver is asked before the flow loads, so it can be asked even when creating the view fails.
+- `localizationStrategy` of `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` chooses how `preferredLocales` are matched to the flow's localizations: `AdaptyUILocalizationStrategy.auto`, `.system` and `.legacy`, or `.custom(resolver, fallbackResolver: ...)`, which lets your code choose from the flow's `AdaptyUILocalizationSource`. The custom resolver is synchronous and is asked only for a flow with more than one localization; when it returns `null` or an id the flow doesn't have, or throws, `fallbackResolver` chooses. For a flow made in the Flow Builder, the resolver is asked before the flow loads, so it can be asked even when creating the view fails.
 - A flow made in the Flow Builder now downloads only the localization chosen for the user instead of all of them.
 
 ### 🐛 Fixed
