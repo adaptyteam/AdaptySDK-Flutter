@@ -91,7 +91,7 @@ RequestCheck? checkRequest(
   return RequestCheck(entry: entry, handled: handled, kept: kept, taken: taken);
 }
 
-/// The answer of a plugin to a method it has no request for, as a JSON string. Android 4.5.0:
+/// The answer of a plugin to a method it has no request for, as a JSON string. Android 4.6.0:
 /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109,727-729`.
 /// iOS 4.6.0: `Sources.AdaptyPlugin/Requests/Request.swift:88-93` (`unknownRequest`), with
 /// the message of `Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:59` and the description of
@@ -146,7 +146,7 @@ const _adaptyUINotActivatedMessage =
 
 /// The answer of each plugin to a call of the SDK proper before it is activated, as a JSON string: iOS
 /// `notActivated` with the SDK error as the detail (`Sources/Errors/AdaptyError+Description.swift:21`),
-/// Android `ADAPTY_NOT_INITIALIZED` without a detail (`adapty/src/main/java/com/adapty/Adapty.kt:861-862`,
+/// Android `ADAPTY_NOT_INITIALIZED` without a detail (`adapty/src/main/java/com/adapty/Adapty.kt:863-864`,
 /// `adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:8`). The iOS detail names the [version] of
 /// the iOS SDK (`Adapty.SDKVersion`: `Sources/Errors/AdaptyError.Source.swift:12`,
 /// `Sources/Versions.swift:12`). The contract record has no field for it; the version of the schema

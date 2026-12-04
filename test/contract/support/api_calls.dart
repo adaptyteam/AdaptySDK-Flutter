@@ -373,7 +373,7 @@ final _webPaywallDecoders =
 
 final _flowDecoders =
     'flow: $_iosRef Sources/Placements/Entities/AdaptyFlow.swift:46-83, Sources/Placements/Entities/AdaptyFlowPaywall.swift:55-79; '
-    '$_androidRef $_cross/AdaptyFlowTypeAdapterFactory.kt:28-58, $_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51';
+    '$_androidRef $_cross/AdaptyFlowTypeAdapterFactory.kt:30-62, $_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51';
 
 final _onboardingDecoders =
     'onboarding: $_iosRef Sources/Placements/Entities/AdaptyOnboarding.swift:56-77; '

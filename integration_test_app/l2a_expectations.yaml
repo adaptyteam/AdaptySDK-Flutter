@@ -31,7 +31,7 @@ defaults:
     android:
       code: 20
       reason: the SDK is not activated
-      source: 'android@4.5.0 adapty/src/main/java/com/adapty/Adapty.kt:860-862, adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:8'
+      source: 'android@4.6.0 adapty/src/main/java/com/adapty/Adapty.kt:862-864, adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:8'
   params:
     ios:
       code: 2006
@@ -40,14 +40,14 @@ defaults:
     android:
       code: 2006
       reason: the arguments do not parse as the request
-      source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
+      source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
   event_answer: # no code: an answer to an event succeeds
     ios:
       reason: an answer is matched by its event id and needs no pending event
       source: 'ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.ObserverPurchaseDidStart.swift:12-24, Sources.AdaptyPlugin/HostRequest/HostRequestRegistry.swift:53-55,65-67'
     android:
       reason: an answer is matched by its event id and needs no pending event
-      source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:569-615, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:200-210, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:70-72,84-86,106-120, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:39-43'
+      source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:569-615, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:206-216, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:70-72,84-86,106-120, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:39-43'
 expectations:
   - method: adapty_ui_create_flow_view
     platform: ios
@@ -157,190 +157,190 @@ expectations:
     platform: android
     outcome: {error: {code: 20, class: other}}
     reason: AdaptyUI asks the SDK for the flow view configuration, and the SDK is not activated
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:256-267, adapty-ui/src/main/java/com/adapty/ui/AdaptyUI.kt:189-198,216-242, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:262-273, adapty-ui/src/main/java/com/adapty/ui/AdaptyUI.kt:190-199,217-253, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: adapty_ui_create_flow_view
     platform: android
     kind: remove_required
     path: /flow
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487'
   - method: adapty_ui_create_onboarding_view
     platform: android
     outcome: success
     reason: creates the onboarding view from its configuration without checking activation
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:334-364, adapty-ui/src/main/java/com/adapty/ui/AdaptyUI.kt:248-253'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:340-370, adapty-ui/src/main/java/com/adapty/ui/AdaptyUI.kt:259-264'
   - method: adapty_ui_create_onboarding_view
     platform: android
     kind: remove_required
     path: /onboarding
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
   - method: adapty_ui_create_onboarding_view
     platform: android
     kind: remove_required
     path: /onboarding/placement
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
   - method: adapty_ui_create_onboarding_view
     platform: android
     kind: remove_required
     path: /onboarding/placement/developer_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
   - method: adapty_ui_create_onboarding_view
     platform: android
     kind: remove_required
     path: /onboarding/variation_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540'
   - method: adapty_ui_destroy_flow_view
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no view has this id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:516-527, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:160-166'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:516-527, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:166-172'
   - method: adapty_ui_destroy_flow_view
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:516-527'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:516-527'
   - method: adapty_ui_dismiss_flow_view
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no view has this id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:502-514, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:107-114'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:502-514, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:107-114'
   - method: adapty_ui_dismiss_flow_view
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:502-514'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:502-514'
   - method: adapty_ui_dismiss_onboarding_view
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no view has this id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:555-567, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:423-449'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:555-567, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:429-455'
   - method: adapty_ui_dismiss_onboarding_view
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:555-567'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:555-567'
   - method: adapty_ui_present_flow_view
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no view has this id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:489-500, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:54-60'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:489-500, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:54-60'
   - method: adapty_ui_present_flow_view
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:489-500'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:489-500'
   - method: adapty_ui_present_onboarding_view
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no view has this id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:542-553, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:370-376'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:542-553, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:376-382'
   - method: adapty_ui_present_onboarding_view
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:542-553'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:542-553'
   - method: adapty_ui_send_app_message
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no view has this id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:647-663, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:224-232'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:647-663, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:230-238'
   - method: adapty_ui_send_app_message
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:647-663'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:647-663'
   - method: adapty_ui_show_dialog
     platform: android
     outcome: {error: {code: 3001, class: other}}
     reason: no flow view is on screen, so no dialog is shown and the view id is reported as not found
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:245-252'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:251-258'
   - method: adapty_ui_show_dialog
     platform: android
     kind: remove_required
     path: /id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:239-244'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:245-250'
   - method: adapty_ui_show_dialog
     platform: android
     kind: remove_required
     path: /configuration
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:239-244'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:245-250'
   - method: identify
     platform: android
     kind: remove_required
     path: /customer_user_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:180-189'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:180-189'
   - method: is_activated
     platform: android
     outcome: success
     reason: answers without activation
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:462-464'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:462-464'
   - method: observer_purchase_did_finish
     platform: android
     kind: remove_required
     path: /event_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:599-603, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:599-603, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
   - method: observer_purchase_did_start
     platform: android
     kind: remove_required
     path: /event_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:593-597, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:593-597, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
   - method: observer_restore_did_finish
     platform: android
     kind: remove_required
     path: /event_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:611-615, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:611-615, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
   - method: observer_restore_did_start
     platform: android
     kind: remove_required
     path: /event_id
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:605-609, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:605-609, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627'
   - method: set_log_level
     platform: android
     outcome: success
     reason: answers without activation
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:191-199'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:191-199'
   - method: update_external_attribution_data
     platform: android
     kind: remove_required
     path: /provider
     outcome: native_exception
     reason: the native call takes a value that is never null, so a missing one throws and the call ends in a platform exception
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:359-368'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:359-368'
 sensitivity:
   - method: adapty_ui_create_flow_view
     platform: ios
@@ -695,7 +695,7 @@ sensitivity:
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params/old_sub_vendor_product_id'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: adapty_ui_create_onboarding_view
     platform: android
     sensitivity: decodes
@@ -727,12 +727,12 @@ sensitivity:
       - {kind: swap_type, path: '/onboarding/request_locale'}
       - {kind: swap_type, path: '/onboarding/variation_id'}
     reason: parses the arguments and refuses what it cannot parse; it does not check the listed fields when it creates the view
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:334-364, adapty-ui/src/main/java/com/adapty/ui/AdaptyUI.kt:248-253'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:529-540, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:340-370, adapty-ui/src/main/java/com/adapty/ui/AdaptyUI.kt:259-264'
   - method: adapty_ui_destroy_flow_view
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken view id into a string, and no view has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:516-527, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:160-166'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:516-527, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:166-172'
   - method: adapty_ui_dismiss_flow_view
     platform: android
     sensitivity: decodes
@@ -740,22 +740,22 @@ sensitivity:
       - {kind: swap_type, path: '/destroy'}
       - {kind: swap_type, path: '/id'}
     reason: parses the arguments and refuses what it cannot parse; Gson turns the listed values into strings, and no view has such an id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:502-514, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:107-114'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:502-514, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:107-114'
   - method: adapty_ui_dismiss_onboarding_view
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken view id into a string, and no view has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:555-567, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:423-449'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:555-567, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:429-455'
   - method: adapty_ui_present_flow_view
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken view id into a string, and no view has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:489-500, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:54-60'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:489-500, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:54-60'
   - method: adapty_ui_present_onboarding_view
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken view id into a string, and no view has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:542-553, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:370-376'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:542-553, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:376-382'
   - method: adapty_ui_send_app_message
     platform: android
     sensitivity: decodes
@@ -763,7 +763,7 @@ sensitivity:
       - {kind: swap_type, path: '/id'}
       - {kind: swap_type, path: '/message_id'}
     reason: parses the arguments and refuses what it cannot parse; Gson turns the listed values into strings, and no view has such an id
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:647-663, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:224-232'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:647-663, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:230-238'
   - method: adapty_ui_show_dialog
     platform: android
     sensitivity: decodes
@@ -775,7 +775,7 @@ sensitivity:
       - {kind: swap_type, path: '/configuration/title'}
       - {kind: swap_type, path: '/id'}
     reason: parses the arguments and refuses what it cannot parse; Gson turns the listed values into strings, every text of the dialog may be missing, and no flow view is on screen
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/args.kt:9, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiDialogConfig.kt:6-11, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:245-252'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:665-677, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/args.kt:9, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiDialogConfig.kt:6-11, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:251-258'
   - method: create_web_paywall_url
     platform: android
     sensitivity: decodes
@@ -835,7 +835,7 @@ sensitivity:
       - {kind: swap_type, path: '/product/vendor_product_id'}
       - {kind: swap_type, path: '/product/web_purchase_url'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:436-454, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:436-454, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: flow_view_did_answer_localization
     platform: android
     sensitivity: decodes
@@ -843,7 +843,7 @@ sensitivity:
       - {kind: swap_type, path: '/event_id'}
       - {kind: swap_type, path: '/result'}
     reason: parses the arguments and refuses a missing or empty event id; takes a value Gson turns into a string
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:581-591, crossplatform/src/main/java/com/adapty/internal/crossplatform/entities.kt:115-118, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:581-591, crossplatform/src/main/java/com/adapty/internal/crossplatform/entities.kt:115-118, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
   - method: flow_view_did_answer_permission
     platform: android
     sensitivity: decodes
@@ -853,7 +853,7 @@ sensitivity:
       - {kind: swap_type, path: '/event_id'}
       - {kind: swap_type, path: '/status'}
     reason: parses the arguments and refuses what it cannot parse; it only compares the status with granted and takes a value Gson turns into a string
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:569-579, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:569-579, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
   - method: get_flow
     platform: android
     sensitivity: decodes
@@ -868,7 +868,7 @@ sensitivity:
       - {kind: swap_type, path: '/load_timeout'}
       - {kind: swap_type, path: '/placement_id'}
     reason: parses the arguments and refuses what it cannot parse; the plugin turns a broken fetch policy into the default one; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:212-225, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:212-225, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
   - method: get_flow_for_default_audience
     platform: android
     sensitivity: decodes
@@ -880,7 +880,7 @@ sensitivity:
     unobservable_fields:
       - {kind: swap_type, path: '/placement_id'}
     reason: parses the arguments and refuses what it cannot parse; the plugin turns a broken fetch policy into the default one; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:227-239, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:227-239, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
   - method: get_onboarding
     platform: android
     sensitivity: decodes
@@ -894,7 +894,7 @@ sensitivity:
       - {kind: swap_type, path: '/locale'}
       - {kind: swap_type, path: '/placement_id'}
     reason: parses the arguments and refuses what it cannot parse; the plugin turns a broken fetch policy into the default one; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:277-291, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:277-291, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
   - method: get_onboarding_for_default_audience
     platform: android
     sensitivity: decodes
@@ -909,7 +909,7 @@ sensitivity:
       - {kind: swap_type, path: '/locale'}
       - {kind: swap_type, path: '/placement_id'}
     reason: parses the arguments and refuses what it cannot parse; the plugin turns a broken fetch policy into the default one; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:293-306, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:293-306, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyPlacementFetchPolicyDeserializer.kt:17-30'
   - method: get_paywall_products
     platform: android
     sensitivity: decodes
@@ -980,12 +980,12 @@ sensitivity:
       - {kind: swap_type, path: '/flow/variations/0/variation_id'}
       - {kind: swap_type, path: '/flow/variations/0/web_purchase_url'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:266-275, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:266-275, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: identify
     platform: android
     sensitivity: unobservable
     reason: Gson parses the arguments leniently and the SDK answers not activated before it uses them
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:180-189, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:180-189, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: log_show_flow
     platform: android
     sensitivity: decodes
@@ -1056,7 +1056,7 @@ sensitivity:
       - {kind: swap_type, path: '/flow/variations/0/variation_id'}
       - {kind: swap_type, path: '/flow/variations/0/web_purchase_url'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:201-210, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:201-210, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: make_purchase
     platform: android
     sensitivity: decodes
@@ -1091,27 +1091,27 @@ sensitivity:
       - {kind: swap_type, path: '/product/vendor_product_id'}
       - {kind: swap_type, path: '/product/web_purchase_url'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:308-325, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:308-325, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: observer_purchase_did_finish
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken event id into a string or a null, and no waiting event has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:599-603, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:599-603, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
   - method: observer_purchase_did_start
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken event id into a string or a null, and no waiting event has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:593-597, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:593-597, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
   - method: observer_restore_did_finish
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken event id into a string or a null, and no waiting event has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:611-615, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:611-615, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
   - method: observer_restore_did_start
     platform: android
     sensitivity: insensitive
     reason: Gson turns a broken event id into a string or a null, and no waiting event has it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:605-609, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:605-609, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:617-627, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/FlowUiManager.kt:106-120'
   - method: open_web_paywall
     platform: android
     sensitivity: decodes
@@ -1173,7 +1173,7 @@ sensitivity:
       - {kind: swap_type, path: '/product/vendor_product_id'}
       - {kind: swap_type, path: '/product/web_purchase_url'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:411-434, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:411-434, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: preload_flows
     platform: android
     sensitivity: decodes
@@ -1182,14 +1182,14 @@ sensitivity:
       - {kind: swap_type, path: '/placement_ids/0'}
       - {kind: swap_type, path: '/placement_ids/1'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:241-253, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:241-253, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: preload_flows_for_default_audience
     platform: android
     sensitivity: decodes
     unobservable_fields:
       - {kind: swap_type, path: '/placement_ids/0'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:255-264, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:255-264, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: report_transaction
     platform: android
     sensitivity: decodes
@@ -1197,26 +1197,26 @@ sensitivity:
       - {kind: swap_type, path: '/transaction_id'}
       - {kind: swap_type, path: '/variation_id'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:381-392, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:381-392, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: set_integration_identifiers
     platform: android
     sensitivity: decodes
     unobservable_fields:
       - {kind: swap_type, path: '/key_values/firebase_app_instance_id'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:346-357, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:346-357, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: set_log_level
     platform: android
     sensitivity: decodes
     reason: parses the arguments and refuses what it cannot parse
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:191-199, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:191-199, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716'
   - method: update_external_attribution_data
     platform: android
     sensitivity: decodes
     unobservable_fields:
       - {kind: swap_type, path: '/provider'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:359-368, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:359-368, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
   - method: update_profile
     platform: android
     sensitivity: decodes
@@ -1232,7 +1232,7 @@ sensitivity:
       - {kind: swap_type, path: '/params/last_name'}
       - {kind: swap_type, path: '/params/phone_number'}
     reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:370-379, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:370-379, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864'
 after_probe:
   - id: set_fallback/asset
     platform: ios
@@ -1275,11 +1275,11 @@ after_probe:
     arguments: '{"asset_id":"assets/fallback.json"}'
     outcome: {error: {code: 20, class: other}}
     reason: the SDK answers not activated before it reads the fallback file
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:400-409, adapty/src/main/java/com/adapty/Adapty.kt:736-740,860-862'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:400-409, adapty/src/main/java/com/adapty/Adapty.kt:738-742,862-864'
   - id: unknown_method
     platform: android
     method: no_such_method_l2a
     arguments: '{}'
     outcome: {error: {code: 2006, class: unknown-method}}
     reason: no handler has the method
-    source: 'android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109,727-729'
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109,727-729'

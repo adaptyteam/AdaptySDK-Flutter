@@ -36,7 +36,7 @@ enum MessageClass {
 /// The messages of each plugin by kind, as patterns; `{method}` stands for the called method. iOS
 /// 4.6.0: `Sources.AdaptyPlugin/AdaptyJsonData/AdaptyPlugin+AdaptyJsonData.swift:44` for a request
 /// that does not decode, `:33` with `Sources.AdaptyPlugin/Requests/Request.swift:90` for an unknown method
-/// (the message is the description of the internal error, not its case name). Android 4.5.0:
+/// (the message is the description of the internal error, not its case name). Android 4.6.0:
 /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:713` and `:728`.
 const messagePatterns = <ContractPlatform, Map<MessageClass, String>>{
   ContractPlatform.ios: {

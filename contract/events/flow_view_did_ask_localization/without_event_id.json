@@ -9,7 +9,7 @@
       "pointer": "#/$events/FlowViewEvent.DidAskLocalization"
     }
   },
-  "notes": "Negative: both natives always write the event id the answer refers to. ios@4.6.0 Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:11-26, emitted at Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49 (no view: the view does not exist yet); android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiEvent.kt:29-35 (id added to the data)",
+  "notes": "Negative: both natives always write the event id the answer refers to. ios@4.6.0 Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:11-26, emitted at Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49 (no view: the view does not exist yet); android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiEvent.kt:29-35 (id added to the data)",
   "payload": {
     "id": "flow_view_did_ask_localization",
     "resolver_id": "flutter_contract_0",

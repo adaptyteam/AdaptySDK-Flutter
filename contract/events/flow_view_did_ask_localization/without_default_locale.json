@@ -4,7 +4,7 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "the default case of a flow whose default localization is not one of its localizations: default_locale is left out. ios@4.6.0 Sources.UIBuilder/UISchema/AdaptyUISchema.swift:63-73 (no default localization unless its id is among the localizations), Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:17 (an optional, not written when nil); android@4.5.0 adapty-ui/src/main/java/com/adapty/ui/internal/mapping/viewconfig/ViewConfigurationMapper.kt:192-200 (filtered on 198), crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:73-79 (default_locale only when present)",
+  "notes": "the default case of a flow whose default localization is not one of its localizations: default_locale is left out. ios@4.6.0 Sources.UIBuilder/UISchema/AdaptyUISchema.swift:63-73 (no default localization unless its id is among the localizations), Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:17 (an optional, not written when nil); android@4.6.0 adapty-ui/src/main/java/com/adapty/ui/internal/mapping/viewconfig/ViewConfigurationMapper.kt:192-200 (filtered on 198), crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:73-79 (default_locale only when present)",
   "payload": {
     "id": "flow_view_did_ask_localization",
     "event_id": "hr_1",

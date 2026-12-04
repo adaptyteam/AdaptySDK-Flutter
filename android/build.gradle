@@ -46,11 +46,11 @@ kotlin {
 }
 
 dependencies {
-    api platform('io.adapty:adapty-bom:4.5.0')
+    api platform('io.adapty:adapty-bom:4.6.0')
     implementation 'io.adapty:android-sdk'
     implementation 'io.adapty:android-ui'
     implementation 'io.adapty:android-ui-video'
-    implementation 'io.adapty.internal:crossplatform:4.5.0'
+    implementation 'io.adapty.internal:crossplatform:4.6.0'
 
     testImplementation 'junit:junit:4.13.2'
 }

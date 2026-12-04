@@ -4,7 +4,7 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.SetFallback.swift:33-39 (SetFallbackByAssetId); android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:400-409, crossplatform/src/main/java/com/adapty/internal/crossplatform/FileLocationArgsDeserializer.kt:16-28",
+  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.SetFallback.swift:33-39 (SetFallbackByAssetId); android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:400-409, crossplatform/src/main/java/com/adapty/internal/crossplatform/FileLocationArgsDeserializer.kt:16-28",
   "payload": {
     "asset_id": "assets/fallback.json"
   }

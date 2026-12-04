@@ -4,7 +4,7 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:11-26, emitted at Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49 (no view: the view does not exist yet); android@4.5.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiEvent.kt:29-35 (id added to the data); resolver_id is the custom_id of the create request (the contract runtime registers flutter_contract_0), default_locale only when the flow's default localization is one of its localizations",
+  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:11-26, emitted at Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49 (no view: the view does not exist yet); android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiEvent.kt:29-35 (id added to the data); resolver_id is the custom_id of the create request (the contract runtime registers flutter_contract_0), default_locale only when the flow's default localization is one of its localizations",
   "payload": {
     "id": "flow_view_did_ask_localization",
     "event_id": "hr_1",
