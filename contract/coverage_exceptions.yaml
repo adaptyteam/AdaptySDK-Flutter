@@ -10,16 +10,6 @@
   kind: not_written
   reason: neither native writes a payload into a flow
   source: 'ios@4.6.0 Sources/Placements/Entities/AdaptyFlow.swift:85-99; android@4.6.0 adapty/src/main/java/com/adapty/models/AdaptyFlow.kt:10-19'
-- pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/locales'
-  platforms: [android]
-  kind: not_written
-  reason: the Android coder of a flow reads and writes only the layouts and the grids of ui_schema
-  source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:37-59,77-91'
-- pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/default_locale'
-  platforms: [android]
-  kind: not_written
-  reason: the Android coder of a flow reads and writes only the layouts and the grids of ui_schema
-  source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:37-59,77-91'
 - pointer: '#/$defs/AdaptyOnboarding/properties/payload_data'
   platforms: [ios, android]
   kind: not_written

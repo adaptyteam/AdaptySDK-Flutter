@@ -84,7 +84,7 @@ final class _ViewCase {
 
   final String view;
   final String caseName;
-  final Future<Widget> Function() build;
+  final Future<Widget> Function(ContractPlatform platform) build;
   final Map<String, Object?> Function(ContractPlatform platform) params;
   final Map<String, Set<ContractPlatform>> ignoredBy;
   final List<ContractPlatform> platforms;
@@ -108,9 +108,9 @@ Future<AdaptyFlow> _flow() => Adapty().getFlow(placementId: 'placement-id');
 
 Future<AdaptyOnboarding> _onboarding() => Adapty().getOnboarding(placementId: 'placement-id');
 
-/// The flow of the case [caseName] of `get_flow` on iOS, read as the SDK reads it.
-AdaptyFlow _iosFlow(String caseName) {
-  final payload = Corpus.load('.').fixture(CorpusKind.response, 'get_flow', caseName, ContractPlatform.ios)!.payload!;
+/// The flow of the case [caseName] of `get_flow` on [platform], read as the SDK reads it.
+AdaptyFlow _flowOf(String caseName, ContractPlatform platform) {
+  final payload = Corpus.load('.').fixture(CorpusKind.response, 'get_flow', caseName, platform)!.payload!;
   return AdaptyFlowJSONBuilder.fromJsonValue((payload as Map<String, dynamic>)['success'] as Map<String, dynamic>);
 }
 
@@ -122,7 +122,7 @@ final _cases = [
   _ViewCase(
     'flow_platform_view',
     'default',
-    () async => AdaptyUIFlowPlatformView(flow: await _flow(), preferredLocales: const []),
+    (_) async => AdaptyUIFlowPlatformView(flow: await _flow(), preferredLocales: const []),
     (platform) => {
       'flow': flowSentBack(platform),
       'preferred_locales': const <String>[],
@@ -134,7 +134,7 @@ final _cases = [
   _ViewCase(
     'flow_platform_view',
     'product_purchase_parameters',
-    () async => AdaptyUIFlowPlatformView(
+    (_) async => AdaptyUIFlowPlatformView(
       flow: await _flow(),
       preferredLocales: const [],
       productPurchaseParams: {
@@ -157,7 +157,7 @@ final _cases = [
   _ViewCase(
     'flow_platform_view',
     'full',
-    () async => AdaptyUIFlowPlatformView(
+    (_) async => AdaptyUIFlowPlatformView(
       flow: await _flow(),
       preferredLocales: const ['fr-CA', 'fr'],
       localizationStrategy: AdaptyUILocalizationStrategy.system,
@@ -219,7 +219,7 @@ final _cases = [
   _ViewCase(
     'flow_platform_view',
     'custom_strategy',
-    () async => AdaptyUIFlowPlatformView(
+    (_) async => AdaptyUIFlowPlatformView(
       flow: await _flow(),
       preferredLocales: const ['de'],
       localizationStrategy: AdaptyUILocalizationStrategy.custom(
@@ -236,11 +236,11 @@ final _cases = [
     },
     ignoredBy: _safeAreaIgnored,
   ),
-  // A flow with its localizations gives them back; iOS only, as Android drops them when it reads a flow.
+  // A flow with its localizations gives them back on both platforms; Android reads and writes them from 4.6.0.
   _ViewCase(
     'flow_platform_view',
     'flow_locales',
-    () async => AdaptyUIFlowPlatformView(flow: _iosFlow('locales'), preferredLocales: const []),
+    (platform) async => AdaptyUIFlowPlatformView(flow: _flowOf('locales', platform), preferredLocales: const []),
     (platform) => {
       'flow': flowSentBack(platform, caseName: 'locales'),
       'preferred_locales': const <String>[],
@@ -250,19 +250,19 @@ final _cases = [
     ignoredBy: _safeAreaIgnored,
     moreDecoders:
         'ui_schema.locales and default_locale: '
-        '${repositoryRefs.ios} Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67',
-    platforms: const [ContractPlatform.ios],
+        '${repositoryRefs.ios} Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67; '
+        '${repositoryRefs.android} $_cross/AdaptyFlowTypeAdapterFactory.kt:56,97-101',
   ),
   _ViewCase(
     'onboarding_platform_view',
     'default',
-    () async => AdaptyUIOnboardingPlatformView(onboarding: await _onboarding()),
+    (_) async => AdaptyUIOnboardingPlatformView(onboarding: await _onboarding()),
     (platform) => {'onboarding': onboardingSentBack(platform), 'external_urls_presentation': 'browser_in_app'},
   ),
   _ViewCase(
     'onboarding_platform_view',
     'external_browser',
-    () async => AdaptyUIOnboardingPlatformView(
+    (_) async => AdaptyUIOnboardingPlatformView(
       onboarding: await _onboarding(),
       externalUrlsPresentation: AdaptyWebPresentation.externalBrowser,
     ),
@@ -416,7 +416,7 @@ void main() {
           installContractRuntime(platform: platform);
           final fake = FakePlatformViews.install(tester);
 
-          await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: await c.build()));
+          await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: await c.build(platform)));
 
           final created = fake.created.single;
           expect(created.viewType, _viewTypes[c.view]);

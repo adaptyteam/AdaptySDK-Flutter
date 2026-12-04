@@ -1628,8 +1628,7 @@ final List<ApiCall> apiCalls = [
         ),
     },
   ),
-  // A flow with its localizations goes back with them; iOS only, as Android drops them when it reads a flow (the
-  // not_written rows of ui_schema.locales and ui_schema.default_locale in contract/coverage_exceptions.yaml).
+  // A flow with its localizations goes back with them on both platforms; Android reads and writes them from 4.6.0.
   ApiCall(
     'adapty_ui_create_flow_view',
     'flow_locales',
@@ -1638,21 +1637,23 @@ final List<ApiCall> apiCalls = [
       await AdaptyUI().createFlowView(flow: await _flow(), preferredLocales: const []);
     },
     {
-      ios: SentRequest(
-        {
-          'flow': _flowSentBack(ios, caseName: 'locales'),
-          'preferred_locales': const <String>[],
-          'localization_strategy': const {'resolver': 'auto'},
-          'preload_products': false,
-          'enable_safe_area_paddings': true,
-        },
-        source:
-            '$_createFlowViewDecoders; $_flowDecoders; ui_schema.locales and default_locale: '
-            '$_iosRef Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67',
-        ignoredBy: const {
-          '/enable_safe_area_paddings': {ios},
-        },
-      ),
+      for (final platform in ContractPlatform.values)
+        platform: SentRequest(
+          {
+            'flow': _flowSentBack(platform, caseName: 'locales'),
+            'preferred_locales': const <String>[],
+            'localization_strategy': const {'resolver': 'auto'},
+            'preload_products': false,
+            'enable_safe_area_paddings': true,
+          },
+          source:
+              '$_createFlowViewDecoders; $_flowDecoders; ui_schema.locales and default_locale: '
+              '$_iosRef Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67; '
+              '$_androidRef $_cross/AdaptyFlowTypeAdapterFactory.kt:56,97-101',
+          ignoredBy: const {
+            '/enable_safe_area_paddings': {ios},
+          },
+        ),
     },
   ),
   ApiCall(
