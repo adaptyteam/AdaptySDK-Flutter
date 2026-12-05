@@ -13,6 +13,7 @@
 
 ### 🐛 Fixed
 
+- [Android] The plugin builds again with Kotlin Gradle plugin 1.8 (it required 1.9 since 3.17.1).
 - [Android] Flow layout fixes: a pager in a container of limited height no longer takes all of its height, an image or video in a stack cell that fills the remaining height can shrink to fit instead of pushing the other content out, and the page indicator above or below a pager can be swiped to change pages.
 - [iOS] A promoted purchase sent to `Adapty().didReceivePromotedPurchaseStream` that no subscription received — because the subscription was paused and then cancelled, or was cancelled before the event reached it — is now completed by the SDK when the last subscription is cancelled, as when nothing is subscribed. Before, nothing completed it.
 - [iOS] An `AdaptyUIFlowPlatformView` removed while its flow was still loading no longer shows the flow off screen once it has loaded, as on Android. Before, the flow was built for the removed widget anyway, out of sight, and kept in memory, and `flowViewDidAppear`, or `flowViewDidReceiveError` if the load failed, reached the observer set with `AdaptyUI().setFlowsEventsObserver()` for a view the user never saw, and a flow made in the legacy Paywall Builder could also be counted as shown in Adapty analytics.
