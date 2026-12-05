@@ -11,12 +11,12 @@ const _notActivatedMessage =
     'Ensure AdaptyUI.activate() is called before any UI-related operations.';
 const _notActivatedDetail =
     'AdaptyUI SDK must be initialized before using its methods. Please call AdaptyUI.activate() first.';
-// What the iOS 4.6.0 platform view reports for a custom asset the app does not have.
+// What the iOS 4.6.1 platform view reports for a custom asset the app does not have.
 const _missingAssetMessage = 'Asset assets/missing.png not found';
 const _missingAssetDetail = 'AdaptyPluginError.wrongParam: Asset assets/missing.png not found';
 const _noLayoutMessage = 'AdaptyFlow.viewConfiguration is nil';
 const _noLayoutDetail =
-    'AdaptyError.wrongParam([4.6.0]: Adapty/Adapty+UIBuilder.swift#45, AdaptyFlow.viewConfiguration is nil)';
+    'AdaptyError.wrongParam([4.6.1]: Adapty/Adapty+UIBuilder.swift#45, AdaptyFlow.viewConfiguration is nil)';
 
 class _Observer extends AdaptyUIFlowsEventsObserver {
   final errors = <(AdaptyUIFlowView, AdaptyError)>[];

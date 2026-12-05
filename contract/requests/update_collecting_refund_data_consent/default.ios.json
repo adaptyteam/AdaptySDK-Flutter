@@ -1,10 +1,10 @@
 {
   "provenance": {
     "source": "golden",
-    "native": "ios@4.6.0"
+    "native": "ios@4.6.1"
   },
   "expect": null,
-  "notes": "ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.UpdateCollectingRefundDataConsent.swift:17-19; android has no branch for it: android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109",
+  "notes": "ios@4.6.1 Sources.AdaptyPlugin/Requests/Request.UpdateCollectingRefundDataConsent.swift:17-19; android has no branch for it: android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109",
   "payload": {
     "consent": true
   }

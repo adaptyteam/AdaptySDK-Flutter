@@ -1,10 +1,10 @@
 {
   "provenance": {
     "source": "hand",
-    "native": "ios@4.6.0"
+    "native": "ios@4.6.1"
   },
   "expect": null,
-  "notes": "the default case with the localizations of the flow: ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.GetFlow.swift:26; ios@4.6.0 Sources/Placements/Entities/AdaptyFlow.swift:85-99, Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:46-80 (ui_schema.locales and default_locale written as they were read, after the layouts and the grids; default_locale only with locales)",
+  "notes": "the default case with the localizations of the flow: ios@4.6.1 Sources.AdaptyPlugin/Requests/Request.GetFlow.swift:26; ios@4.6.1 Sources/Placements/Entities/AdaptyFlow.swift:85-99, Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:46-80 (ui_schema.locales and default_locale written as they were read, after the layouts and the grids; default_locale only with locales)",
   "payload": {
     "success": {
       "placement": {
