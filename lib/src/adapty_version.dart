@@ -1,1 +1,1 @@
-const String adaptySDKVersion = '4.6.0';
+const String adaptySDKVersion = '4.6.1';

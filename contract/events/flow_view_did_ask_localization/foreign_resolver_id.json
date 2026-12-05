@@ -4,7 +4,7 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "the request of a resolver of another runtime or engine: the resolver id carries another token, so this runtime stays silent and the native side falls back after its timeout. ios@4.6.0 Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81 (the request reaches every Flutter engine that activated Adapty)",
+  "notes": "the request of a resolver of another runtime or engine: the resolver id carries another token, so this runtime stays silent and the native side falls back after its timeout. ios@4.6.1 Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81 (the request reaches every Flutter engine that activated Adapty)",
   "payload": {
     "id": "flow_view_did_ask_localization",
     "event_id": "hr_1",

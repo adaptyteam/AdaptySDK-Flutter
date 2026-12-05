@@ -4,7 +4,7 @@
     "native": "both"
   },
   "expect": null,
-  "notes": "the case of an empty list of preferred locales: both natives pass the list on as it is, and an empty one is not left out (an app that passes no locale, or whose locales are all blank, sends []). A custom resolver is still asked with []. ios@4.6.0 Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:11-26, emitted at Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81",
+  "notes": "the case of an empty list of preferred locales: both natives pass the list on as it is, and an empty one is not left out (an app that passes no locale, or whose locales are all blank, sends []). A custom resolver is still asked with []. ios@4.6.1 Sources.AdaptyPlugin/Events/FlowViewEvent.DidAskLocalization.swift:11-26, emitted at Sources.AdaptyPlugin/HostRequest/AdaptyUIPluginLocalizationResolver.swift:41-49; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/PluginLocalizationResolver.kt:72-81",
   "payload": {
     "id": "flow_view_did_ask_localization",
     "event_id": "hr_1",

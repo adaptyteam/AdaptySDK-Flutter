@@ -8,17 +8,17 @@
   value: phone
   platforms: [ios, android]
   reason: the SDK sends the devices of a grid of a flow back as the native wrote and reads them
-  source: 'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-35,42-58; ios@4.6.0 Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:93-128; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:45-47,79-83,103-121'
+  source: 'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-35,42-58; ios@4.6.1 Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:93-128; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:45-47,79-83,103-121'
 - pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/grids/items/properties/devices/oneOf/1/items'
   value: tab
   platforms: [ios, android]
   reason: the SDK sends the devices of a grid of a flow back as the native wrote and reads them
-  source: 'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-35,42-58; ios@4.6.0 Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:93-128; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:45-47,79-83,103-121'
+  source: 'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-35,42-58; ios@4.6.1 Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:93-128; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:45-47,79-83,103-121'
 - pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/grids/items/properties/platforms/oneOf/1/items'
   value: android
   platforms: [ios]
   reason: the SDK sends the platforms of a grid of a flow back as the native wrote and reads them
-  source: 'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-34,42-58; ios@4.6.0 Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:93-128'
+  source: 'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-34,42-58; ios@4.6.1 Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:93-128'
 - pointer: '#/$defs/AdaptyFlow/properties/ui_schema/properties/grids/items/properties/platforms/oneOf/1/items'
   value: ios
   platforms: [android]
