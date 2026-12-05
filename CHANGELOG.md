@@ -1,3 +1,15 @@
+# 4.6.1
+
+### 🐛 Fixed
+
+- [iOS] In a flow, items of a stack that fill the remaining space take the length of their content again, so longer content no longer runs over its neighbour. This broke in 4.6.0.
+
+Native dependencies in this release: iOS **4.6.1**, Android **4.6.0** (crossplatform **4.6.0**).
+
+❗️ Don't forget to update your [local fallback file](https://adapty.io/docs/flutter-use-fallback-paywalls) if needed.
+
+**Full Changelog**: https://github.com/adaptyteam/AdaptySDK-Flutter/compare/4.6.0...4.6.1
+
 # 4.6.0
 
 ### ⚠️ Breaking
