@@ -454,12 +454,16 @@ void main() {
       final rt = installContractRuntime(platform: ios);
       rt.native.replyNotActivated();
 
-      final reply = (await _invoke('adapty_ui_create_flow_view', {'flow': _flowOf(ios)}))! as Map<String, Object?>;
+      final reply = await _invoke('adapty_ui_create_flow_view', {
+        'flow': _flowOf(ios),
+        'preferred_locales': <String>[],
+        'localization_strategy': {'resolver': 'auto'},
+      });
 
       const message =
           'AdaptyUIError.adaptyUINotActivated (Code: 4003): AdaptyUI SDK is not initialized. '
           'Ensure AdaptyUI.activate() is called before any UI-related operations.';
-      final body = reply['error']! as Map<String, Object?>;
+      final body = (reply! as Map<String, Object?>)['error']! as Map<String, Object?>;
       expect((body['adapty_code'], body['message']), (4003, message));
       expect(jsonDecode(body['detail']! as String), {
         'detail': 'AdaptyUI SDK must be initialized before using its methods. Please call AdaptyUI.activate() first.',
@@ -473,7 +477,11 @@ void main() {
       final rt = installContractRuntime(platform: android);
       rt.native.replyNotActivated();
 
-      final reply = await _invoke('adapty_ui_create_flow_view', {'flow': _flowOf(android)});
+      final reply = await _invoke('adapty_ui_create_flow_view', {
+        'flow': _flowOf(android),
+        'preferred_locales': <String>[],
+        'localization_strategy': {'resolver': 'auto'},
+      });
 
       expect(reply, {
         'error': {'adapty_code': 20, 'message': 'Adapty was not initialized'},
@@ -737,6 +745,7 @@ void main() {
 
     test('the answers to events are the requests of the contract that require an event id', () {
       expect(eventAnswerMethods(ContractSchema.load('.')), {
+        'flow_view_did_answer_localization',
         'flow_view_did_answer_permission',
         'observer_purchase_did_start',
         'observer_purchase_did_finish',

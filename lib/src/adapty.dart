@@ -29,6 +29,7 @@ import 'models/adapty_customer_identity.dart';
 import 'models/adapty_web_presentation.dart';
 import 'models/adapty_store_message_type.dart';
 
+import 'adaptyui_flow_localization.dart';
 import 'adaptyui_observer.dart';
 import 'adaptyui_system_requests_handler.dart';
 import 'adaptyui_observer_mode_resolver.dart';
@@ -37,6 +38,7 @@ import 'models/adaptyui/adaptyui_dialog.dart';
 import 'models/adaptyui/adaptyui_ios_presentation_style.dart';
 import 'models/adaptyui/adaptyui_onboarding_view.dart';
 import 'models/adaptyui/adaptyui_flow_view.dart';
+import 'models/adaptyui/adaptyui_localization_strategy.dart';
 
 import 'models/custom_assets/adaptyui_custom_assets.dart';
 
@@ -238,7 +240,7 @@ class Adapty {
   /// **Parameters:**
   /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the placement in the Adapty Dashboard.
   /// - [locale]: has no effect. Starting with 4.0.0 a flow is localized when its view is built,
-  /// so pass the locale to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
+  /// so pass `preferredLocales` to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
   /// - [fetchPolicy]: the fetch policy of the paywall.
   ///
   /// **Returns:**
@@ -246,8 +248,8 @@ class Adapty {
   Future<AdaptyFlow> getFlowForDefaultAudience({
     required String placementId,
     @Deprecated(
-      'Has no effect for flows. Starting Adapty SDK 4.0.0 the locale is applied when the flow view is built — '
-      'pass it to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
+      'Has no effect for flows. A flow is localized when its view is built — '
+      'pass preferredLocales to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
     )
     String? locale,
     AdaptyFlowFetchPolicy? fetchPolicy,
@@ -275,7 +277,7 @@ class Adapty {
   /// **Parameters:**
   /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the placement in the Adapty Dashboard.
   /// - [locale]: has no effect. Starting with 4.0.0 a flow is localized when its view is built,
-  /// so pass the locale to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
+  /// so pass `preferredLocales` to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
   /// - [fetchPolicy]: by default SDK will try to load data from server and will return cached data in case of failure. Otherwise use `.returnCacheDataElseLoad` to return cached data if it exists.
   /// - [loadTimeout]: the timeout for the paywall loading.
   ///
@@ -284,8 +286,8 @@ class Adapty {
   Future<AdaptyFlow> getFlow({
     required String placementId,
     @Deprecated(
-      'Has no effect for flows. Starting Adapty SDK 4.0.0 the locale is applied when the flow view is built — '
-      'pass it to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
+      'Has no effect for flows. A flow is localized when its view is built — '
+      'pass preferredLocales to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
     )
     String? locale,
     AdaptyFlowFetchPolicy? fetchPolicy,
@@ -606,7 +608,8 @@ class Adapty {
   /// **Parameters:**
   /// - [assetId]: a path to the asset file with fallback paywalls. iOS always looks it up among the Flutter assets; on
   ///   Android a name that starts with `/` is read as the path of a file on the device, and any other name, a
-  ///   `file:///…` URI included, is looked up among the Flutter assets.
+  ///   `file:///…` URI included, is looked up among the Flutter assets. On iOS, an asset that isn't found
+  ///   fails the call with [AdaptyErrorCode.decodingFailed], as a fallback file the SDK can't read does.
   Future<void> setFallback(String assetId) {
     return _invokeMethod<void>(
       NativeMethod.setFallback,
@@ -753,8 +756,8 @@ class Adapty {
   /// The `locale` argument of the flow-fetching methods is a leftover from 3.x,
   /// where a paywall was localized at fetch time. Since 4.0.0 a flow is localized
   /// when its view is built, so neither iOS nor Android does anything with it.
-  /// The annotation alone is not enough — the Dart analyzer does not report
-  /// deprecated named parameters at call sites — so warn at runtime instead of
+  /// The analyzer reports the deprecated parameter at call sites, but only as a
+  /// hint an app can ignore or never see, so warn at runtime too instead of
   /// dropping the value silently.
   void _warnIfFlowLocalePassed(String? locale, String method) {
     if (locale == null) return;
@@ -763,7 +766,7 @@ class Adapty {
       AdaptyLogLevel.warn,
       'Adapty.$method(locale: "$locale"): the locale is ignored for flows. '
       'Since Adapty SDK 4.0.0 a flow is localized when its view is built — '
-      'pass the locale to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
+      'pass preferredLocales to AdaptyUI.createFlowView or AdaptyUIFlowPlatformView instead.',
     );
   }
 

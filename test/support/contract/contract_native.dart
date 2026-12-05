@@ -310,15 +310,16 @@ final class ContractNative {
   }
 
   /// The methods both plugins answer before activation as after it: they do not go through the
-  /// activated SDK. iOS 4.4.1 `Sources.AdaptyPlugin/Requests/Request.Activate.swift`,
-  /// `Request.LogLevel.swift`, `Request.SDKVersion.swift`; Android 4.4.0
-  /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:108,186,461`.
+  /// activated SDK. iOS 4.6.0 `Sources.AdaptyPlugin/Requests/Request.Activate.swift`,
+  /// `Request.LogLevel.swift`, `Request.SDKVersion.swift`; Android 4.6.0
+  /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:113,191,466`.
   static const _answeredBeforeActivation = {'activate', 'set_log_level', 'get_log_level', 'get_sdk_version'};
 
   /// The methods that look up a view by its id; before activation there is none, and both plugins
-  /// answer that the view is not found. iOS 4.4.1
-  /// `Sources.AdaptyUI/Crossplatform/Plugin.swift:145,179,204,229,248,344,374`; Android 4.4.0
-  /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:55,109,161,223,242,366,429`.
+  /// answer that the view is not found. iOS 4.6.0
+  /// `Sources.AdaptyUI/Crossplatform/Plugin.swift:163,201,226,251,270,366,400`; Android 4.6.0
+  /// `crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CrossplatformUiHelper.kt:
+  /// 60,114,172,238,257,382,445`.
   static const _viewMethods = {
     'adapty_ui_present_flow_view',
     'adapty_ui_dismiss_flow_view',
@@ -331,7 +332,7 @@ final class ContractNative {
 
   /// The methods of the SDK proper seen answering the not-activated error on both platforms: the
   /// iOS SDK throws it at `Sources/Adapty+Shared.swift:43`, the Android SDK at
-  /// `adapty/src/main/java/com/adapty/Adapty.kt:862-863`.
+  /// `adapty/src/main/java/com/adapty/Adapty.kt:863-864`.
   static const _activatedSdkMethods = {
     'get_profile',
     'update_profile',

@@ -91,10 +91,10 @@ RequestCheck? checkRequest(
   return RequestCheck(entry: entry, handled: handled, kept: kept, taken: taken);
 }
 
-/// The answer of a plugin to a method it has no request for, as a JSON string. Android 4.4.0:
-/// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:104,710-712`.
-/// iOS 4.4.1: `Sources.AdaptyPlugin/Requests/Request.swift:87-92` (`unknownRequest`), with
-/// the message of `Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:55` and the description of
+/// The answer of a plugin to a method it has no request for, as a JSON string. Android 4.6.0:
+/// `crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:109,727-729`.
+/// iOS 4.6.0: `Sources.AdaptyPlugin/Requests/Request.swift:88-93` (`unknownRequest`), with
+/// the message of `Sources.AdaptyPlugin/Errors/AdaptyPluginError.swift:59` and the description of
 /// the internal error, as the plugin answers on a simulator. On iOS this happens only to a method
 /// outside the contract.
 String methodNotFoundReply(String method, ContractPlatform platform) => switch (platform) {
@@ -125,8 +125,8 @@ String viewNotFoundReply(String id, ContractPlatform platform) {
   });
 }
 
-/// The iOS answer to creating a flow view before AdaptyUI is activated, as a JSON string: 4.4.1
-/// `Sources.AdaptyUI/AdaptyUI+Public.swift:342-346`, texts from
+/// The iOS answer to creating a flow view before AdaptyUI is activated, as a JSON string: 4.6.0
+/// `Sources.AdaptyUI/AdaptyUI+Public.swift:376-380`, texts from
 /// `Sources.AdaptyUI/Error/AdaptyUIError+Description.swift:19,46`.
 final String adaptyUINotActivatedReply = jsonEncode({
   'error': {
@@ -146,7 +146,7 @@ const _adaptyUINotActivatedMessage =
 
 /// The answer of each plugin to a call of the SDK proper before it is activated, as a JSON string: iOS
 /// `notActivated` with the SDK error as the detail (`Sources/Errors/AdaptyError+Description.swift:21`),
-/// Android `ADAPTY_NOT_INITIALIZED` without a detail (`adapty/src/main/java/com/adapty/Adapty.kt:862-863`,
+/// Android `ADAPTY_NOT_INITIALIZED` without a detail (`adapty/src/main/java/com/adapty/Adapty.kt:863-864`,
 /// `adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:8`). The iOS detail names the [version] of
 /// the iOS SDK (`Adapty.SDKVersion`: `Sources/Errors/AdaptyError.Source.swift:12`,
 /// `Sources/Versions.swift:12`). The contract record has no field for it; the version of the schema

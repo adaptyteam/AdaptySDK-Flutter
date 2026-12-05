@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'dart:convert' show json;
 
 import '../adapty.dart';
+import '../adaptyui_flow_localization.dart';
 import '../adaptyui_events_proxy.dart' show AdaptyEmbeddedFlowActions, adaptyEmbeddedViewIdPrefix;
 import '../adaptyui_observer.dart';
 import '../constants/argument.dart';
@@ -18,13 +19,15 @@ import '../models/adapty_purchase_parameters.dart';
 import '../models/adapty_purchase_result.dart';
 import '../models/adaptyui/adaptyui_action.dart';
 import '../models/adaptyui/adaptyui_flow_view.dart';
+import '../models/adaptyui/adaptyui_localization_strategy.dart';
 import '../models/custom_assets/adaptyui_custom_assets.dart';
 
 /// Shows a flow inside your widget tree.
 ///
 /// Flows require iOS 16 or later. When the flow can't be shown, the widget stays empty and reports
 /// the error to [onDidReceiveError] and to the observer set with [AdaptyUI.setFlowsEventsObserver]:
-/// show your own content instead.
+/// show your own content instead. A widget removed while its flow is loading reports nothing, neither
+/// an appear nor an error.
 ///
 /// On Android, show the widget in an activity that extends `FlutterFragmentActivity`. In an
 /// activity that can't host the flow, such as the plain `FlutterActivity` of the Flutter template,
@@ -40,15 +43,26 @@ import '../models/custom_assets/adaptyui_custom_assets.dart';
 class AdaptyUIFlowPlatformView extends StatefulWidget {
   final AdaptyFlow flow;
 
-  /// The identifier of the localization to render the flow with, e.g. `en`,
-  /// `es`, `fr`.
+  /// The locales to show the flow in, most preferred first, such as `['pt-BR', 'en']`.
   ///
-  /// If `null`, the view is rendered in `en`, falling back to the flow's
-  /// default localization when the flow has no `en`. Asking for a localization
-  /// the flow does not have falls back to the flow default as well, without an
-  /// error. Strings missing from the chosen localization are filled in from the
-  /// default one.
-  final String? locale;
+  /// [localizationStrategy] matches them to the localizations of the flow. With `[]` a built-in strategy shows the
+  /// flow in its default localization. To follow the languages of the device, pass
+  /// `WidgetsBinding.instance.platformDispatcher.locales.map((l) => l.toLanguageTag()).toList()`; to follow the
+  /// language of your app, `[Localizations.localeOf(context).toLanguageTag()]`; to show English when the flow has it,
+  /// `['en']`. Strings missing from the chosen localization are filled in from the default one.
+  ///
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
+  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to show another localization.
+  final List<String> preferredLocales;
+
+  /// How [preferredLocales] are matched to the localizations of the flow; [AdaptyUILocalizationStrategy.auto] by
+  /// default.
+  ///
+  /// Whether the strategy is custom is read once, when the native view is created: a widget created with a built-in
+  /// strategy ignores a custom strategy given later. A widget created with a custom strategy answers the native side
+  /// with the resolver of the strategy it was last built with; while that strategy is a built-in one, it leaves the
+  /// choice to the fallback resolver of the strategy it was created with.
+  final AdaptyUILocalizationStrategy localizationStrategy;
 
   /// The custom ID of a grid configured for this flow in the Adapty Flow
   /// Builder, to render instead of the grid selected automatically for the
@@ -71,6 +85,9 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
 
   final Map<String, String>? customTags;
   final Map<String, DateTime>? customTimers;
+
+  /// The asset for each custom asset of the flow, by asset id. On iOS, a Flutter asset that isn't
+  /// found leaves the widget empty and reports [AdaptyErrorCode.wrongParam] to [onDidReceiveError].
   final Map<String, AdaptyCustomAsset>? customAssets;
   final Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams;
 
@@ -135,7 +152,8 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   const AdaptyUIFlowPlatformView({
     super.key,
     required this.flow,
-    this.locale,
+    required this.preferredLocales,
+    this.localizationStrategy = AdaptyUILocalizationStrategy.auto,
     this.customLayoutId,
     this.androidEnableSafeArea = false,
     this.customTags,
@@ -169,7 +187,9 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
 @visibleForTesting
 Map<String, dynamic> buildFlowPlatformViewCreationParams({
   required AdaptyFlow flow,
-  String? locale,
+  required List<String> preferredLocales,
+  AdaptyUILocalizationStrategy localizationStrategy = AdaptyUILocalizationStrategy.auto,
+  String? localizationResolverId,
   String? customLayoutId,
   required bool androidEnableSafeArea,
   Map<String, String>? customTags,
@@ -179,7 +199,11 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
 }) {
   return {
     Argument.flow: flow.jsonValue,
-    if (locale != null) Argument.locale: locale,
+    ...flowViewLocalizationArguments(
+      preferredLocales: preferredLocales,
+      strategy: localizationStrategy,
+      resolverId: localizationResolverId,
+    ),
     if (customLayoutId != null) Argument.customLayoutId: customLayoutId,
     Argument.enableSafeAreaPaddings: androidEnableSafeArea,
     if (customTags != null) Argument.customTags: customTags,
@@ -209,6 +233,26 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
   /// The runtime the observer was registered in; it is removed from the same one.
   AdaptyRuntime? _runtime;
 
+  /// The runtime the localization resolver of the widget was registered in, and its id; null when the widget was
+  /// created with a built-in strategy.
+  AdaptyRuntime? _localizationRuntime;
+  String? _localizationResolverId;
+
+  @override
+  void initState() {
+    super.initState();
+    // The id goes out once, with the creation parameters, and the native side can ask again with it when Android sets
+    // the view up again; so it stays reserved for the widget, and the resolver reads the widget when it is asked.
+    if (widget.localizationStrategy.customResolver != null) {
+      final runtime = AdaptyRuntime.current;
+      _localizationRuntime = runtime;
+      _localizationResolverId = runtime.ui.localizationResolvers.register(_forwardLocalization);
+    }
+  }
+
+  String? _forwardLocalization(List<String> preferred, AdaptyUILocalizationSource source) =>
+      widget.localizationStrategy.customResolver?.call(preferred, source);
+
   void _onPlatformViewCreated(int id) {
     final viewId = '$adaptyEmbeddedViewIdPrefix$id';
     final runtime = AdaptyRuntime.current;
@@ -224,6 +268,10 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
     if (viewId != null && runtime != null) {
       runtime.ui.eventsProxy.unregisterFlowEventsListener(viewId);
     }
+    final resolverId = _localizationResolverId;
+    if (resolverId != null) {
+      _localizationRuntime?.ui.localizationResolvers.unregister(resolverId);
+    }
     super.dispose();
   }
 
@@ -231,7 +279,9 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
   Widget build(BuildContext context) {
     final creationParams = buildFlowPlatformViewCreationParams(
       flow: widget.flow,
-      locale: widget.locale,
+      preferredLocales: widget.preferredLocales,
+      localizationStrategy: widget.localizationStrategy,
+      localizationResolverId: _localizationResolverId,
       customLayoutId: widget.customLayoutId,
       androidEnableSafeArea: widget.androidEnableSafeArea,
       customTags: widget.customTags,

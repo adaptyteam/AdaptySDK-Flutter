@@ -91,6 +91,7 @@ enum NativeEvent {
   flowViewDidFinishWebPaymentNavigation('flow_view_did_finish_web_payment_navigation'),
 
   flowViewDidAskPermission('flow_view_did_ask_permission'), // flow_view_did_answer_permission + requestId
+  flowViewDidAskLocalization('flow_view_did_ask_localization'), // flow_view_did_answer_localization + event_id
   flowViewDidRequestAppReview('flow_view_did_request_app_review'),
   flowViewDidReceiveAnalyticEvent('flow_view_did_receive_analytic_event'),
   flowViewObserverDidInitiatePurchase('flow_view_observer_did_initiate_purchase'),
@@ -121,6 +122,7 @@ enum NativeEvent {
 
 enum NativeEventResponse implements NativeRequest {
   flowViewDidAnswerPermission('flow_view_did_answer_permission'),
+  flowViewDidAnswerLocalization('flow_view_did_answer_localization'),
 
   observerPurchaseDidStart('observer_purchase_did_start'),
   observerPurchaseDidFinish('observer_purchase_did_finish'),

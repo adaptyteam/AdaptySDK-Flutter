@@ -1,5 +1,6 @@
 import com.android.Version
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 apply plugin: 'com.android.library'
 
@@ -39,18 +40,18 @@ android {
     }
 }
 
-kotlin {
+tasks.withType(KotlinCompile).configureEach {
     compilerOptions {
-        jvmTarget = JvmTarget.JVM_11
+        jvmTarget.set(JvmTarget.JVM_11)
     }
 }
 
 dependencies {
-    api platform('io.adapty:adapty-bom:4.4.2')
+    api platform('io.adapty:adapty-bom:4.6.0')
     implementation 'io.adapty:android-sdk'
     implementation 'io.adapty:android-ui'
     implementation 'io.adapty:android-ui-video'
-    implementation 'io.adapty.internal:crossplatform:4.4.1'
+    implementation 'io.adapty.internal:crossplatform:4.6.0'
 
     testImplementation 'junit:junit:4.13.2'
 }

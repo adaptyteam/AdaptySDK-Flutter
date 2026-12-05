@@ -75,7 +75,7 @@ void main() {
         'placement_id': 'placement-id',
         'variation_id': 'variation-id',
       });
-      view = await AdaptyUI().createFlowView(flow: _flow());
+      view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
     });
 
     test('present sends the request of AdaptyUI().presentFlowView with the style it is given', () async {

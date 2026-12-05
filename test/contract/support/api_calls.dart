@@ -57,7 +57,7 @@ const _handler = 'crossplatform/src/main/java/com/adapty/internal/crossplatform/
 const _cross = 'crossplatform/src/main/java/com/adapty/internal/crossplatform';
 
 String _decoders(String ios, String? android) =>
-    '$_iosRef $_plugin/$ios${android == null ? '; android has no branch for it: $_androidRef $_handler:104' : '; $_androidRef $android'}';
+    '$_iosRef $_plugin/$ios${android == null ? '; android has no branch for it: $_androidRef $_handler:109' : '; $_androidRef $android'}';
 
 String _iosOnly(String ios) => '$_iosRef $_plugin/$ios';
 
@@ -74,7 +74,7 @@ Map<String, Object?> _answer(String method, ContractPlatform platform, {String c
   return _copy(payload['success'])! as Map<String, Object?>;
 }
 
-/// The flow of the default `get_flow` case of [platform] as it has to go back to the native side:
+/// The flow of the case [caseName] of `get_flow` on [platform] as it has to go back to the native side:
 /// as that native wrote it, except the keys it writes in a variation and never reads back there,
 /// which the SDK does not keep:
 /// - iOS: `response_created_at` of a variation (written with the placement of the variation,
@@ -83,8 +83,8 @@ Map<String, Object?> _answer(String method, ContractPlatform platform, {String c
 /// - Android: `timestamp` of a product of a variation (written from the backend product,
 ///   `$_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:53-75`; read into `BackendProduct.timestamp`,
 ///   `adapty/src/main/java/com/adapty/internal/utils/ProductMapper.kt:206`, which nothing uses).
-Map<String, Object?> _flowSentBack(ContractPlatform platform) {
-  final flow = _answer('get_flow', platform);
+Map<String, Object?> _flowSentBack(ContractPlatform platform, {String caseName = 'default'}) {
+  final flow = _answer('get_flow', platform, caseName: caseName);
   for (final variation in (flow['variations']! as List).cast<Map<String, Object?>>()) {
     switch (platform) {
       case ContractPlatform.ios:
@@ -264,7 +264,8 @@ Future<AdaptyFlow> _flow() => Adapty().getFlow(placementId: 'placement-id');
 
 Future<AdaptyPaywallProduct> _product() async => (await Adapty().getPaywallProducts(flow: await _flow())).first;
 
-Future<AdaptyUIFlowView> _flowView() async => AdaptyUI().createFlowView(flow: await _flow());
+Future<AdaptyUIFlowView> _flowView() async =>
+    AdaptyUI().createFlowView(flow: await _flow(), preferredLocales: const []);
 
 Future<AdaptyUIOnboardingView> _onboardingView() async =>
     AdaptyUI().createOnboardingView(onboarding: await Adapty().getOnboarding(placementId: 'placement-id'));
@@ -347,29 +348,32 @@ const _configurationIgnored = {
 };
 
 final _activateDecoders =
-    '$_iosRef $_plugin/Request.Activate.swift:20-46, Sources/Configuration/AdaptyConfiguration.Builder+Decodable.swift:13-70, '
+    '$_iosRef $_plugin/Request.Activate.swift:20-50, Sources/Configuration/AdaptyConfiguration.Builder+Decodable.swift:13-70, '
     'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.Configuration+Decodable.swift:12-41 (media_cache, only with activate_ui); '
-    '$_androidRef $_handler:108-134, $_cross/CrossplatformConfigTypeAdapterFactory.kt:33-72, '
+    '$_androidRef $_handler:113-139, $_cross/CrossplatformConfigTypeAdapterFactory.kt:33-72, '
     '$_cross/AdaptyUIMediaCacheConfigurationDeserializer.kt:18';
 
 final _profileParametersDecoders =
     '$_iosRef $_plugin/Request.UpdateProfile.swift:17-25, Sources/Profile/Entities/AdaptyProfileParameters.Builder.swift:108-129 '
     '(att_status as an integer or a string, Sources/Profile/Entities/AdaptyProfileParameters.AppTrackingTransparencyStatus.swift:84-93); '
-    '$_androidRef $_handler:365-374, $_cross/entities.kt:105-107, adapty/src/main/java/com/adapty/models/AdaptyProfileParameters.kt:6-14';
+    '$_androidRef $_handler:370-379, $_cross/entities.kt:105-107, adapty/src/main/java/com/adapty/models/AdaptyProfileParameters.kt:6-14';
 
 final _createFlowViewDecoders =
-    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:53-71 (no enable_safe_area_paddings, no product_purchase_parameters); '
-    '$_androidRef $_handler:471-482, $_cross/ui/CreateFlowViewArgs.kt:8-19, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:16-29';
+    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no product_purchase_parameters), '
+    'localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; '
+    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
+    'preferred_locales and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, '
+    '$_cross/ui/CreateFlowViewArgs.kt:22-32';
 
 final _webPaywallDecoders =
     '$_iosRef $_plugin/Request.CreateWebPaywallUrl.swift:17-26, $_plugin/Request.OpenWebPaywall.swift:18-29, '
     'paywall: Sources/Placements/Entities/AdaptyFlowPaywall.swift:46-79, Sources/Placements/Entities/AdaptyPlacement.swift:64-75; '
-    '$_androidRef $_handler:406-449, $_cross/WebPurchaseArgsTypeAdapterFactory.kt:41-63, '
+    '$_androidRef $_handler:411-454, $_cross/WebPurchaseArgsTypeAdapterFactory.kt:41-63, '
     '$_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51';
 
 final _flowDecoders =
     'flow: $_iosRef Sources/Placements/Entities/AdaptyFlow.swift:46-83, Sources/Placements/Entities/AdaptyFlowPaywall.swift:55-79; '
-    '$_androidRef $_cross/AdaptyFlowTypeAdapterFactory.kt:28-58, $_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51';
+    '$_androidRef $_cross/AdaptyFlowTypeAdapterFactory.kt:30-62, $_cross/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51';
 
 final _onboardingDecoders =
     'onboarding: $_iosRef Sources/Placements/Entities/AdaptyOnboarding.swift:56-77; '
@@ -457,7 +461,7 @@ final List<ApiCall> apiCalls = [
           // CrossplatformConfigTypeAdapterFactory.kt:44-49 the obfuscated id only.
           '/configuration/customer_identity_parameters/obfuscated_account_id': {ios},
           '/configuration/customer_identity_parameters/app_account_token': {android},
-          // Without activate_ui iOS does not read the media cache (Request.Activate.swift:36-41).
+          // Without activate_ui iOS does not read the media cache (Request.Activate.swift:40-45).
           '/configuration/media_cache': {ios},
         },
       ),
@@ -687,7 +691,7 @@ final List<ApiCall> apiCalls = [
     _both(
       SentRequest(const {
         'value': 'verbose',
-      }, source: _decoders('Request.LogLevel.swift:20-33', '$_handler:186-194, $_cross/entities.kt:64-66')),
+      }, source: _decoders('Request.LogLevel.swift:20-33', '$_handler:191-199, $_cross/entities.kt:64-66')),
     ),
   ),
   ApiCall(
@@ -714,7 +718,7 @@ final List<ApiCall> apiCalls = [
     'get_profile',
     'default',
     (rt) => Adapty().getProfile(),
-    _both(SentRequest(const {}, source: _decoders('Request.GetProfile.swift:12-17', '$_handler:335-339'))),
+    _both(SentRequest(const {}, source: _decoders('Request.GetProfile.swift:12-17', '$_handler:340-344'))),
   ),
   ApiCall(
     'update_profile',
@@ -852,7 +856,7 @@ final List<ApiCall> apiCalls = [
         const {'customer_user_id': 'user-1'},
         source: _decoders(
           'Request.Identify.swift:18-21',
-          '$_handler:175-184, $_cross/IdentifyArgsTypeAdapterFactory.kt:21-36',
+          '$_handler:180-189, $_cross/IdentifyArgsTypeAdapterFactory.kt:21-36',
         ),
       ),
     ),
@@ -875,7 +879,7 @@ final List<ApiCall> apiCalls = [
           },
         },
         source:
-            '${_decoders('Request.Identify.swift:18-21', '$_handler:175-184, $_cross/IdentifyArgsTypeAdapterFactory.kt:21-36')}, '
+            '${_decoders('Request.Identify.swift:18-21', '$_handler:180-189, $_cross/IdentifyArgsTypeAdapterFactory.kt:21-36')}, '
             'parameters: $_iosRef Sources/Profile/Entities/CustomerIdentityParameters.swift:14-20',
         ignoredBy: const {
           '/parameters/obfuscated_account_id': {ios},
@@ -1003,7 +1007,7 @@ final List<ApiCall> apiCalls = [
         },
         source: _decoders(
           'Request.PreloadFlowsForDefaultAudience.swift:17-19',
-          '$_handler:250-259, $_cross/entities.kt:50-53',
+          '$_handler:255-264, $_cross/entities.kt:50-53',
         ),
       ),
     ),
@@ -1013,7 +1017,7 @@ final List<ApiCall> apiCalls = [
       platform: SentRequest(
         {'flow': _flowSentBack(platform)},
         source:
-            '${_decoders('Request.GetPaywallProducts.swift:17-19', '$_handler:261-270, $_cross/entities.kt:55-57')}; $_flowDecoders',
+            '${_decoders('Request.GetPaywallProducts.swift:17-19', '$_handler:266-275, $_cross/entities.kt:55-57')}; $_flowDecoders',
       ),
   }),
   ApiCall('log_show_flow', 'default', (rt) async => Adapty().logShowFlow(flow: await _flow()), {
@@ -1021,7 +1025,7 @@ final List<ApiCall> apiCalls = [
       platform: SentRequest(
         {'flow': _flowSentBack(platform)},
         source:
-            '${_decoders('Request.LogShowFlow.swift:17-19', '$_handler:196-205, $_cross/entities.kt:72-74')}; $_flowDecoders',
+            '${_decoders('Request.LogShowFlow.swift:17-19', '$_handler:201-210, $_cross/entities.kt:72-74')}; $_flowDecoders',
       ),
   }),
 
@@ -1238,7 +1242,7 @@ final List<ApiCall> apiCalls = [
     'restore_purchases',
     'default',
     (rt) => Adapty().restorePurchases(),
-    _both(SentRequest(const {}, source: _decoders('Request.RestorePurchases.swift:12', '$_handler:322-326'))),
+    _both(SentRequest(const {}, source: _decoders('Request.RestorePurchases.swift:12', '$_handler:327-331'))),
   ),
   ApiCall(
     'report_transaction',
@@ -1326,7 +1330,7 @@ final List<ApiCall> apiCalls = [
         const {'attribution': '{"campaign":"spring","clicks":3}', 'provider': 'appsflyer'},
         source: _decoders(
           'Request.UpdateExternalAttributionData.swift:18-21',
-          '$_handler:354-363, $_cross/UpdateExternalAttributionArgsTypeAdapterFactory.kt:24-37',
+          '$_handler:359-368, $_cross/UpdateExternalAttributionArgsTypeAdapterFactory.kt:24-37',
         ),
       ),
     ),
@@ -1341,7 +1345,7 @@ final List<ApiCall> apiCalls = [
         const {'asset_id': 'assets/fallback.json'},
         source: _decoders(
           'Request.SetFallback.swift:33-39 (SetFallbackByAssetId)',
-          '$_handler:395-404, $_cross/FileLocationArgsDeserializer.kt:16-28',
+          '$_handler:400-409, $_cross/FileLocationArgsDeserializer.kt:16-28',
         ),
       ),
     ),
@@ -1350,13 +1354,13 @@ final List<ApiCall> apiCalls = [
     'logout',
     'default',
     (rt) => Adapty().logout(),
-    _both(SentRequest(const {}, source: _decoders('Request.Logout.swift:12', '$_handler:451-455'))),
+    _both(SentRequest(const {}, source: _decoders('Request.Logout.swift:12', '$_handler:456-460'))),
   ),
   ApiCall(
     'is_activated',
     'default',
     (rt) => Adapty().isActivated(),
-    _both(SentRequest(const {}, source: _decoders('Request.IsActivated.swift:12', '$_handler:457-459'))),
+    _both(SentRequest(const {}, source: _decoders('Request.IsActivated.swift:12', '$_handler:462-464'))),
   ),
   ApiCall(
     'set_integration_identifiers',
@@ -1370,7 +1374,7 @@ final List<ApiCall> apiCalls = [
         },
         source: _decoders(
           'Request.SetIntegrationIdentifier.swift:17-19',
-          '$_handler:341-352, $_cross/SetIntegrationIdArgsTypeAdapterFactory.kt:26-45',
+          '$_handler:346-357, $_cross/SetIntegrationIdArgsTypeAdapterFactory.kt:26-45',
         ),
       ),
     ),
@@ -1380,7 +1384,7 @@ final List<ApiCall> apiCalls = [
     'default',
     (rt) => Adapty().getCurrentInstallationStatus(),
     _both(
-      SentRequest(const {}, source: _decoders('Request.GetCurrentInstallationStatus.swift:12', '$_handler:389-393')),
+      SentRequest(const {}, source: _decoders('Request.GetCurrentInstallationStatus.swift:12', '$_handler:394-398')),
     ),
   ),
   ApiCall('get_pending_store_message_types', 'default', (rt) => Adapty().getPendingStoreMessageTypes(), {
@@ -1476,7 +1480,13 @@ final List<ApiCall> apiCalls = [
   ApiCall('adapty_ui_create_flow_view', 'default', (rt) => _flowView(), {
     for (final platform in ContractPlatform.values)
       platform: SentRequest(
-        {'flow': _flowSentBack(platform), 'preload_products': false, 'enable_safe_area_paddings': true},
+        {
+          'flow': _flowSentBack(platform),
+          'preferred_locales': const <String>[],
+          'localization_strategy': const {'resolver': 'auto'},
+          'preload_products': false,
+          'enable_safe_area_paddings': true,
+        },
         source: '$_createFlowViewDecoders; $_flowDecoders',
         ignoredBy: const {
           '/enable_safe_area_paddings': {ios},
@@ -1488,7 +1498,8 @@ final List<ApiCall> apiCalls = [
     'full',
     (rt) async => AdaptyUI().createFlowView(
       flow: await _flow(),
-      locale: 'fr',
+      preferredLocales: const ['fr-CA', 'fr'],
+      localizationStrategy: AdaptyUILocalizationStrategy.system,
       customLayoutId: 'layout-2',
       loadTimeout: const Duration(milliseconds: 4500),
       preloadProducts: true,
@@ -1518,7 +1529,8 @@ final List<ApiCall> apiCalls = [
         platform: SentRequest(
           {
             'flow': _flowSentBack(platform),
-            'locale': 'fr',
+            'preferred_locales': const ['fr-CA', 'fr'],
+            'localization_strategy': const {'resolver': 'system'},
             'custom_layout_id': 'layout-2',
             'preload_products': true,
             'enable_safe_area_paddings': false,
@@ -1562,6 +1574,7 @@ final List<ApiCall> apiCalls = [
     'product_purchase_parameters',
     (rt) async => AdaptyUI().createFlowView(
       flow: await _flow(),
+      preferredLocales: const [],
       productPurchaseParams: {
         const AdaptyProductIdentifier(vendorProductId: 'com.app.yearly', adaptyProductId: 'adapty-yearly'):
             _purchaseParameters,
@@ -1572,6 +1585,8 @@ final List<ApiCall> apiCalls = [
         platform: SentRequest(
           {
             'flow': _flowSentBack(platform),
+            'preferred_locales': const <String>[],
+            'localization_strategy': const {'resolver': 'auto'},
             'preload_products': false,
             'enable_safe_area_paddings': true,
             'product_purchase_parameters': const {'adapty-yearly': _purchaseParametersSent},
@@ -1580,6 +1595,63 @@ final List<ApiCall> apiCalls = [
           ignoredBy: const {
             '/enable_safe_area_paddings': {ios},
             '/product_purchase_parameters': {ios},
+          },
+        ),
+    },
+  ),
+  ApiCall(
+    'adapty_ui_create_flow_view',
+    'custom_strategy',
+    (rt) async => AdaptyUI().createFlowView(
+      flow: await _flow(),
+      preferredLocales: const ['de'],
+      localizationStrategy: AdaptyUILocalizationStrategy.custom(
+        (preferredLocales, source) => null,
+        fallbackResolver: AdaptyUILocalizationResolver.legacy,
+      ),
+    ),
+    {
+      for (final platform in ContractPlatform.values)
+        platform: SentRequest(
+          {
+            'flow': _flowSentBack(platform),
+            'preferred_locales': const ['de'],
+            // The id of the first resolver the contract runtime registers.
+            'localization_strategy': const {'resolver': 'legacy', 'custom_id': 'flutter_contract_0'},
+            'preload_products': false,
+            'enable_safe_area_paddings': true,
+          },
+          source: '$_createFlowViewDecoders; $_flowDecoders',
+          ignoredBy: const {
+            '/enable_safe_area_paddings': {ios},
+          },
+        ),
+    },
+  ),
+  // A flow with its localizations goes back with them on both platforms; Android reads and writes them from 4.6.0.
+  ApiCall(
+    'adapty_ui_create_flow_view',
+    'flow_locales',
+    (rt) async {
+      rt.native.respond('get_flow', 'locales');
+      await AdaptyUI().createFlowView(flow: await _flow(), preferredLocales: const []);
+    },
+    {
+      for (final platform in ContractPlatform.values)
+        platform: SentRequest(
+          {
+            'flow': _flowSentBack(platform, caseName: 'locales'),
+            'preferred_locales': const <String>[],
+            'localization_strategy': const {'resolver': 'auto'},
+            'preload_products': false,
+            'enable_safe_area_paddings': true,
+          },
+          source:
+              '$_createFlowViewDecoders; $_flowDecoders; ui_schema.locales and default_locale: '
+              '$_iosRef Sources/Placements/Entities/AdaptyFlow.LayoutsConfiguration.swift:60-67; '
+              '$_androidRef $_cross/AdaptyFlowTypeAdapterFactory.kt:56,97-101',
+          ignoredBy: const {
+            '/enable_safe_area_paddings': {ios},
           },
         ),
     },
@@ -1632,7 +1704,7 @@ final List<ApiCall> apiCalls = [
     _both(
       SentRequest(const {
         'id': 'view-1',
-      }, source: _decoders('Request.AdaptyUIDestroyFlowView.swift:17-19', '$_handler:511-522, $_cross/ui/args.kt:7')),
+      }, source: _decoders('Request.AdaptyUIDestroyFlowView.swift:17-19', '$_handler:516-527, $_cross/ui/args.kt:7')),
     ),
   ),
   ApiCall(
@@ -1652,7 +1724,7 @@ final List<ApiCall> apiCalls = [
           'count': 2,
           'tags': ['a'],
         },
-      }, source: _decoders('Request.AdaptyUISendAppMessage.swift:18-29', '$_handler:630-646, $_cross/ui/args.kt:11')),
+      }, source: _decoders('Request.AdaptyUISendAppMessage.swift:18-29', '$_handler:647-663, $_cross/ui/args.kt:11')),
     ),
   ),
 
@@ -1693,7 +1765,7 @@ final List<ApiCall> apiCalls = [
         const {'id': 'view-1', 'ios_presentation_style': 'full_screen'},
         source: _decoders(
           'Request.AdaptyUIPresentOnboardingView.swift:18-21',
-          '$_handler:537-548, $_cross/ui/args.kt:3',
+          '$_handler:542-553, $_cross/ui/args.kt:3',
         ),
         ignoredBy: const {
           '/ios_presentation_style': {android},
@@ -1709,7 +1781,7 @@ final List<ApiCall> apiCalls = [
       SentRequest(const {
         'id': 'view-1',
         'destroy': true,
-      }, source: _decoders('Request.AdaptyUIDismissOnboardingView.swift:18-27', '$_handler:550-562')),
+      }, source: _decoders('Request.AdaptyUIDismissOnboardingView.swift:18-27', '$_handler:555-567')),
     ),
   ),
 
@@ -1769,30 +1841,30 @@ final List<ApiCall> apiCalls = [
     'default',
     (rt) => AdaptyUI().requestAppReview(),
     _both(
-      SentRequest(const {}, source: _decoders('Request.AdaptyUIRequestAppReview.swift:10-15', '$_handler:612-617')),
+      SentRequest(const {}, source: _decoders('Request.AdaptyUIRequestAppReview.swift:10-15', '$_handler:629-634')),
     ),
   ),
 ];
 
 final _getFlowDecoders = _decoders(
   'Request.GetFlow.swift:19-23',
-  '$_handler:207-220, $_cross/entities.kt:37-42 (locale read, not used)',
+  '$_handler:212-225, $_cross/entities.kt:37-42 (locale read, not used)',
 );
 final _getFlowForDefaultAudienceDecoders = _decoders(
   'Request.GetFlowForDefaultAudience.swift:18-21',
-  '$_handler:222-234, $_cross/entities.kt:44-48',
+  '$_handler:227-239, $_cross/entities.kt:44-48',
 );
 final _preloadFlowsDecoders = _decoders(
   'Request.PreloadFlows.swift:18-21',
-  '$_handler:236-248, $_cross/entities.kt:50-53',
+  '$_handler:241-253, $_cross/entities.kt:50-53',
 );
 final _getOnboardingDecoders = _decoders(
   'Request.GetOnboarding.swift:21-26',
-  '$_handler:272-286, $_cross/entities.kt:37-42',
+  '$_handler:277-291, $_cross/entities.kt:37-42',
 );
 final _getOnboardingForDefaultAudienceDecoders = _decoders(
   'Request.GetOnboardingForDefaultAudience.swift:19-23',
-  '$_handler:288-301, $_cross/entities.kt:44-48',
+  '$_handler:293-306, $_cross/entities.kt:44-48',
 );
 final _clusterAndStoreMessagesDecoders =
     'server_cluster: $_iosRef Sources/Backend/AdaptyServerCluster.swift:19-34; '
@@ -1801,7 +1873,7 @@ final _clusterAndStoreMessagesDecoders =
     '$_androidRef $_cross/AdaptyConfigStoreMessagesHandlingDeserializer.kt:16-21';
 final _logLevelDecoders = _decoders(
   'Request.LogLevel.swift:20-33, Sources.Logger/Entities/Level+stringLiteral.swift:10-29',
-  '$_handler:186-194, $_cross/entities.kt:64-66, $_cross/AdaptyLogLevelDeserializer.kt:19-28',
+  '$_handler:191-199, $_cross/entities.kt:64-66, $_cross/AdaptyLogLevelDeserializer.kt:19-28',
 );
 final _refundPreferenceDecoders = _decoders(
   'Request.UpdateRefundPreference.swift:17-19, Sources/Events/Entities.Public/AdaptyRefundPreference.swift:10-16',
@@ -1812,35 +1884,35 @@ final _offerIdentifierDecoders =
     'Sources/StoreKit/Entities/AdaptySubscriptionOfferType.swift:20-21';
 final _makePurchaseDecoders = _decoders(
   'Request.MakePurchase.swift:16-18 (no parameters)',
-  '$_handler:303-320, $_cross/entities.kt:76-79',
+  '$_handler:308-325, $_cross/entities.kt:76-79',
 );
 final _reportTransactionDecoders = _decoders(
   'Request.ReportTransaction.swift:19-23',
-  '$_handler:376-387, $_cross/entities.kt:90-93 (no apple_jws_transaction)',
+  '$_handler:381-392, $_cross/entities.kt:90-93 (no apple_jws_transaction)',
 );
 final _showStoreMessagesDecoders = _decoders(
   'Request.ShowStoreMessage.swift:19-21',
-  '$_handler:328-333 (no arguments)',
+  '$_handler:333-338 (no arguments)',
 );
 final _presentFlowViewDecoders = _decoders(
   'Request.AdaptyUIPresentFlowView.swift:18-21',
-  '$_handler:484-495, $_cross/ui/args.kt:3 (id only)',
+  '$_handler:489-500, $_cross/ui/args.kt:3 (id only)',
 );
 final _dismissFlowViewDecoders = _decoders(
   'Request.AdaptyUIDismissFlowView.swift:18-21',
-  '$_handler:497-509, $_cross/ui/args.kt:5',
+  '$_handler:502-514, $_cross/ui/args.kt:5',
 );
 final _createOnboardingViewDecoders = _decoders(
   'Request.AdaptyUICreateOnboardingView.swift:20-23',
-  '$_handler:524-535, $_cross/ui/CreateOnboardingViewArgs.kt:6-9',
+  '$_handler:529-540, $_cross/ui/CreateOnboardingViewArgs.kt:6-9',
 );
 final _showDialogDecoders = _decoders(
   'Request.AdaptyUIShowDialog.swift:18-21, Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.DialogConfiguration+Encodable.swift:12-27',
-  '$_handler:648-660, $_cross/ui/AdaptyUiDialogConfig.kt:6-11',
+  '$_handler:665-677, $_cross/ui/AdaptyUiDialogConfig.kt:6-11',
 );
 final _openUrlDecoders = _decoders(
   'Request.AdaptyUIOpenUrl.swift:17-26',
-  '$_handler:619-628, $_cross/entities.kt:119-122',
+  '$_handler:636-645, $_cross/entities.kt:124-127',
 );
 
 // ---------------------------------------------------------------------------------------------
@@ -1852,8 +1924,9 @@ final _openUrlDecoders = _decoders(
 /// Android skips (`AdaptyCustomAssetTypeAdapterFactory.kt:95-99`).
 const onePixelPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
-/// The flow of the default `get_flow` case of [platform] as it has to go back to the native side.
-Map<String, Object?> flowSentBack(ContractPlatform platform) => _flowSentBack(platform);
+/// The flow of the case [caseName] of `get_flow` on [platform] as it has to go back to the native side.
+Map<String, Object?> flowSentBack(ContractPlatform platform, {String caseName = 'default'}) =>
+    _flowSentBack(platform, caseName: caseName);
 
 /// The onboarding of the default `get_onboarding` case of [platform] as it has to go back to the native side.
 Map<String, Object?> onboardingSentBack(ContractPlatform platform) => _answer('get_onboarding', platform);

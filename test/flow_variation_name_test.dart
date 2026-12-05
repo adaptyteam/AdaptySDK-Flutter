@@ -55,8 +55,12 @@ void main() {
     final flow = await Adapty().getFlow(placementId: 'placement-id');
     await Adapty().getPaywallProducts(flow: flow);
     await Adapty().logShowFlow(flow: flow);
-    await AdaptyUI().createFlowView(flow: flow);
-    final params = buildFlowPlatformViewCreationParams(flow: flow, androidEnableSafeArea: true);
+    await AdaptyUI().createFlowView(flow: flow, preferredLocales: const []);
+    final params = buildFlowPlatformViewCreationParams(
+      flow: flow,
+      preferredLocales: const [],
+      androidEnableSafeArea: true,
+    );
 
     for (final method in ['get_paywall_products', 'log_show_flow', 'adapty_ui_create_flow_view']) {
       expect(requests[method]?['flow']?['variation_name'], 'Variant B', reason: method);

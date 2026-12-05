@@ -338,6 +338,36 @@ void main() {
     expect(lines, everyElement(startsWith('[AdaptyFlutter a')));
   });
 
+  test("an ask on another runtime for this runtime's id is not answered there", () async {
+    final fakeA = FakeTransport();
+    final a = installTestRuntime(transport: fakeA, resolverToken: 'a');
+    final asked = <String>[];
+    final id = a.ui.localizationResolvers.register((preferred, source) {
+      asked.add('a');
+      return 'de';
+    });
+    final fakeB = FakeTransport();
+    installTestRuntime(transport: fakeB, resolverToken: 'b');
+    final request = {
+      'event_id': 'hr_1',
+      'resolver_id': id,
+      'preferred_locales': ['de'],
+      'locales': ['en', 'de'],
+      'default_locale': 'en',
+    };
+
+    await fakeB.deliver('flow_view_did_ask_localization', request);
+
+    expect(fakeB.calls, isEmpty);
+    expect(asked, isEmpty);
+
+    await fakeA.deliver('flow_view_did_ask_localization', request);
+
+    expect(asked, ['a']);
+    expect(fakeA.calls.single.$1, 'flow_view_did_answer_localization');
+    expect(fakeA.calls.single.$2, {'event_id': 'hr_1', 'result': 'de'});
+  });
+
   test('sendAppMessage takes its message_id from the runtime', () async {
     final fake = FakeTransport();
     installTestRuntime(transport: fake, newMessageId: () => 'id-1');

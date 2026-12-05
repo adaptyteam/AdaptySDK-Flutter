@@ -11,12 +11,12 @@ const _notActivatedMessage =
     'Ensure AdaptyUI.activate() is called before any UI-related operations.';
 const _notActivatedDetail =
     'AdaptyUI SDK must be initialized before using its methods. Please call AdaptyUI.activate() first.';
-const _unknownMessage =
-    'Unknown: The operation couldn\u2019t be completed. (AdaptyPlugin.AdaptyPluginInternalError error 1.)';
-const _unknownDetail = 'AdaptyPluginError.unknown: notExist("Asset assets/missing.png not found")';
+// What the iOS 4.6.0 platform view reports for a custom asset the app does not have.
+const _missingAssetMessage = 'Asset assets/missing.png not found';
+const _missingAssetDetail = 'AdaptyPluginError.wrongParam: Asset assets/missing.png not found';
 const _noLayoutMessage = 'AdaptyFlow.viewConfiguration is nil';
 const _noLayoutDetail =
-    'AdaptyError.wrongParam([4.4.1]: Adapty/Adapty+UIBuilder.swift#42, AdaptyFlow.viewConfiguration is nil)';
+    'AdaptyError.wrongParam([4.6.0]: Adapty/Adapty+UIBuilder.swift#45, AdaptyFlow.viewConfiguration is nil)';
 
 class _Observer extends AdaptyUIFlowsEventsObserver {
   final errors = <(AdaptyUIFlowView, AdaptyError)>[];
@@ -162,17 +162,17 @@ void main() {
     expect(dismissCalls(), isEmpty);
   });
 
-  test('a load error the bridge reports as unknown keeps its code, message and detail', () async {
+  test('a load error for a missing custom asset keeps its code, message and detail', () async {
     final widget = _Observer();
     register(widget, 'flutter_native_35');
 
-    await sendLoadError('flutter_native_35', 0, _unknownMessage, _unknownDetail);
+    await sendLoadError('flutter_native_35', 3001, _missingAssetMessage, _missingAssetDetail);
 
     expect(widget.errors, hasLength(1));
     final (view, error) = widget.errors.single;
-    expect(error.code, AdaptyErrorCode.unknown);
-    expect(error.message, _unknownMessage);
-    expect(error.detail, _unknownDetail);
+    expect(error.code, AdaptyErrorCode.wrongParam);
+    expect(error.message, _missingAssetMessage);
+    expect(error.detail, _missingAssetDetail);
     expect(view.locale, isNull);
   });
 

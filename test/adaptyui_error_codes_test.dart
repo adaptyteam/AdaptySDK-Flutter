@@ -71,7 +71,7 @@ void main() {
       });
 
       await expectLater(
-        AdaptyUI().createFlowView(flow: _flow()),
+        AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []),
         throwsA(
           isA<AdaptyError>()
               .having((error) => error.code, 'code', code)

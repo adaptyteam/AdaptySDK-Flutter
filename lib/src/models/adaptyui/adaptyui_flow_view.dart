@@ -20,12 +20,12 @@ class AdaptyUIFlowView {
 
   /// The localization the view was actually built with.
   ///
-  /// It is the locale passed to [AdaptyUI.createFlowView] when the flow has that
-  /// localization, `en` when no locale was passed and the flow has `en`, and the
-  /// flow's default localization in every other case. On iOS it is `null` in the view passed to
-  /// the [AdaptyUISystemRequestsHandler] and [AdaptyUIObserverModeResolver] methods for a flow
-  /// shown by [AdaptyUIFlowPlatformView], and in the view passed with the error of a flow that
-  /// widget never showed.
+  /// It is the localization of the flow that the `localizationStrategy` chose from the `preferredLocales` passed to
+  /// [AdaptyUI.createFlowView] or [AdaptyUIFlowPlatformView], or, when it chose none, the flow's default localization
+  /// (`en` when the flow has no default but has `en`).
+  /// On iOS it is `null` in the view passed to the [AdaptyUISystemRequestsHandler] and
+  /// [AdaptyUIObserverModeResolver] methods for a flow shown by [AdaptyUIFlowPlatformView], and in the view passed
+  /// with the error of a flow that widget never showed.
   final String? locale;
 
   const AdaptyUIFlowView._(
@@ -46,12 +46,11 @@ class AdaptyUIFlowView {
   ///
   /// Works only with a view created by [AdaptyUI.createFlowView]. Fails with
   /// [AdaptyErrorCode.wrongParam] for a view shown by [AdaptyUIFlowPlatformView], once this view is
-  /// released, or while a flow view is already presented. On iOS, it doesn't fail while the
-  /// presented flow has the in-app browser, a dialog shown with [showDialog] or another screen over
-  /// it: another flow is shown on top, but if this view is the presented flow, the app terminates.
-  /// Don't present a flow that is already presented, for example from
-  /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear], which iOS also invokes when the in-app
-  /// browser opens over the flow.
+  /// released, while this view is presented, also with the in-app browser, a dialog shown with
+  /// [showDialog] or another screen over it, or while another flow view is presented. On iOS, while
+  /// the presented flow has such a screen over it, another flow is shown on top. iOS also invokes
+  /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear] when the in-app browser opens over the flow,
+  /// so presenting this view again from there fails.
   Future<void> present({
     AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen,
   }) =>
@@ -59,7 +58,8 @@ class AdaptyUIFlowView {
 
   /// Dismisses this view. Works only with a view created by [AdaptyUI.createFlowView]: for a view
   /// shown by [AdaptyUIFlowPlatformView], or once this view is released, it fails with
-  /// [AdaptyErrorCode.wrongParam].
+  /// [AdaptyErrorCode.wrongParam]. On iOS, the in-app browser, a dialog or another screen over this
+  /// view closes with it.
   ///
   /// **Parameters**
   /// - [destroy]: with `true`, the default, the view is released: create a new one to show the
@@ -69,12 +69,12 @@ class AdaptyUIFlowView {
   /// presented again.
   Future<void> dismiss({bool destroy = true}) => AdaptyUI().dismissFlowView(this, destroy: destroy);
 
-  /// Releases this view when you won't present it again: if it was never presented, or if
-  /// [dismiss] kept it alive with `destroy: false`. After [dismiss] with `destroy: true` it is
-  /// already released. A presented view is closed, on iOS without the animation, and the call
-  /// doesn't wait for it: to close it, use [dismiss] instead. On iOS, a page sheet the user swiped
-  /// down also stays alive until released, but at that moment no event tells it apart from the
-  /// in-app browser opening over the flow: both invoke only
+  /// Releases this view when you won't present it again: if it was never presented, or if [dismiss]
+  /// kept it alive with `destroy: false`. After [dismiss] with `destroy: true` it is already
+  /// released. A presented view is closed, on iOS without the animation and together with what is
+  /// over it, and the call doesn't wait for it: to close it, use [dismiss] instead. On iOS, a page
+  /// sheet the user swiped down also stays alive until released, but at that moment no event tells
+  /// it apart from the in-app browser opening over the flow: both invoke only
   /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear]. Don't release it on that method alone.
   ///
   /// Works only with a view created by [AdaptyUI.createFlowView]: for a view shown by
@@ -97,6 +97,9 @@ class AdaptyUIFlowView {
   /// On Android, show it only while the flow is on screen: a call while the app is in the
   /// background or while another screen, for example the in-app browser, covers the flow can
   /// crash the app.
+  ///
+  /// On iOS, if the view is dismissed or released while the dialog is open, the returned Future
+  /// never completes.
   ///
   /// **Parameters**
   /// - [title]: The title of the dialog.

@@ -31,9 +31,9 @@ Map<String, Object?> _product({bool payloadData = true}) => {
 
 void main() {
   test('the contract has a request for every method and an entry for every event', () {
-    expect(schema.requestMethods, hasLength(48));
+    expect(schema.requestMethods, hasLength(49));
     expect(schema.requestMethods, containsAll(['activate', 'get_flow', 'make_purchase', 'get_log_level']));
-    expect(schema.eventIds, hasLength(29));
+    expect(schema.eventIds, hasLength(30));
     expect(schema.eventIds, containsAll(['did_load_latest_profile', 'onboarding_on_state_updated_action']));
   });
 

@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "both"
+  },
+  "expect": {
+    "violation": {
+      "keyword": "const",
+      "pointer": "#/$requests/FlowViewDidAnswerLocalization.Response/oneOf/1/properties/success"
+    }
+  },
+  "notes": "Negative: the success value of this method is always true. ios@4.6.0 Sources.AdaptyPlugin/Requests/Request.FlowViewDidAnswerLocalization.swift:20-25 and Sources.AdaptyPlugin/AdaptyJsonData/AdaptyJsonData+Result.swift:44-46 (success() writes true, also for an event id no request waits on); android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:581-591 and :819 (the constant {\"success\":true})",
+  "payload": {
+    "success": false
+  }
+}

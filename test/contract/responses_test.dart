@@ -30,6 +30,7 @@ import 'package:adapty_flutter/src/models/adapty_purchase_result.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_action.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_dialog.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_flow_view.dart';
+import 'package:adapty_flutter/src/models/adaptyui/adaptyui_localization_strategy.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_onboarding_meta.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_onboarding_state_updated_params.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_onboarding_view.dart';
@@ -82,6 +83,7 @@ final Map<String, _Read> _responseReaders = {
   'adapty_ui_send_app_message': _nothing,
   'adapty_ui_show_dialog': (v) => AdaptyUIDialogActionTypeJSONBuilder.fromJsonValue(v as String),
   'create_web_paywall_url': (v) => v as String,
+  'flow_view_did_answer_localization': _nothing,
   'flow_view_did_answer_permission': _nothing,
   'get_current_installation_status': (v) => AdaptyInstallationStatusJSONBuilder.fromJsonValue(v),
   'get_flow': (v) => AdaptyFlowJSONBuilder.fromJsonValue(v),
@@ -169,6 +171,12 @@ final Map<String, Object? Function(Map<String, dynamic> event)> _eventReaders = 
     AdaptyUIPermission(e['permission'] as String),
     (e['custom_args'] as Map?)?.map((key, value) => MapEntry(key as String, value as String)),
   ],
+  'flow_view_did_ask_localization': (e) => [
+    e['event_id'] as String,
+    e['resolver_id'] as String,
+    [for (final locale in e['preferred_locales'] as List) locale as String],
+    AdaptyUILocalizationSourceJSONBuilder.fromJsonValue(e),
+  ],
   'flow_view_did_request_app_review': (e) => _view(e),
   'flow_view_did_receive_analytic_event': (e) => [
     e['name'] as String,
@@ -208,7 +216,7 @@ final Map<String, ({Set<ContractPlatform> platforms, String reason, String sourc
   r'#/$events/*/properties/id': (
     platforms: {ios, android},
     reason: 'the SDK takes the event from the name of the channel call, which the native sets to the same id',
-    source: 'lib/src/runtime/event_dispatcher.dart:88',
+    source: 'lib/src/runtime/event_dispatcher.dart:89',
   ),
   r'#/$defs/AdaptyFlowPaywall/properties/placement': (
     platforms: {ios, android},
@@ -1111,7 +1119,8 @@ Future<AdaptyFlow> _publicFlow() => Adapty().getFlow(placementId: 'placement-id'
 Future<AdaptyPaywallProduct> _publicProduct() async =>
     (await Adapty().getPaywallProducts(flow: await _publicFlow())).first;
 
-Future<AdaptyUIFlowView> _publicFlowView() async => AdaptyUI().createFlowView(flow: await _publicFlow());
+Future<AdaptyUIFlowView> _publicFlowView() async =>
+    AdaptyUI().createFlowView(flow: await _publicFlow(), preferredLocales: const []);
 
 AdaptyPromotedProduct _promotedProduct() {
   final event = _payload(CorpusKind.event, 'did_receive_promoted_purchase', 'default', ios)! as Map<String, dynamic>;

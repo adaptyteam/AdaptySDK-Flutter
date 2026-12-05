@@ -152,10 +152,16 @@ class ProfileScreen extends StatelessWidget {
             GroupedSection(
               children: [
                 InfoRow(
-                  title: 'Requested Locale',
-                  subtitle: controller.requestedFlowLocale ?? 'Default (en)',
+                  title: 'Flow locales',
+                  subtitle: _flowLocalesSubtitle(context),
                   trailing: _chevron(context),
-                  onTap: () => _showFlowLocaleDialog(context),
+                  onTap: () => _showFlowLocalesDialog(context),
+                ),
+                InfoRow(
+                  title: 'Localization strategy',
+                  subtitle: controller.strategyChoice.label,
+                  trailing: _chevron(context),
+                  onTap: () => _showStrategyDialog(context),
                 ),
                 InfoRow(
                   title: 'View Locale',
@@ -218,18 +224,61 @@ class ProfileScreen extends StatelessWidget {
         '${local.minute.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _showFlowLocaleDialog(BuildContext context) async {
-    final value = await showAdaptiveTextDialog(
-      context,
-      title: 'Flow Locale',
-      placeholder: 'Locale (e.g. en, es, fr) or blank',
-      initialValue: controller.requestedFlowLocale,
+  String _flowLocalesSubtitle(BuildContext context) {
+    final inputs = flowLocaleInputs(context);
+    final locales = controller.preferredLocales(
+      deviceLanguages: inputs.deviceLanguages,
+      appLanguage: inputs.appLanguage,
     );
-    if (value == null) {
+    return '${controller.flowLocalesChoice.label}: ${locales.isEmpty ? '[]' : locales.join(', ')}';
+  }
+
+  Future<void> _showFlowLocalesDialog(BuildContext context) async {
+    final choice = await showAdaptiveChoiceDialog<FlowLocalesChoice>(
+      context,
+      title: 'Flow locales',
+      options: [
+        (FlowLocalesChoice.deviceLanguages.label, FlowLocalesChoice.deviceLanguages),
+        (FlowLocalesChoice.appLanguage.label, FlowLocalesChoice.appLanguage),
+        (FlowLocalesChoice.flowDefault.label, FlowLocalesChoice.flowDefault),
+        (FlowLocalesChoice.custom(const []).label, FlowLocalesChoice.custom(const [])),
+      ],
+    );
+    if (choice == null) {
+      return;
+    }
+    if (!choice.isCustom) {
+      controller.setFlowLocalesChoice(choice);
+      return;
+    }
+    if (!context.mounted) {
       return;
     }
 
-    controller.setRequestedFlowLocale(value);
+    final text = await showAdaptiveTextDialog(
+      context,
+      title: 'Custom locales',
+      placeholder: 'Tags separated by commas (e.g. pt-BR, en)',
+      initialValue: controller.flowLocalesChoice.customTags.join(', '),
+    );
+    if (text == null) {
+      return;
+    }
+
+    controller.setFlowLocalesChoice(FlowLocalesChoice.customFromText(text));
+  }
+
+  Future<void> _showStrategyDialog(BuildContext context) async {
+    final choice = await showAdaptiveChoiceDialog<FlowStrategyChoice>(
+      context,
+      title: 'Localization strategy',
+      options: [for (final value in FlowStrategyChoice.values) (value.label, value)],
+    );
+    if (choice == null) {
+      return;
+    }
+
+    controller.setStrategyChoice(choice);
   }
 
   Future<void> _showLoginDialog(BuildContext context) async {
@@ -327,6 +376,43 @@ class _PremiumStatusRow extends StatelessWidget {
             ),
     );
   }
+}
+
+/// Shows a platform-styled dialog with one button per option and returns the
+/// value of the tapped one, or `null` when cancelled.
+Future<T?> showAdaptiveChoiceDialog<T>(
+  BuildContext context, {
+  required String title,
+  required List<(String, T)> options,
+}) {
+  if (usesCupertino) {
+    return showCupertinoDialog<T>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: Text(title),
+        actions: [
+          for (final (label, value) in options)
+            CupertinoDialogAction(onPressed: () => Navigator.of(context).pop(value), child: Text(label)),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  return showDialog<T>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(title),
+      children: [
+        for (final (label, value) in options)
+          SimpleDialogOption(onPressed: () => Navigator.of(context).pop(value), child: Text(label)),
+      ],
+    ),
+  );
 }
 
 Future<String?> showAdaptiveLoginDialog(BuildContext context) {

@@ -51,12 +51,17 @@ class _EmbeddedFlowScreenState extends State<EmbeddedFlowScreen> {
           return Center(child: adaptiveActivityIndicator());
         }
 
+        final inputs = flowLocaleInputs(context);
         return Stack(
           fit: StackFit.expand,
           children: [
             AdaptyUIFlowPlatformView(
               flow: flow,
-              locale: widget.controller.requestedFlowLocale,
+              preferredLocales: widget.controller.preferredLocales(
+                deviceLanguages: inputs.deviceLanguages,
+                appLanguage: inputs.appLanguage,
+              ),
+              localizationStrategy: widget.controller.localizationStrategy,
               androidEnableSafeArea: true,
               onDidAppear: widget.controller.recordFlowView,
               onDidPerformAction: (view, action) {

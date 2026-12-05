@@ -51,6 +51,7 @@ const _methodWireNames = <String, String>{
 
 const _eventResponseWireNames = <String, String>{
   'flowViewDidAnswerPermission': 'flow_view_did_answer_permission',
+  'flowViewDidAnswerLocalization': 'flow_view_did_answer_localization',
   'observerPurchaseDidStart': 'observer_purchase_did_start',
   'observerPurchaseDidFinish': 'observer_purchase_did_finish',
   'observerRestoreDidStart': 'observer_restore_did_start',

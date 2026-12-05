@@ -10,6 +10,7 @@
 import 'dart:async';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
+import 'package:adapty_flutter/src/runtime/adapty_runtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/contract/src/contract_schema.dart';
@@ -295,6 +296,23 @@ const _routes = [
     ],
   ),
   _Route(
+    'flow_view_did_ask_localization',
+    delivered: [
+      [
+        'localizationResolver',
+        ['de-DE'],
+        ['en', 'de', 'pt-BR'],
+        'en',
+      ],
+    ],
+    sent: [
+      [
+        'flow_view_did_answer_localization',
+        {'event_id': 'hr_1', 'result': 'de'},
+      ],
+    ],
+  ),
+  _Route(
     'flow_view_did_request_app_review',
     delivered: [
       ['handleAppReviewRequest', _flowView],
@@ -509,12 +527,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final subscriptions = <StreamSubscription<Object>>[];
+  late AdaptyRuntime production;
 
   setUp(() {
     _log.clear();
     _resolverCallbacks.clear();
     // Installs the incoming method call handler without going through the native side.
     Adapty().setupAfterHotRestart();
+    production = AdaptyRuntime.current;
+    // The token of the production runtime is random, so register cannot produce flutter_contract_0; debugRegisterAs can.
+    // The resolver id of the case of the corpus, so that this runtime owns the request and answers it.
+    production.ui.localizationResolvers.debugRegisterAs('flutter_contract_0', (preferred, source) {
+      _log.add(['localizationResolver', preferred, source.locales, source.defaultLocale]);
+      return 'de';
+    });
     AdaptyUI().setFlowsEventsObserver(_FlowObserver());
     AdaptyUI().setOnboardingsEventsObserver(_OnboardingObserver());
     AdaptyUI().setSystemRequestsHandler(_Handler());
@@ -538,6 +564,7 @@ void main() {
       await subscription.cancel();
     }
     subscriptions.clear();
+    production.ui.localizationResolvers.unregister('flutter_contract_0');
     AdaptyUI().setFlowsEventsObserver(null);
     AdaptyUI().setOnboardingsEventsObserver(null);
   });
