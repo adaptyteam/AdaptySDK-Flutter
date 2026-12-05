@@ -1,4 +1,4 @@
-# 4.6.0-dev.1
+# 4.6.0
 
 ### ⚠️ Breaking
 
@@ -27,6 +27,10 @@
 - An error of an `AdaptyUIFlowPlatformView` that arrives before its widget listens is no longer lost when many views report errors at once.
 
 Native dependencies in this release: iOS **4.6.0**, Android **4.6.0** (crossplatform **4.6.0**).
+
+❗️ Don't forget to update your [local fallback file](https://adapty.io/docs/flutter-use-fallback-paywalls) if needed.
+
+**Full Changelog**: https://github.com/adaptyteam/AdaptySDK-Flutter/compare/4.4.1...4.6.0
 
 # 4.4.1
 
