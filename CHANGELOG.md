@@ -6,6 +6,7 @@
 
 ### ✨ Added
 
+- [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server: the user's consent (`null` if it was never set), the app's default consent from the Adapty Dashboard and the refund preference. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` can take up to about 15 minutes to reach it. On Android it returns `null`.
 - [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
 
 # 4.6.1
