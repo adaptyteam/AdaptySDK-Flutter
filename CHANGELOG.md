@@ -9,6 +9,12 @@
 - [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server: the user's consent (`null` if it was never set), the app's default consent from the Adapty Dashboard and the refund preference. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` can take up to about 15 minutes to reach it. On Android it returns `null`.
 - [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
 
+### 🐛 Fixed
+
+- [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
+- [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue were swapped), and an image loaded by URL shows inside rich text.
+- [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer or whole number past 2,147,483,647, such as total milliseconds past about 24.8 days, shows its value instead of a wrong one.
+
 # 4.6.1
 
 ### 🐛 Fixed
