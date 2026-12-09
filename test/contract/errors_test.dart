@@ -304,16 +304,21 @@ void main() {
       });
     }
 
-    test('a balance it can\'t read is left out of the profile, with one warning', () async {
-      final rt = installContractRuntime(platform: ios);
-      rt.native.respond('get_profile', 'negative_balance');
+    for (final (caseName, kept, id, balance) in [
+      ('negative_balance', ['COINS'], 'NEG', '{"available":-1}'),
+      ('balance_not_an_integer', <String>[], 'FRAC', '{"available":2.5}'),
+    ]) {
+      test('a balance it can\'t read in get_profile/$caseName is left out of the profile, with one warning', () async {
+        final rt = installContractRuntime(platform: ios);
+        rt.native.respond('get_profile', caseName);
 
-      expect((await Adapty().getProfile()).virtualCurrencies.keys, ['COINS']);
-      expect(_warnings(rt), [
-        'Adapty received a virtual currency balance it can\'t read, "NEG": {"available":-1}, and leaves that currency out '
-            'of the profile.',
-      ]);
-    });
+        expect((await Adapty().getProfile()).virtualCurrencies.keys, kept);
+        expect(_warnings(rt), [
+          'Adapty received a virtual currency balance it can\'t read, "$id": $balance, and leaves that currency out of '
+              'the profile.',
+        ]);
+      });
+    }
 
     test('a purchase result type it does not know is a pending purchase, with one warning', () async {
       final rt = installContractRuntime(platform: ios);

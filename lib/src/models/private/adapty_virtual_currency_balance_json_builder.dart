@@ -57,7 +57,7 @@ const _maxInt = -1 >>> 1;
 /// 2^63, the smallest whole double that is too large for an [int].
 const _maxIntPlusOne = 9223372036854775808.0;
 
-/// [value] as JSON, as the native side sent it; a number JSON can't hold, such as infinity, as its text.
+/// [value] as JSON, as decoded from what the native side sent; a number JSON can't hold, such as infinity, as its text.
 String _describe(Object? value) => jsonEncode(value, toEncodable: (object) => '$object');
 
 class _Keys {

@@ -8,8 +8,6 @@ import 'dart:convert';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_paywall_product.dart';
-import 'package:adapty_flutter/src/models/adapty_virtual_currency_balance.dart'
-    show AdaptyVirtualCurrencyBalancesJSONBuilder;
 import 'package:adapty_flutter/src/runtime/adapty_platform_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +40,11 @@ Map<String, dynamic> _profile(Object? vc, {bool withKey = true}) => {
   'is_test_user': false,
   if (withKey) 'virtual_currencies': vc,
 };
+
+/// The same profile as JSON text, with [vc] written as it is under `virtual_currencies`, as the native side writes it.
+String _profileJson(String vc) =>
+    '{"profile_id": "profile-1", "segment_hash": "segment-hash", "timestamp": 1, "is_test_user": false, '
+    '"virtual_currencies": $vc}';
 
 String _entryWarning(String id, Object? value) =>
     'Adapty received a virtual currency balance it can\'t read, "$id": ${jsonEncode(value)}, and leaves that currency '
@@ -156,12 +159,26 @@ void main() {
     expect(_warnings(), [for (final MapEntry(:key, :value) in bad.entries) _entryWarning(key, value)]);
   });
 
-  test('a balance too large for a double, which decodes as infinity, is left out with one warning', () {
-    final json = jsonDecode('{"virtual_currencies": {"COINS": {"available": 1}, "INF": {"available": 1e400}}}');
+  test(
+    'the largest balance iOS writes, 2^64 - 1 as a JSON integer, reads as the largest int, with one warning',
+    () async {
+      fake.replyJson('get_profile', _profileJson('{"BIG": {"available": 18446744073709551615}}'));
 
-    final vc = (json as Map<String, dynamic>).virtualCurrencyBalances('virtual_currencies');
+      final p = await Adapty().getProfile();
 
-    expect(vc.keys, ['COINS']);
+      expect(p.virtualCurrencies.map((id, b) => MapEntry(id, b.available)), {'BIG': 9223372036854775807});
+      // A JSON integer above the largest int decodes as a double, and the warning shows it as decoded.
+      expect(_warnings(), [
+        'Adapty received a virtual currency balance above 9223372036854775807, "BIG": '
+            '{"available":18446744073709552000.0}, and reads it as 9223372036854775807.',
+      ]);
+    },
+  );
+
+  test('a balance too large for a double, which decodes as infinity, is left out with one warning', () async {
+    fake.replyJson('get_profile', _profileJson('{"COINS": {"available": 1}, "INF": {"available": 1e400}}'));
+
+    expect((await Adapty().getProfile()).virtualCurrencies.keys, ['COINS']);
     expect(_warnings(), [
       'Adapty received a virtual currency balance it can\'t read, "INF": {"available":"Infinity"}, and leaves that '
           'currency out of the profile.',
@@ -169,12 +186,18 @@ void main() {
   });
 
   test('balances that are not an object read as none, with one warning', () async {
-    fake.reply('get_profile', _profile([1, 2]));
+    final values = <Object?>[
+      [1, 2],
+      'x',
+      5,
+      true,
+    ];
+    for (final value in values) {
+      fake.reply('get_profile', _profile(value));
+      expect((await Adapty().getProfile()).virtualCurrencies, isEmpty, reason: '$value');
+    }
 
-    expect((await Adapty().getProfile()).virtualCurrencies, isEmpty);
-    expect(_warnings(), [
-      _wholeWarning([1, 2]),
-    ]);
+    expect(_warnings(), [for (final value in values) _wholeWarning(value)]);
   });
 
   test('balances with the same amount are equal and print it', () async {
