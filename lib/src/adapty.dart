@@ -762,9 +762,10 @@ class Adapty {
   /// Returns the [Refund Saver](https://adapty.io/docs/refund-saver) settings of the current user as they are stored
   /// on the Adapty server.
   ///
-  /// Each call asks the server, so it needs a connection. Values set with [updateCollectingRefundDataConsent] and
-  /// [updateRefundPreference] reach the server with a delay of up to about 15 minutes, so a call soon after them can
-  /// return the earlier values.
+  /// Each call asks the server, so it needs a connection, and fails with an [AdaptyError] when the request doesn't
+  /// succeed. If the SDK hasn't created the user's profile yet, as on the first launch, the call waits until it has.
+  /// Values set with [updateCollectingRefundDataConsent] and [updateRefundPreference] reach the server with a delay of
+  /// up to about 15 minutes, so a call soon after them can return the earlier values.
   ///
   /// On Android it returns `null` without asking: Refund Saver is an App Store feature.
   ///
