@@ -1447,9 +1447,7 @@ final List<ApiCall> apiCalls = [
     'default',
     (rt) => Adapty().updateRefundPreference(AdaptyRefundPreference.grant),
     {
-      ios: SentRequest(const {
-        'refund_preference': 'grant',
-      }, source: _decoders('Request.UpdateRefundPreference.swift:17-19', null)),
+      ios: SentRequest(const {'refund_preference': 'grant'}, source: _refundPreferenceDecoders),
       android: null,
     },
   ),
