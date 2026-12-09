@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "ios@release/4.8.0"
+  },
+  "expect": {
+    "violation": {
+      "keyword": "type",
+      "pointer": "#/$defs/AdaptyRefundSaverSettings/properties/collecting_refund_data_consent"
+    }
+  },
+  "notes": "Negative: the consent is written as a bool. ios@release/4.8.0 Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:14, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:41-46",
+  "payload": {
+    "success": {
+      "collecting_refund_data_consent": "yes",
+      "collecting_refund_data_default": true,
+      "refund_preference": "grant"
+    }
+  }
+}

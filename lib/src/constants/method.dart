@@ -38,6 +38,7 @@ enum NativeMethod implements NativeRequest {
   setIntegrationIdentifiers('set_integration_identifiers'),
   updateCollectingRefundDataConsent('update_collecting_refund_data_consent'),
   updateRefundPreference('update_refund_preference'),
+  getServerRefundSaverSettings('get_server_refund_saver_settings'),
 
   createWebPaywallUrl('create_web_paywall_url'),
   openWebPaywall('open_web_paywall'),

@@ -1490,6 +1490,10 @@ final List<ApiCall> apiCalls = [
       android: null,
     },
   ),
+  ApiCall('get_server_refund_saver_settings', 'default', (rt) => Adapty().getServerRefundSaverSettings(), {
+    ios: SentRequest(const {}, source: _decoders('Request.GetServerRefundSaverSettings.swift:12-17', null)),
+    android: null,
+  }),
   ApiCall('present_code_redemption_sheet', 'default', (rt) => Adapty().presentCodeRedemptionSheet(), {
     ios: SentRequest(const {}, source: _decoders('Request.PresentCodeRedemptionSheet.swift:12', null)),
     android: null,

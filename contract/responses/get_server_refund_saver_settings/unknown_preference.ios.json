@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "ios@release/4.8.0"
+  },
+  "expect": null,
+  "notes": "A preference added on the server after this SDK. ios@release/4.8.0 Sources.AdaptyPlugin/Requests/Request.GetServerRefundSaverSettings.swift:15-16, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:11-20, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:41-46 (synthesized Codable: the consent key is left out when nil), Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:26-39 (any preference string)",
+  "payload": {
+    "success": {
+      "collecting_refund_data_consent": false,
+      "collecting_refund_data_default": false,
+      "refund_preference": "future_preference"
+    }
+  }
+}

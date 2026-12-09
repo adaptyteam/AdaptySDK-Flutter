@@ -224,6 +224,12 @@ Map<String, Object?> projectInstallationStatus(AdaptyInstallationStatus s) => sw
   },
 };
 
+Map<String, Object?> projectRefundSaverSettings(AdaptyRefundSaverSettings s) => {
+  'collectingRefundDataConsent': s.collectingRefundDataConsent,
+  'appDefaultCollectingRefundDataConsent': s.appDefaultCollectingRefundDataConsent,
+  'refundPreference': s.refundPreference.value,
+};
+
 Map<String, Object?> projectError(AdaptyError e) => {'code': e.code, 'message': e.message, 'detail': e.detail};
 
 Map<String, Object?> projectFlowView(AdaptyUIFlowView v) => {

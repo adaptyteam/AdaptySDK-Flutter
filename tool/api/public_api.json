@@ -724,6 +724,17 @@
             "isDeprecated": false,
             "isExperimental": false,
             "isStatic": false,
+            "name": "getServerRefundSaverSettings",
+            "parameters": [],
+            "returnTypeName": "Future<AdaptyRefundSaverSettings?>",
+            "type": "method",
+            "typeParameterNames": []
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
             "name": "presentCodeRedemptionSheet",
             "parameters": [],
             "returnTypeName": "Future<void>",
@@ -4885,6 +4896,63 @@
         "isRequired": false,
         "isSealed": false,
         "name": "AdaptyRefundPreference",
+        "superTypeNames": [
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "collectingRefundDataConsent",
+            "typeName": "bool?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "appDefaultCollectingRefundDataConsent",
+            "typeName": "bool"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "refundPreference",
+            "typeName": "AdaptyRefundPreference"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyRefundSaverSettings",
         "superTypeNames": [
           "Object"
         ],
