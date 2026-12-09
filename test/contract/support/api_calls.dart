@@ -1471,6 +1471,25 @@ final List<ApiCall> apiCalls = [
       android: null,
     },
   ),
+  ApiCall(
+    'update_refund_preference',
+    'grant_prorated',
+    (rt) => Adapty().updateRefundPreference(AdaptyRefundPreference.grantProrated),
+    {
+      ios: SentRequest(const {'refund_preference': 'grant_prorated'}, source: _refundPreferenceDecoders),
+      android: null,
+    },
+  ),
+  // A preference this version doesn't know goes out as it is: the iOS decoder takes any string.
+  ApiCall(
+    'update_refund_preference',
+    'custom_value',
+    (rt) => Adapty().updateRefundPreference(const AdaptyRefundPreference('future_preference')),
+    {
+      ios: SentRequest(const {'refund_preference': 'future_preference'}, source: _refundPreferenceDecoders),
+      android: null,
+    },
+  ),
   ApiCall('present_code_redemption_sheet', 'default', (rt) => Adapty().presentCodeRedemptionSheet(), {
     ios: SentRequest(const {}, source: _decoders('Request.PresentCodeRedemptionSheet.swift:12', null)),
     android: null,

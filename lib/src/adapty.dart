@@ -736,6 +736,13 @@ class Adapty {
     );
   }
 
+  /// Sets the refund preference of the current user for Refund Saver.
+  ///
+  /// The SDK sends [refundPreference] as it is, without checking it, to the server later, with its other events. On
+  /// Android it does nothing.
+  ///
+  /// **Parameters:**
+  /// - [refundPreference]: the preference to set.
   Future<void> updateRefundPreference(AdaptyRefundPreference refundPreference) {
     if (!AdaptySDKNative.isIOS) return Future.value();
     return _invokeMethod<void>(

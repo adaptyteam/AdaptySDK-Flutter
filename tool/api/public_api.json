@@ -4796,8 +4796,39 @@
         "entryPoints": [
           "adapty_flutter.dart"
         ],
-        "executableDeclarations": [],
+        "executableDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "name": "new",
+            "parameters": [
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": false,
+                "isRequired": true,
+                "name": "value",
+                "typeName": "String"
+              }
+            ],
+            "returnTypeName": "AdaptyRefundPreference",
+            "type": "constructor",
+            "typeParameterNames": []
+          }
+        ],
         "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "value",
+            "typeName": "String"
+          },
           {
             "entryPoints": [],
             "isDeprecated": false,
@@ -4835,8 +4866,18 @@
             "isReadable": true,
             "isStatic": true,
             "isWriteable": false,
-            "name": "values",
-            "typeName": "List<AdaptyRefundPreference>"
+            "name": "grantProrated",
+            "typeName": "AdaptyRefundPreference"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
           }
         ],
         "isDeprecated": false,
@@ -4845,7 +4886,6 @@
         "isSealed": false,
         "name": "AdaptyRefundPreference",
         "superTypeNames": [
-          "Enum",
           "Object"
         ],
         "typeParameterNames": []
