@@ -121,6 +121,8 @@ class AdaptyUI {
   /// - [loadTimeout]: the longest the SDK waits for the view configuration of the flow to load, sent in seconds.
   /// - [androidEnableSafeArea]: Android only. If `true`, the flow view applies the safe-area insets as paddings. Has no effect on iOS. Defaults to `true`.
   /// - [customTags]: the text for each custom tag of the flow, by tag name.
+  /// On iOS, a tag whose name starts with `VC_` shows the balance of a virtual currency of the user, and the text you
+  /// pass for it is not used.
   /// - [customTimers]: the end of each custom timer of the flow, by timer id, sent in UTC to the millisecond.
   /// - [customAssets]: the asset for each custom asset of the flow, by asset id. An asset that can't be
   /// encoded fails the call with an [AdaptyError] with [AdaptyErrorCode.wrongParam] before anything is sent.

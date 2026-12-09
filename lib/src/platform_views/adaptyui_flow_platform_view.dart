@@ -83,6 +83,8 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// safe-area insets (e.g. a `SafeArea`), so native paddings would double up.
   final bool androidEnableSafeArea;
 
+  /// The text for each custom tag of the flow, by tag name. On iOS, a tag whose name starts with `VC_` shows the
+  /// balance of a virtual currency of the user, and the text you pass for it is not used.
   final Map<String, String>? customTags;
   final Map<String, DateTime>? customTimers;
 
