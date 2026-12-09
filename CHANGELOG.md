@@ -2,7 +2,7 @@
 
 ### ⚠️ Breaking
 
-- `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. `noPreference`, `grant` and `decline` keep their names; compare preferences with `==`. `values`, `name` and `index` are gone. `value` holds the identifier Adapty uses, such as `no_preference`, which is not the old `name` (`noPreference`), so convert any names you stored. A `switch` expression over a preference needs a default case, and a `switch` statement should have one, because the server can return a preference that isn't one of the constants. A preference can no longer be a key of a `const` map or an element of a `const` set.
+- `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. `noPreference`, `grant` and `decline` keep their names; compare preferences with `==`. `values`, `name` and `index` are gone, and `toString()` gives `AdaptyRefundPreference(grant)` instead of `AdaptyRefundPreference.grant`. `value` holds the identifier Adapty uses, such as `no_preference`, which is not the old `name` (`noPreference`), so convert any names you stored. A `switch` over a preference needs a default case, because the server can return a preference that isn't one of the constants; without one, a `switch` expression, and a `switch` statement that returns or sets a variable in every case, no longer compile. A preference can no longer be a key of a `const` map or an element of a `const` set.
 
 ### ✨ Added
 
@@ -13,8 +13,8 @@
 
 - [iOS] `Adapty().getPendingStoreMessageTypes()` can be wrapped in `timeout(duration, onTimeout: () => null)` or `catchError((_) => null)` without a type error.
 - [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
-- [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue were swapped), and an image loaded by URL shows inside rich text.
-- [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer or whole number past 2,147,483,647, such as total milliseconds past about 24.8 days, shows its value instead of a wrong one.
+- [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text.
+- [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer value past 2,147,483,647, such as total milliseconds past about 24.8 days, shows correctly instead of a wrong number.
 
 # 4.6.1
 
