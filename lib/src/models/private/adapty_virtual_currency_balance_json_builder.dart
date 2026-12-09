@@ -49,7 +49,10 @@ extension AdaptyVirtualCurrencyBalancesJSONBuilder on Map<String, dynamic> {
 }
 
 /// The largest [int], 2^63 − 1, which a larger balance reads as.
-const _maxInt = 9223372036854775807;
+///
+/// Written as a shift, which is 2^63 − 1 on iOS and Android, because the web compilers reject an integer literal that
+/// JavaScript can't hold exactly, and an app with a web target still compiles this package.
+const _maxInt = -1 >>> 1;
 
 /// 2^63, the smallest whole double that is too large for an [int].
 const _maxIntPlusOne = 9223372036854775808.0;
