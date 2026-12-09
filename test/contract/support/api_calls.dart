@@ -1876,7 +1876,7 @@ final _logLevelDecoders = _decoders(
   '$_handler:191-199, $_cross/entities.kt:64-66, $_cross/AdaptyLogLevelDeserializer.kt:19-28',
 );
 final _refundPreferenceDecoders = _decoders(
-  'Request.UpdateRefundPreference.swift:17-19, Sources/Events/Entities.Public/AdaptyRefundPreference.swift:10-16',
+  'Request.UpdateRefundPreference.swift:17-19, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:26-39',
   null,
 );
 final _offerIdentifierDecoders =

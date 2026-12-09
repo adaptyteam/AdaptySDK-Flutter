@@ -191,9 +191,9 @@ Product:
       );
     });
 
-    test('the schema has 46 platform markers on 35 nodes', () {
-      expect(scanPlatformMarkers(schema.text), hasLength(46));
-      expect(rowsForMarkers(schema.text), hasLength(35));
+    test('the schema has 47 platform markers on 36 nodes', () {
+      expect(scanPlatformMarkers(schema.text), hasLength(47));
+      expect(rowsForMarkers(schema.text), hasLength(36));
     });
 
     test('a row with a finding is one the schema has no marker for', () {
