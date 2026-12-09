@@ -20,6 +20,7 @@ extension AdaptyProfileJSONBuilder on AdaptyProfile {
       json.accessLevelDictionaryIfPresent(_Keys.accessLevels) ?? <String, AdaptyAccessLevel>{},
       json.subscriptionIfPresent(_Keys.subscriptions) ?? <String, AdaptySubscription>{},
       json.nonSubscriptionDictionaryIfPresent(_Keys.nonSubscriptions) ?? <String, List<AdaptyNonSubscription>>{},
+      json.virtualCurrencyBalances(_Keys.virtualCurrencies),
       json
               .stringListIfPresent(_Keys.appliedExternalAttributionProviders)
               ?.map((value) => AdaptyExternalAttributionProvider(value))
@@ -39,6 +40,7 @@ class _Keys {
   static const accessLevels = 'paid_access_levels';
   static const subscriptions = 'subscriptions';
   static const nonSubscriptions = 'non_subscriptions';
+  static const virtualCurrencies = 'virtual_currencies';
   static const appliedExternalAttributionProviders = 'applied_attribution_sources';
   static const version = 'timestamp';
   static const isTestUser = 'is_test_user';

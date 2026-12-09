@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "ios@release/4.8.0"
+  },
+  "expect": {
+    "violation": {
+      "keyword": "type",
+      "pointer": "#/$defs/AdaptyVirtualCurrencyBalance/properties/available"
+    }
+  },
+  "notes": "Negative: the native writes a balance as a UInt, a whole number. ios@release/4.8.0 Sources/Profile/Entities/AdaptyVirtualCurrencyBalance.swift:10-23 (available is a UInt)",
+  "payload": {
+    "success": {
+      "profile_id": "profile-1",
+      "segment_hash": "segment-hash",
+      "is_test_user": false,
+      "timestamp": 1,
+      "virtual_currencies": {
+        "FRAC": {
+          "available": 2.5
+        }
+      }
+    }
+  }
+}

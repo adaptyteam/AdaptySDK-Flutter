@@ -11,6 +11,7 @@ Map<String, Object?> projectProfile(AdaptyProfile p) => {
   'nonSubscriptions': {
     for (final MapEntry(:key, :value) in p.nonSubscriptions.entries) key: [for (final n in value) _nonSubscription(n)],
   },
+  'virtualCurrencies': {for (final MapEntry(:key, :value) in p.virtualCurrencies.entries) key: value.available},
   'appliedExternalAttributionProviders': [for (final a in p.appliedExternalAttributionProviders) a.rawValue],
   'isTestUser': p.isTestUser,
 };

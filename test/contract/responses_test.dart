@@ -404,6 +404,7 @@ final _profileIos = {
   'nonSubscriptions': {
     'com.app.coins': [_coins(store: 'app_store')],
   },
+  'virtualCurrencies': <String, Object?>{},
   'appliedExternalAttributionProviders': ['apple_search_ads'],
   'isTestUser': false,
 };
@@ -417,6 +418,20 @@ final _profileAndroid = {
   'nonSubscriptions': {
     'com.app.coins': [_coins(store: 'play_store')],
   },
+  'virtualCurrencies': <String, Object?>{},
+  'appliedExternalAttributionProviders': <Object?>[],
+  'isTestUser': false,
+};
+
+/// What an app gets from the smallest profile the native side writes, with [virtualCurrencies] as its balances.
+Map<String, Object?> _minimalProfile({required Map<String, int> virtualCurrencies}) => {
+  'profileId': 'profile-1',
+  'customerUserId': null,
+  'customAttributes': <String, Object?>{},
+  'accessLevels': <String, Object?>{},
+  'subscriptions': <String, Object?>{},
+  'nonSubscriptions': <String, Object?>{},
+  'virtualCurrencies': virtualCurrencies,
   'appliedExternalAttributionProviders': <Object?>[],
   'isTestUser': false,
 };
@@ -967,6 +982,22 @@ _projected = [
         },
       },
     },
+  ),
+  (
+    method: 'get_profile',
+    caseName: 'virtual_currencies',
+    platform: ios,
+    project: _profileOf,
+    // Ids are case-sensitive, and a zero balance is a balance.
+    expected: _minimalProfile(virtualCurrencies: {'COINS': 120, 'coins': 0}),
+  ),
+  (
+    method: 'get_profile',
+    caseName: 'balance_above_int64',
+    platform: ios,
+    project: _profileOf,
+    // The native writes a balance as a UInt; one above the largest int reads as the largest int, as flows show it.
+    expected: _minimalProfile(virtualCurrencies: {'BIG': 9223372036854775807}),
   ),
   (
     method: 'get_flow',

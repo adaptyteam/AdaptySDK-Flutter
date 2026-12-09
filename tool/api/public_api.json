@@ -888,6 +888,16 @@
             "isReadable": true,
             "isStatic": false,
             "isWriteable": false,
+            "name": "virtualCurrencies",
+            "typeName": "Map<String, AdaptyVirtualCurrencyBalance>"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
             "name": "appliedExternalAttributionProviders",
             "typeName": "List<AdaptyExternalAttributionProvider>"
           },
@@ -1603,6 +1613,43 @@
         "isRequired": false,
         "isSealed": false,
         "name": "AdaptyNonSubscription",
+        "superTypeNames": [
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "available",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyVirtualCurrencyBalance",
         "superTypeNames": [
           "Object"
         ],

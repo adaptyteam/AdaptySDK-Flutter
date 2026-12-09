@@ -100,3 +100,13 @@
   kind: not_written
   reason: the Android native takes the payment mode of a phase from its price and its cycles, never unknown
   source: 'android@4.6.0 adapty/src/main/java/com/adapty/internal/utils/ProductMapper.kt:119-123'
+- pointer: '#/$defs/AdaptyProfile/properties/virtual_currencies'
+  platforms: [android]
+  kind: not_written
+  reason: the Android profile has no virtual currency balances
+  source: 'android@4.6.0 adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:18-27, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyProfileTypeAdapterFactory.kt:18-30'
+- pointer: '#/$defs/AdaptyVirtualCurrencyBalance/properties/available'
+  platforms: [android]
+  kind: not_written
+  reason: the Android profile has no virtual currency balances
+  source: 'android@4.6.0 adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:18-27'
