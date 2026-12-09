@@ -688,7 +688,7 @@ class Adapty {
   /// - the types of the pending messages on iOS, or `null` on Android.
   Future<List<AdaptyStoreMessageType>?> getPendingStoreMessageTypes() {
     if (!AdaptySDKNative.isIOS) return Future.value(null);
-    return _invokeMethod<List<AdaptyStoreMessageType>>(
+    return _invokeMethod<List<AdaptyStoreMessageType>?>(
       NativeMethod.getPendingStoreMessageTypes,
       (data) {
         final types = data as List<dynamic>;
