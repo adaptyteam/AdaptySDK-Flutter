@@ -3,14 +3,14 @@
 ### ⚠️ Breaking
 
 - `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. `noPreference`, `grant` and `decline` keep their names; compare preferences with `==`. `values`, `name` and `index` are gone, and `toString()` gives `AdaptyRefundPreference(grant)` instead of `AdaptyRefundPreference.grant`. `value` holds the identifier Adapty uses, such as `no_preference`, which is not the old `name` (`noPreference`), so convert any names you stored. A `switch` over a preference needs a default case, because the server can return a preference that isn't one of the constants; without one, a `switch` expression, and a `switch` statement that returns or sets a variable in every case, no longer compile. A preference can no longer be a key of a `const` map or an element of a `const` set.
-- [iOS] Custom tags whose names start with `VC_` are reserved for virtual currency balances: a flow no longer uses the text you pass for such a tag in `customTags` of `AdaptyUI().createFlowView()` or `AdaptyUIFlowPlatformView`, and shows the user's balance of that currency instead; without a balance it shows the text's fallback, or nothing if the text has none. Rename such tags in the flow and in your app.
+- [iOS] Custom tags whose names start with `VC_` are reserved for virtual currency balances: a flow no longer uses the text you pass for such a tag in `customTags` of `AdaptyUI().createFlowView()` or `AdaptyUIFlowPlatformView`, and shows the user's balance of that currency instead; without a balance it shows the fallback set in the flow's text, or nothing if there is none. Rename such tags in the flow and in your app.
 
 ### ✨ Added
 
 - [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server: the user's consent (`null` if it was never set), the app's default consent from the Adapty Dashboard and the refund preference. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` can take up to about 15 minutes to reach it. On Android it returns `null`.
 - [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
 - [iOS] `AdaptyProfile.virtualCurrencies` holds the user's virtual currency balances by currency id, each an `AdaptyVirtualCurrencyBalance` with the `available` amount; it is empty when the user has none. On Android it is always empty.
-- [iOS] A flow shows the user's balance of a virtual currency where its text has a `VC_<currency id>` tag, and shows the new balance when the profile changes.
+- [iOS] A flow shows the user's balance of a virtual currency where a text in the flow has a `VC_<currency id>` tag, and shows the new balance when the profile changes.
 
 ### 🐛 Fixed
 
