@@ -2,7 +2,8 @@
 /// user's consent, the app's default consent and the refund preference as the native wrote them. A consent that was
 /// never set arrives as `null`, whether the native leaves the key out or writes `null`, and a preference this version
 /// doesn't know is kept as it is, so it can be sent back unchanged. A reply without a required key fails the call as an
-/// internal plugin error. On Android the call answers `null` without asking the native side.
+/// internal plugin error. On Android the call answers `null` without asking the native side; on iOS an app can turn a
+/// timeout or a failure into that same `null`.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_refund_saver_settings.dart' show AdaptyRefundSaverSettingsJSONBuilder;
 import 'package:adapty_flutter/src/runtime/adapty_platform_info.dart';
@@ -93,6 +94,28 @@ void main() {
       Adapty().getServerRefundSaverSettings(),
       throwsA(isA<AdaptyError>().having((e) => e.code, 'code', 2005)),
     );
+  });
+
+  test('on iOS a call the native does not answer can time out to null, the answer Android gives', () async {
+    installTestRuntime(transport: fake, platform: _ios);
+    fake.reply('get_server_refund_saver_settings', _settings);
+    final held = fake.hold('get_server_refund_saver_settings');
+
+    final settings = await Adapty().getServerRefundSaverSettings().timeout(
+      const Duration(milliseconds: 1),
+      onTimeout: () => null,
+    );
+
+    expect(settings, isNull);
+    held.complete();
+    await pumpEventQueue();
+  });
+
+  test('on iOS a failed call can be caught to null, the answer Android gives', () async {
+    installTestRuntime(transport: fake, platform: _ios);
+    fake.replyError('get_server_refund_saver_settings', code: 2005);
+
+    expect(await Adapty().getServerRefundSaverSettings().catchError((_) => null), isNull);
   });
 
   test('a reply without the refund preference fails the call as an internal plugin error', () async {

@@ -772,7 +772,7 @@ class Adapty {
   /// - the settings on iOS, or `null` on Android.
   Future<AdaptyRefundSaverSettings?> getServerRefundSaverSettings() {
     if (!AdaptySDKNative.isIOS) return Future.value(null);
-    return _invokeMethod<AdaptyRefundSaverSettings>(
+    return _invokeMethod<AdaptyRefundSaverSettings?>(
       NativeMethod.getServerRefundSaverSettings,
       (data) => AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue(data as Map<String, dynamic>),
       null,
