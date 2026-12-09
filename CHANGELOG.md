@@ -1,5 +1,13 @@
 # 4.7.0-dev.1
 
+### ⚠️ Breaking
+
+- `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. `noPreference`, `grant` and `decline` keep their names; compare preferences with `==`. `values`, `name` and `index` are gone. `value` holds the identifier Adapty uses, such as `no_preference`, which is not the old `name` (`noPreference`), so convert any names you stored. A `switch` expression over a preference needs a default case, and a `switch` statement should have one, because the server can return a preference that isn't one of the constants. A preference can no longer be a key of a `const` map or an element of a `const` set.
+
+### ✨ Added
+
+- [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
+
 # 4.6.1
 
 ### 🐛 Fixed
