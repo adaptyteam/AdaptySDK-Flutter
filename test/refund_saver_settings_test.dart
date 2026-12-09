@@ -128,6 +128,33 @@ void main() {
     );
   });
 
+  test('a reply without the app default consent fails the call as an internal plugin error', () async {
+    installTestRuntime(transport: fake, platform: _ios);
+    fake.reply('get_server_refund_saver_settings', {
+      'collecting_refund_data_consent': true,
+      'refund_preference': 'grant',
+    });
+
+    await expectLater(
+      Adapty().getServerRefundSaverSettings(),
+      throwsA(isA<AdaptyError>().having((e) => e.code, 'code', AdaptyErrorCode.internalPluginError)),
+    );
+  });
+
+  test('settings that differ in any one value are not equal', () {
+    final settings = AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue(Map.of(_settings));
+
+    for (final (key, other) in [
+      ('collecting_refund_data_consent', null),
+      ('collecting_refund_data_consent', false),
+      ('collecting_refund_data_default', true),
+      ('refund_preference', 'grant'),
+    ]) {
+      final differing = AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue({..._settings, key: other});
+      expect(differing, isNot(settings), reason: '$key: $other');
+    }
+  });
+
   test('settings with the same values are equal and print their fields', () {
     final a = AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue(Map.of(_settings));
     final b = AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue(Map.of(_settings));
