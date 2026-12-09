@@ -11,6 +11,7 @@
 
 ### 🐛 Fixed
 
+- [iOS] `Adapty().getPendingStoreMessageTypes()` can be wrapped in `timeout(duration, onTimeout: () => null)` or `catchError((_) => null)` without a type error.
 - [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
 - [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue were swapped), and an image loaded by URL shows inside rich text.
 - [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer or whole number past 2,147,483,647, such as total milliseconds past about 24.8 days, shows its value instead of a wrong one.
