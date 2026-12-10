@@ -7,14 +7,14 @@
 
 ### ✨ Added
 
-- [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server: the user's consent (`null` if it was never set), the app's default consent from the Adapty Dashboard and the refund preference. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` can take up to about 15 minutes to reach it. On Android it returns `null`.
+- [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server, an `AdaptyRefundSaverSettings`: the user's consent (`collectingRefundDataConsent`, `null` if it was never set), the app's default consent from the Adapty Dashboard (`appDefaultCollectingRefundDataConsent`) and the `refundPreference`. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` can take up to about 15 minutes to reach it. On Android it returns `null`.
 - [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
 - [iOS] `AdaptyProfile.virtualCurrencies` holds the user's virtual currency balances by currency id, each an `AdaptyVirtualCurrencyBalance` with the `available` amount; it is empty when the user has none. On Android it is always empty.
 - [iOS] A flow shows the user's balance of a virtual currency where a text in the flow has a `VC_<currency id>` tag, and shows the new balance when the profile changes.
 
 ### 🐛 Fixed
 
-- [iOS] `Adapty().getPendingStoreMessageTypes()` can be wrapped in `timeout(duration, onTimeout: () => null)` or `catchError((_) => null)` without a type error.
+- [iOS] `Adapty().getPendingStoreMessageTypes()` can be wrapped in `timeout(duration, onTimeout: () => null)` or `catchError((_) => null)`: before, the first threw a `TypeError` and the second an `ArgumentError` instead of completing with `null`.
 - [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
 - [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text.
 - [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer value past 2,147,483,647, such as total milliseconds past about 24.8 days, shows correctly instead of a wrong number.
