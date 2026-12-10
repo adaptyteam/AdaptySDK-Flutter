@@ -238,7 +238,7 @@ void main() {
   });
 
   test(
-    'a profile update with a balance it can\'t read reaches the stream, with the warning in the log of its runtime',
+    'a profile update with a balance it can\'t read reaches the stream, with the warning in the log of the runtime of the test',
     () async {
       final next = Adapty().didUpdateProfileStream.first;
 
