@@ -56,7 +56,7 @@ void main() {
     test('sendAppMessage and AdaptyUIFlowView.sendAppMessage send the view id, a message id and the payload', () async {
       _mockNative(calls, (call) => {'success': true});
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
       await AdaptyUI().sendAppMessage(view, {'step': 'welcome'});
       await view.sendAppMessage({'step': 'paywall'});
 
@@ -78,7 +78,7 @@ void main() {
     test('each message gets a message id of its own', () async {
       _mockNative(calls, (call) => {'success': true});
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
       for (var i = 0; i < 50; i++) {
         await view.sendAppMessage({'n': i});
       }
@@ -93,7 +93,7 @@ void main() {
     test('the payload reaches the native side unchanged, nested values and nulls included', () async {
       _mockNative(calls, (call) => {'success': true});
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
       await view.sendAppMessage({
         'n': null,
         'i': 1,
@@ -160,7 +160,7 @@ void main() {
         },
       );
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
       for (final send in [
         () => AdaptyUI().sendAppMessage(view, {'step': 'welcome'}),
@@ -186,7 +186,7 @@ void main() {
         },
       );
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
       await expectLater(
         view.sendAppMessage({'step': 'welcome'}),
@@ -201,7 +201,7 @@ void main() {
     test('a payload that cannot be encoded fails with wrongParam and sends nothing', () async {
       _mockNative(calls, (call) => {'success': true});
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
       for (final payload in <Map<String, dynamic>>[
         {'x': double.nan},
@@ -227,7 +227,7 @@ void main() {
     test('an empty payload is sent like any other', () async {
       _mockNative(calls, (call) => {'success': true});
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
       await view.sendAppMessage({});
 
       expect(calls.single.method, 'adapty_ui_send_app_message');
@@ -246,7 +246,7 @@ void main() {
     test('both calls send the request with the view id, a message id and the payload, as on iOS', () async {
       _mockNative(calls, (call) => {'success': true});
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
       await AdaptyUI().sendAppMessage(view, {'step': 'welcome'});
       await view.sendAppMessage({'step': 'paywall'});
 
@@ -274,7 +274,7 @@ void main() {
         },
       );
 
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
       for (final send in [
         () => AdaptyUI().sendAppMessage(view, {'step': 'welcome'}),

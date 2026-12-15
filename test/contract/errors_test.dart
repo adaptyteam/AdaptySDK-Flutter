@@ -68,6 +68,7 @@ final class _StartAndFinish implements AdaptyUIObserverModeResolver {
 
 /// The answers to events, which the SDK sends on its own when the native side asks: the event that makes it send each.
 final Map<String, Future<void> Function(ContractRuntime rt)> _answers = {
+  'flow_view_did_answer_localization': (rt) => _send(rt, 'flow_view_did_ask_localization', localization: true),
   'flow_view_did_answer_permission': (rt) => _send(rt, 'flow_view_did_ask_permission'),
   'observer_purchase_did_start': (rt) => _send(rt, 'flow_view_observer_did_initiate_purchase', observer: true),
   'observer_purchase_did_finish': (rt) => _send(rt, 'flow_view_observer_did_initiate_purchase', observer: true),
@@ -75,8 +76,9 @@ final Map<String, Future<void> Function(ContractRuntime rt)> _answers = {
   'observer_restore_did_finish': (rt) => _send(rt, 'flow_view_observer_did_initiate_restore', observer: true),
 };
 
-Future<void> _send(ContractRuntime rt, String event, {bool observer = false}) async {
+Future<void> _send(ContractRuntime rt, String event, {bool observer = false, bool localization = false}) async {
   if (observer) AdaptyUI().setObserverModeResolver(_StartAndFinish());
+  if (localization) expect(rt.runtime.ui.localizationResolvers.register((_, _) => 'de'), 'flutter_contract_0');
   await rt.native.sendEvent(event);
   await pumpEventQueue();
 }
@@ -99,6 +101,7 @@ const _successNotRead = {
   'adapty_ui_present_onboarding_view',
   'adapty_ui_request_app_review',
   'adapty_ui_send_app_message',
+  'flow_view_did_answer_localization',
   'flow_view_did_answer_permission',
   'identify',
   'log_show_flow',
@@ -259,7 +262,10 @@ void main() {
     test('an unknown action of a dialog is the primary one', () async {
       final rt = installContractRuntime(platform: ios);
       rt.native.respond('adapty_ui_show_dialog', 'unknown_action');
-      final view = await AdaptyUI().createFlowView(flow: await Adapty().getFlow(placementId: 'placement-id'));
+      final view = await AdaptyUI().createFlowView(
+        flow: await Adapty().getFlow(placementId: 'placement-id'),
+        preferredLocales: const [],
+      );
 
       final action = await view.showDialog(title: 'Title', content: 'Content', primaryActionTitle: 'OK');
 

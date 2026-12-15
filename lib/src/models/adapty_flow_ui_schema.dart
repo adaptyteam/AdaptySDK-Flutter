@@ -9,10 +9,14 @@ class AdaptyFlowUiSchema {
   final List<AdaptyFlowUiSchemaLayout> layouts;
   final List<AdaptyFlowUiSchemaGrid> grids;
 
-  const AdaptyFlowUiSchema._(this.layouts, this.grids);
+  /// The localizations of the flow and its default one, kept only to be sent back as they came.
+  final List<String>? _locales;
+  final String? _defaultLocale;
+
+  const AdaptyFlowUiSchema._(this.layouts, this.grids, this._locales, this._defaultLocale);
 
   @override
-  String toString() => '(layouts: $layouts, grids: $grids)';
+  String toString() => '(layouts: $layouts, grids: $grids, locales: $_locales, defaultLocale: $_defaultLocale)';
 }
 
 @immutable

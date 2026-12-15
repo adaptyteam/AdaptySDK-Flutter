@@ -31,18 +31,21 @@ final class AdaptyRuntime {
   ///
   /// The errors the SDK swallows go to [errorSink], to the log when it is null. The platform is [platform], the host
   /// platform when it is null. The log lines go to [logSink], printed with the prefix of the platform when it is null.
-  /// App message ids come from [newMessageId], six random characters from `0-9A-Za-z` when it is null.
+  /// App message ids come from [newMessageId], six random characters from `0-9A-Za-z` when it is null. The custom
+  /// localization resolver ids carry [resolverToken], eight random characters from `0-9A-Za-z` when it is null.
   AdaptyRuntime({
     required AdaptyNativeTransport transport,
     AdaptyInternalErrorSink? errorSink,
     AdaptyPlatformInfo? platform,
     AdaptyLogSink? logSink,
     String Function()? newMessageId,
+    String? resolverToken,
   }) : this._assemble(
          AdaptyRuntimeEnvironment(
            transport: transport,
            platform: platform ?? const HostPlatformInfo(),
            newMessageId: newMessageId,
+           resolverToken: resolverToken,
          ),
          logSink: logSink,
          errorSink: errorSink,
@@ -71,7 +74,7 @@ final class AdaptyRuntime {
   /// The state is made here, from the parts above: it needs the diagnostics of its own runtime.
   AdaptyRuntime._parts(this.environment, this.diagnostics, {required bool isProduction})
     : core = AdaptyCoreState(),
-      ui = AdaptyUIState(diagnostics),
+      ui = AdaptyUIState(diagnostics, resolverToken: environment.resolverToken),
       _isProduction = isProduction;
 
   final AdaptyRuntimeEnvironment environment;
@@ -82,7 +85,8 @@ final class AdaptyRuntime {
   /// The streams `Adapty()` hands to the app.
   final AdaptyCoreState core;
 
-  /// The observers, the system requests handler and the observer mode resolver `AdaptyUI()` was given.
+  /// The observers, the system requests handler and the observer mode resolver `AdaptyUI()` was given, and the custom
+  /// localization resolvers of the flow views being created.
   final AdaptyUIState ui;
 
   final bool _isProduction;

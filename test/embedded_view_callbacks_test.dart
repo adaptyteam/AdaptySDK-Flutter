@@ -189,6 +189,7 @@ void main() {
 /// A flow widget with every callback set; each one records its call under [tag].
 AdaptyUIFlowPlatformView _flowView(String tag) => AdaptyUIFlowPlatformView(
   flow: _flow(),
+  preferredLocales: const [],
   onDidAppear: (view) => _calls.add([tag, 'onDidAppear', view.id]),
   onDidDisappear: (view) => _calls.add([tag, 'onDidDisappear', view.id]),
   onDidPerformAction: (view, action) => _calls.add([

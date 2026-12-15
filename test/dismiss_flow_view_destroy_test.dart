@@ -28,7 +28,7 @@ void main() {
       return jsonEncode({'success': true});
     });
 
-    final view = await AdaptyUI().createFlowView(flow: _flow());
+    final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
     await AdaptyUI().dismissFlowView(view);
     await AdaptyUI().dismissFlowView(view, destroy: false);

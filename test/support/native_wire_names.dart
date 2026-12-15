@@ -16,6 +16,7 @@ const nativeEventWireNames = <String, String>{
   'flowViewDidFailLoadingProducts': 'flow_view_did_fail_loading_products',
   'flowViewDidFinishWebPaymentNavigation': 'flow_view_did_finish_web_payment_navigation',
   'flowViewDidAskPermission': 'flow_view_did_ask_permission',
+  'flowViewDidAskLocalization': 'flow_view_did_ask_localization',
   'flowViewDidRequestAppReview': 'flow_view_did_request_app_review',
   'flowViewDidReceiveAnalyticEvent': 'flow_view_did_receive_analytic_event',
   'flowViewObserverDidInitiatePurchase': 'flow_view_observer_did_initiate_purchase',

@@ -44,6 +44,13 @@ void main() {
     await adapty.dispose();
   });
 
+  /// A controller that has not presented a flow yet; a presented modal flow holds the controller until it is closed.
+  AppController _presentable() {
+    final fresh = AppController(userManager: userManager, adapty: adapty, adaptyUI: adaptyUI)..isInitialized = true;
+    addTearDown(fresh.dispose);
+    return fresh;
+  }
+
   Future<({AdaptyProfile profile, AdaptyFlow flow})> seedOldState() async {
     final oldProfile = _profile(id: 'old-profile', customerUserId: 'old-user', premium: true);
     final oldFlow = _flow('old-flow');
@@ -70,30 +77,75 @@ void main() {
     expect(fresh.errorMessage, isNull);
   });
 
-  test('modal flow view is built with the requested locale and records the resolved one', () async {
+  test('each locales choice reaches createFlowView', () async {
     adapty.getFlowHandler = () async => _flow('flow');
     adaptyUI.createFlowViewHandler = () async => _flowView(locale: 'fr');
-    controller.setRequestedFlowLocale('fr');
+    const device = ['de-DE', 'en-US'];
 
-    await controller.presentFlowModally();
+    Future<List<String>?> presented(FlowLocalesChoice choice) async {
+      final fresh = _presentable();
+      fresh.setFlowLocalesChoice(choice);
+      await fresh.presentFlowModally(deviceLanguages: device, appLanguage: 'fr-FR');
+      return adaptyUI.lastPreferredLocales;
+    }
 
-    expect(adaptyUI.createFlowViewCalls, 1);
-    expect(adaptyUI.lastLocale, 'fr');
-    expect(controller.flowViewLocale, 'fr');
-    expect(controller.errorMessage, isNull);
-    expect(controller.isPresentingFlow, isFalse);
+    expect(await presented(FlowLocalesChoice.deviceLanguages), ['de-DE', 'en-US']);
+    expect(await presented(FlowLocalesChoice.appLanguage), ['fr-FR']);
+    expect(await presented(FlowLocalesChoice.flowDefault), isEmpty);
+    expect(await presented(FlowLocalesChoice.customFromText(' pt-BR, en ,')), ['pt-BR', 'en']);
+    expect(adaptyUI.createFlowViewCalls, 4);
   });
 
-  test('setRequestedFlowLocale trims the value and maps blank to the default', () {
+  test('the chosen strategy reaches createFlowView', () async {
+    adapty.getFlowHandler = () async => _flow('flow');
+    adaptyUI.createFlowViewHandler = () async => _flowView();
+
+    Future<AdaptyUILocalizationStrategy?> presented(FlowStrategyChoice choice) async {
+      final fresh = _presentable();
+      fresh.setStrategyChoice(choice);
+      await fresh.presentFlowModally(deviceLanguages: const [], appLanguage: 'en');
+      return adaptyUI.lastLocalizationStrategy;
+    }
+
+    expect(await presented(FlowStrategyChoice.auto), same(AdaptyUILocalizationStrategy.auto));
+    expect(await presented(FlowStrategyChoice.system), same(AdaptyUILocalizationStrategy.system));
+    expect(await presented(FlowStrategyChoice.legacy), same(AdaptyUILocalizationStrategy.legacy));
+    expect(
+      await presented(FlowStrategyChoice.customResolver),
+      same(const AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow)),
+    );
+  });
+
+  test('the example resolver picks the first language the flow has', () {
+    final source = AdaptyUILocalizationSource(locales: ['en', 'de']);
+
+    expect(firstPreferredLanguageOfTheFlow(const ['de-AT', 'en'], source), 'de');
+    expect(firstPreferredLanguageOfTheFlow(const ['ja', 'EN_gb'], source), 'en');
+    expect(firstPreferredLanguageOfTheFlow(const ['ja', 'fr'], source), isNull);
+    expect(firstPreferredLanguageOfTheFlow(const [], source), isNull);
+  });
+
+  test('the example resolver prefers an exact id over a language-only match', () {
+    final source = AdaptyUILocalizationSource(locales: ['pt-PT', 'pt-BR']);
+
+    expect(firstPreferredLanguageOfTheFlow(const ['pt-BR'], source), 'pt-BR');
+    expect(firstPreferredLanguageOfTheFlow(const ['PT-br'], source), 'pt-BR');
+    expect(firstPreferredLanguageOfTheFlow(const ['pt-PT'], source), 'pt-PT');
+    expect(firstPreferredLanguageOfTheFlow(const ['pt-AO'], source), 'pt-PT');
+  });
+
+  test('a changed choice notifies once and the same choice does not', () {
     var notifications = 0;
     controller.addListener(() => notifications += 1);
 
-    controller.setRequestedFlowLocale('  es ');
-    controller.setRequestedFlowLocale('es');
-    controller.setRequestedFlowLocale('   ');
+    controller.setFlowLocalesChoice(FlowLocalesChoice.appLanguage);
+    controller.setFlowLocalesChoice(FlowLocalesChoice.appLanguage);
+    controller.setFlowLocalesChoice(FlowLocalesChoice.customFromText('es'));
+    controller.setFlowLocalesChoice(FlowLocalesChoice.customFromText(' es '));
+    controller.setStrategyChoice(FlowStrategyChoice.legacy);
+    controller.setStrategyChoice(FlowStrategyChoice.legacy);
 
-    expect(controller.requestedFlowLocale, isNull);
-    expect(notifications, 2);
+    expect(notifications, 3);
   });
 
   test('sendExternalAttribution ignores a second tap while the first request is in flight', () async {
@@ -880,13 +932,19 @@ final class _FakeAdaptyService implements AppAdaptyService {
 
 final class _FakeAdaptyUIService implements AppAdaptyUIService {
   Future<AdaptyUIFlowView> Function()? createFlowViewHandler;
-  String? lastLocale;
+  List<String>? lastPreferredLocales;
+  AdaptyUILocalizationStrategy? lastLocalizationStrategy;
   int createFlowViewCalls = 0;
 
   @override
-  Future<AdaptyUIFlowView> createFlowView({required AdaptyFlow flow, String? locale}) {
+  Future<AdaptyUIFlowView> createFlowView({
+    required AdaptyFlow flow,
+    required List<String> preferredLocales,
+    required AdaptyUILocalizationStrategy localizationStrategy,
+  }) {
     createFlowViewCalls += 1;
-    lastLocale = locale;
+    lastPreferredLocales = preferredLocales;
+    lastLocalizationStrategy = localizationStrategy;
     return createFlowViewHandler?.call() ?? Future<AdaptyUIFlowView>.error(UnimplementedError());
   }
 

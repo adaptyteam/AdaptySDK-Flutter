@@ -343,10 +343,14 @@ void _flowProductTests() {
     final flow = await _getFlow(products: [reference]);
 
     await Adapty().logShowFlow(flow: flow);
-    await AdaptyUI().createFlowView(flow: flow);
+    await AdaptyUI().createFlowView(flow: flow, preferredLocales: const []);
     await Adapty().openWebPaywall(paywall: flow.paywalls.single);
     await Adapty().createWebPaywallUrl(paywall: flow.paywalls.single);
-    final platformView = buildFlowPlatformViewCreationParams(flow: flow, androidEnableSafeArea: false);
+    final platformView = buildFlowPlatformViewCreationParams(
+      flow: flow,
+      preferredLocales: const [],
+      androidEnableSafeArea: false,
+    );
 
     expect(_flowProducts(_request('log_show_flow')['flow']), [reference]);
     expect(_flowProducts(_request('adapty_ui_create_flow_view')['flow']), [reference]);

@@ -15,8 +15,9 @@ import 'fake_transport.dart';
 /// with neither they are kept, and any error kept fails the test when it ends, with the kind, the place and the
 /// context of each. The runtime reports [platform] as its platform, the host one when it is null. Its log lines go to
 /// [logSink], printed when it is null. App message ids come from [newMessageId], six random characters from
-/// `0-9A-Za-z` when it is null. At the end of the test the runtime is disposed and the previous one comes back. The
-/// clean-up is registered with [registerTearDown], which only the self-test of this file replaces.
+/// `0-9A-Za-z` when it is null. The custom localization resolver ids carry [resolverToken], eight random characters
+/// from `0-9A-Za-z` when it is null. At the end of the test the runtime is disposed and the previous one comes back.
+/// The clean-up is registered with [registerTearDown], which only the self-test of this file replaces.
 ///
 /// A stream taken from `Adapty()`, and an observer or a handler set through `AdaptyUI()`, belongs to the runtime that
 /// was current at that moment: take it after this call, or inside `runBound` of another runtime. A subscription made
@@ -36,6 +37,7 @@ AdaptyRuntime installTestRuntime({
   AdaptyPlatformInfo? platform,
   AdaptyLogSink? logSink,
   String Function()? newMessageId,
+  String? resolverToken,
   @visibleForTesting void Function(dynamic Function()) registerTearDown = addTearDown,
 }) {
   assert(errorSink == null || !logErrors, 'errors go either to the given sink or to the log');
@@ -46,6 +48,7 @@ AdaptyRuntime installTestRuntime({
     platform: platform,
     logSink: logSink,
     newMessageId: newMessageId,
+    resolverToken: resolverToken,
   );
   final previous = AdaptyRuntime.debugInstall(runtime);
   registerTearDown(() async {

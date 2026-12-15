@@ -73,6 +73,7 @@ void main() {
     test('embedded platform-view creation params carry element-fraction points', () {
       final params = buildFlowPlatformViewCreationParams(
         flow: _flow(),
+        preferredLocales: const [],
         androidEnableSafeArea: false,
         customAssets: {
           'bg': AdaptyCustomAsset.linearGradient(

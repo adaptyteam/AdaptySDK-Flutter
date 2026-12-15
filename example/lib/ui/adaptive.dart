@@ -206,3 +206,11 @@ class GroupedSection extends StatelessWidget {
     );
   }
 }
+
+/// What the flow locale choices of the controller need from the host: the
+/// languages of the device, in the order the user ranks them, and the language
+/// the app is shown in.
+({List<String> deviceLanguages, String appLanguage}) flowLocaleInputs(BuildContext context) => (
+  deviceLanguages: [for (final locale in WidgetsBinding.instance.platformDispatcher.locales) locale.toLanguageTag()],
+  appLanguage: Localizations.localeOf(context).toLanguageTag(),
+);

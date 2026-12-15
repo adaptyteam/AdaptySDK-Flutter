@@ -70,7 +70,8 @@ class RecipesScreen extends StatelessWidget {
 
     switch (category.presentationStyle) {
       case RecipePresentationStyle.modal:
-        await controller.presentFlowModally();
+        final inputs = flowLocaleInputs(context);
+        await controller.presentFlowModally(deviceLanguages: inputs.deviceLanguages, appLanguage: inputs.appLanguage);
         break;
       case RecipePresentationStyle.navigation:
         if (!context.mounted) {

@@ -25,7 +25,11 @@ void main() {
       });
     });
 
-    final view = await AdaptyUI().createFlowView(flow: _flow(), customLayoutId: ' padded custom id ');
+    final view = await AdaptyUI().createFlowView(
+      flow: _flow(),
+      preferredLocales: const [],
+      customLayoutId: ' padded custom id ',
+    );
 
     expect(view.id, 'view-id');
     expect(request?['custom_layout_id'], ' padded custom id ');
@@ -49,7 +53,7 @@ void main() {
       });
     });
 
-    await AdaptyUI().createFlowView(flow: _flow());
+    await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
     expect(request, isNotNull);
     expect(request, isNot(contains('custom_layout_id')));
@@ -58,6 +62,7 @@ void main() {
   test('embedded creation params forward the custom grid id verbatim and the safe area flag', () {
     final params = buildFlowPlatformViewCreationParams(
       flow: _flow(),
+      preferredLocales: const [],
       customLayoutId: ' padded custom id ',
       androidEnableSafeArea: false,
     );
@@ -68,6 +73,7 @@ void main() {
 
     final paramsWithoutCustomLayoutId = buildFlowPlatformViewCreationParams(
       flow: _flow(),
+      preferredLocales: const [],
       androidEnableSafeArea: false,
     );
 
@@ -83,8 +89,8 @@ void main() {
       });
     });
 
-    await AdaptyUI().createFlowView(flow: _flow(), customLayoutId: '');
-    await AdaptyUI().createFlowView(flow: _flow(), customLayoutId: '   ');
+    await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const [], customLayoutId: '');
+    await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const [], customLayoutId: '   ');
 
     expect(requests, hasLength(2));
     expect(requests[0]['custom_layout_id'], '');
@@ -95,6 +101,7 @@ void main() {
     for (final blank in ['', '   ']) {
       final params = buildFlowPlatformViewCreationParams(
         flow: _flow(),
+        preferredLocales: const [],
         customLayoutId: blank,
         androidEnableSafeArea: false,
       );
@@ -106,6 +113,7 @@ void main() {
   test('embedded creation params serialize custom tags', () {
     final params = buildFlowPlatformViewCreationParams(
       flow: _flow(),
+      preferredLocales: const [],
       androidEnableSafeArea: false,
       customTags: {'audience': 'paid'},
     );
@@ -116,6 +124,7 @@ void main() {
   test('embedded creation params serialize custom timers as UTC strings', () {
     final params = buildFlowPlatformViewCreationParams(
       flow: _flow(),
+      preferredLocales: const [],
       androidEnableSafeArea: false,
       customTimers: {'sale_ends_at': DateTime.utc(2025, 1, 2, 3, 4, 5)},
     );
@@ -126,6 +135,7 @@ void main() {
   test('embedded creation params serialize custom assets', () {
     final params = buildFlowPlatformViewCreationParams(
       flow: _flow(),
+      preferredLocales: const [],
       androidEnableSafeArea: false,
       customAssets: {'hero_image': const AdaptyCustomAsset.localImageAsset(assetId: 'assets/hero.png')},
     );
@@ -138,6 +148,7 @@ void main() {
   test('embedded creation params serialize product purchase parameters', () {
     final params = buildFlowPlatformViewCreationParams(
       flow: _flow(),
+      preferredLocales: const [],
       androidEnableSafeArea: false,
       productPurchaseParams: {
         const AdaptyProductIdentifier(vendorProductId: 'premium_monthly', adaptyProductId: 'adapty-premium-monthly'):

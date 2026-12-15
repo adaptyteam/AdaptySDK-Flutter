@@ -21,7 +21,7 @@ void main() {
       return {'success': true};
     });
 
-    final view = await AdaptyUI().createFlowView(flow: _flow());
+    final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
     await AdaptyUI().destroyFlowView(view);
     await view.destroy();
 
@@ -39,7 +39,7 @@ void main() {
       },
     );
 
-    final view = await AdaptyUI().createFlowView(flow: _flow());
+    final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
 
     for (final destroy in [() => AdaptyUI().destroyFlowView(view), view.destroy]) {
       await expectLater(

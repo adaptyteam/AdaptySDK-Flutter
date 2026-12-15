@@ -103,11 +103,14 @@ class AdaptyUI {
   ///
   /// **Parameters**
   /// - [flow]: an [AdaptyFlow] object, for which you are trying to get a controller.
-  /// - [locale]: the identifier of the localization to render the flow with, e.g. `en`, `es`, `fr`.
-  /// If you don't pass it, the view is rendered in `en`, falling back to the flow's default
-  /// localization when the flow has no `en`. Asking for a localization the flow does not have
-  /// falls back to the flow default as well, without an error. Strings missing from the chosen
-  /// localization are filled in from the default one.
+  /// - [preferredLocales]: the locales to show the flow in, most preferred first, such as `['pt-BR', 'en']`.
+  /// [localizationStrategy] matches them to the localizations of the flow. With `[]` a built-in strategy shows the
+  /// flow in its default localization. To follow the languages of the device, pass
+  /// `WidgetsBinding.instance.platformDispatcher.locales.map((l) => l.toLanguageTag()).toList()`; to follow the
+  /// language of your app, `[Localizations.localeOf(context).toLanguageTag()]`; to show English when the flow has it,
+  /// `['en']`. Strings missing from the chosen localization are filled in from the default one.
+  /// - [localizationStrategy]: how [preferredLocales] are matched to the localizations of the flow;
+  /// [AdaptyUILocalizationStrategy.auto] by default. A custom resolver is asked while this call runs.
   /// - [customLayoutId]: the custom ID of a grid configured for this flow in the Adapty Flow Builder,
   /// to render instead of the grid selected automatically for the current device. Pass `null` to keep the
   /// automatic selection. The ID is matched exactly as given; an unknown ID fails with an [AdaptyError].
@@ -121,6 +124,7 @@ class AdaptyUI {
   /// - [customTimers]: the end of each custom timer of the flow, by timer id, sent in UTC to the millisecond.
   /// - [customAssets]: the asset for each custom asset of the flow, by asset id. An asset that can't be
   /// encoded fails the call with an [AdaptyError] with [AdaptyErrorCode.wrongParam] before anything is sent.
+  /// On iOS, a Flutter asset that isn't found also fails the call with [AdaptyErrorCode.wrongParam].
   /// - [productPurchaseParams]: A map that contains purchase parameters for specific products.
   /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific configuration.
   ///
@@ -128,7 +132,8 @@ class AdaptyUI {
   /// - an [AdaptyUIFlowView] object, representing the requested flow screen.
   Future<AdaptyUIFlowView> createFlowView({
     required AdaptyFlow flow,
-    String? locale,
+    required List<String> preferredLocales,
+    AdaptyUILocalizationStrategy localizationStrategy = AdaptyUILocalizationStrategy.auto,
     String? customLayoutId,
     Duration? loadTimeout,
     bool preloadProducts = false,
@@ -154,32 +159,46 @@ class AdaptyUI {
       }
     }).toList();
 
-    return Adapty()._invokeMethod<AdaptyUIFlowView>(
-      NativeMethod.createFlowView,
-      (data) {
-        final viewMap = data as Map<String, dynamic>;
-        return AdaptyUIFlowViewJSONBuilder.fromJsonValue(viewMap);
-      },
-      {
-        Argument.flow: flow.jsonValue,
-        if (locale != null) Argument.locale: locale,
-        if (customLayoutId != null) Argument.customLayoutId: customLayoutId,
-        Argument.preloadProducts: preloadProducts,
-        Argument.enableSafeAreaPaddings: androidEnableSafeArea,
-        if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
-        if (customTags != null) Argument.customTags: customTags,
-        if (customTimers != null)
-          Argument.customTimers: customTimers.map((key, value) => MapEntry(
-                key,
-                value.toAdaptyValidString(),
-              )),
-        if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
-        if (productPurchaseParams != null)
-          Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
-            productPurchaseParams,
+    // The native side asks a custom resolver only while the view is being created.
+    final resolvers = AdaptyRuntime.current.ui.localizationResolvers;
+    String? resolverId;
+    try {
+      final customResolver = localizationStrategy.customResolver;
+      if (customResolver != null) resolverId = resolvers.register(customResolver);
+
+      return await Adapty()._invokeMethod<AdaptyUIFlowView>(
+        NativeMethod.createFlowView,
+        (data) {
+          final viewMap = data as Map<String, dynamic>;
+          return AdaptyUIFlowViewJSONBuilder.fromJsonValue(viewMap);
+        },
+        {
+          Argument.flow: flow.jsonValue,
+          ...flowViewLocalizationArguments(
+            preferredLocales: preferredLocales,
+            strategy: localizationStrategy,
+            resolverId: resolverId,
           ),
-      },
-    );
+          if (customLayoutId != null) Argument.customLayoutId: customLayoutId,
+          Argument.preloadProducts: preloadProducts,
+          Argument.enableSafeAreaPaddings: androidEnableSafeArea,
+          if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
+          if (customTags != null) Argument.customTags: customTags,
+          if (customTimers != null)
+            Argument.customTimers: customTimers.map((key, value) => MapEntry(
+                  key,
+                  value.toAdaptyValidString(),
+                )),
+          if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
+          if (productPurchaseParams != null)
+            Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
+              productPurchaseParams,
+            ),
+        },
+      );
+    } finally {
+      if (resolverId != null) resolvers.unregister(resolverId);
+    }
   }
 
   @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
@@ -204,12 +223,12 @@ class AdaptyUI {
   /// sheet the user can swipe down; Android ignores it.
   ///
   /// Works only with a view created by [createFlowView]. Fails with [AdaptyErrorCode.wrongParam]
-  /// for a view shown by [AdaptyUIFlowPlatformView], for a released view, or while a flow view is
-  /// already presented. On iOS, it doesn't fail while the presented flow has the in-app browser,
-  /// a dialog shown with [showDialog] or another screen over it: another flow is shown on top, but
-  /// if [view] is the presented flow, the app terminates. Don't present a flow that is already
-  /// presented, for example from [AdaptyUIFlowsEventsObserver.flowViewDidDisappear], which iOS
-  /// also invokes when the in-app browser opens over the flow.
+  /// for a view shown by [AdaptyUIFlowPlatformView], for a released view, for [view] while it is
+  /// presented, also with the in-app browser, a dialog shown with [showDialog] or another screen
+  /// over it, or while another flow view is presented. On iOS, while the presented flow has such a
+  /// screen over it, another flow is shown on top. iOS also invokes
+  /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear] when the in-app browser opens over the flow,
+  /// so presenting the flow again from there fails.
   ///
   /// **Parameters**
   /// - [view]: the [AdaptyUIFlowView] to present.
@@ -247,7 +266,8 @@ class AdaptyUI {
   }
 
   /// Dismisses [view]. Works only with a view created by [createFlowView]: for a view shown by
-  /// [AdaptyUIFlowPlatformView], or a released one, it fails with [AdaptyErrorCode.wrongParam].
+  /// [AdaptyUIFlowPlatformView], or a released one, it fails with [AdaptyErrorCode.wrongParam]. On
+  /// iOS, the in-app browser, a dialog or another screen over [view] closes with it.
   ///
   /// **Parameters**
   /// - [view]: the [AdaptyUIFlowView] to dismiss.
@@ -269,10 +289,10 @@ class AdaptyUI {
 
   /// Releases [view] when you won't present it again: one never presented, or one kept alive by
   /// [dismissFlowView] with `destroy: false`. A view dismissed with `destroy: true` is already
-  /// released. A presented view is closed, on iOS without the animation, and the call doesn't wait
-  /// for it: to close it, use [dismissFlowView] instead. On iOS, a page sheet the user swiped down
-  /// also stays alive until released, but at that moment no event tells it apart from the in-app
-  /// browser opening over the flow: both invoke only
+  /// released. A presented view is closed, on iOS without the animation and together with what
+  /// is over it, and the call doesn't wait for it: to close it, use [dismissFlowView] instead. On
+  /// iOS, a page sheet the user swiped down also stays alive until released, but at that moment no
+  /// event tells it apart from the in-app browser opening over the flow: both invoke only
   /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear]. Don't release a view on that method alone.
   ///
   /// Works only with a view created by [createFlowView]: for a view shown by
@@ -338,6 +358,9 @@ class AdaptyUI {
   /// On Android, show it only while the flow is on screen: a call while the app is in the
   /// background or while another screen, for example the in-app browser, covers the flow can
   /// crash the app.
+  ///
+  /// On iOS, if the view is dismissed or released while the dialog is open, the returned Future
+  /// never completes.
   ///
   /// **Parameters**
   /// - [title]: The title of the dialog.

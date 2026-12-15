@@ -75,7 +75,7 @@ void main() {
     final views = FakePlatformViews.install(tester);
     installTestRuntime(platform: _platformWithViews(AdaptyPlatformViewKind.uiKit));
 
-    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow())));
+    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])));
 
     expect(find.byType(UiKitView), findsOneWidget);
     expect(views.created.map((view) => view.viewType), ['adaptyui_flow_platform_view']);
@@ -85,7 +85,7 @@ void main() {
     final views = FakePlatformViews.install(tester);
     installTestRuntime(platform: _platformWithViews(AdaptyPlatformViewKind.android));
 
-    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow())));
+    await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])));
 
     expect(find.byType(AndroidView), findsOneWidget);
     expect(views.created.map((view) => view.viewType), ['adaptyui_flow_platform_view']);

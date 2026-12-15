@@ -7,6 +7,8 @@
 // table says.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/constants/method.dart';
+import 'package:adapty_flutter/src/runtime/adapty_internal_error_sink.dart';
+import 'package:adapty_flutter/src/runtime/adapty_runtime.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/contract/src/contract_schema.dart';
@@ -23,12 +25,22 @@ const _cross = 'crossplatform/src/main/java/com/adapty/internal/crossplatform';
 
 final _permissionDecoders =
     '${repositoryRefs.ios} $_plugin/Request.FlowViewDidAnswerPermission.swift:12-28 (status and detail, matched by '
-    'event_id); ${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:564-574, $_cross/entities.kt:109 (event_id and status '
+    'event_id); ${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:569-579, $_cross/entities.kt:109 (event_id and status '
     'required)';
+
+final _localizationDecoders =
+    '${repositoryRefs.ios} $_plugin/Request.FlowViewDidAnswerLocalization.swift:12-18 (result optional, matched by '
+    'event_id); ${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:581-591, $_cross/entities.kt:115-118 (event_id '
+    'required and not empty, result optional)';
+
+/// Registers [resolver] under the custom id the contract runtime gives the first custom strategy, the resolver id of
+/// the default case of `flow_view_did_ask_localization`.
+void _registerLocalizationResolver(AdaptyRuntime runtime, AdaptyUICustomLocalizationResolver resolver) =>
+    expect(runtime.ui.localizationResolvers.register(resolver), 'flutter_contract_0');
 
 String _observerDecoders(String request, int line) =>
     '${repositoryRefs.ios} $_plugin/Request.$request.swift:12-16 (event_id); '
-    '${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:$line, :600 (event_id required)';
+    '${repositoryRefs.android} $_cross/AdaptyCallHandler.kt:$line, :617 (event_id required)';
 
 final class _Handler extends AdaptyUISystemRequestsHandler {
   _Handler(this.result);
@@ -74,24 +86,74 @@ final class _StartAndFinish implements AdaptyUIObserverModeResolver {
 /// One answer the SDK has to send: the case it is kept as and its arguments, written out from the native decoders.
 typedef _Answer = ({String method, String caseName, Map<String, Object?> arguments, String source});
 
-/// An event that asks for answers: what the app has set before it comes, the event id of its case and the answers the
-/// SDK sends to it, in order.
+/// An event that asks for answers: what the app has set before it comes, the event id of its case, the answers the
+/// SDK sends to it, in order, and the kinds of the errors it reports on the way.
 final class _Run {
-  const _Run(this.name, this.event, this.eventId, this.arrange, this.answers);
+  const _Run(this.name, this.event, this.eventId, this.arrange, this.answers, {this.reports = const []});
 
   final String name;
   final String event;
   final String eventId;
-  final void Function() arrange;
+  final void Function(AdaptyRuntime runtime) arrange;
   final List<_Answer> answers;
+  final List<AdaptyInternalErrorKind> reports;
 }
 
 final _runs = [
   _Run(
+    'a localization the resolver chooses',
+    'flow_view_did_ask_localization',
+    'hr_1',
+    (runtime) {
+      _registerLocalizationResolver(runtime, (preferredLocales, source) => 'de');
+    },
+    [
+      (
+        method: 'flow_view_did_answer_localization',
+        caseName: 'resolved',
+        arguments: {'event_id': 'hr_1', 'result': 'de'},
+        source: _localizationDecoders,
+      ),
+    ],
+  ),
+  _Run(
+    'a resolver that leaves the choice to the fallback',
+    'flow_view_did_ask_localization',
+    'hr_1',
+    (runtime) {
+      _registerLocalizationResolver(runtime, (preferredLocales, source) => null);
+    },
+    [
+      (
+        method: 'flow_view_did_answer_localization',
+        caseName: 'resolver_returned_null',
+        arguments: {'event_id': 'hr_1'},
+        source: _localizationDecoders,
+      ),
+    ],
+  ),
+  _Run(
+    'a resolver that throws',
+    'flow_view_did_ask_localization',
+    'hr_1',
+    (runtime) {
+      _registerLocalizationResolver(runtime, (preferredLocales, source) => throw StateError('resolver failed'));
+    },
+    [
+      (
+        method: 'flow_view_did_answer_localization',
+        caseName: 'resolver_threw',
+        arguments: {'event_id': 'hr_1'},
+        source: _localizationDecoders,
+      ),
+    ],
+    reports: [AdaptyInternalErrorKind.handlerThrew],
+  ),
+  _Run(
     'a granted permission',
     'flow_view_did_ask_permission',
     'hr_1',
-    () {
+    (_) {
       AdaptyUI().setSystemRequestsHandler(_Handler(const AdaptyUIPermissionResult.granted()));
     },
     [
@@ -107,7 +169,7 @@ final _runs = [
     'a permission denied with a detail',
     'flow_view_did_ask_permission',
     'hr_1',
-    () {
+    (_) {
       AdaptyUI().setSystemRequestsHandler(_Handler(const AdaptyUIPermissionResult.denied('not now')));
     },
     [
@@ -119,7 +181,7 @@ final _runs = [
       ),
     ],
   ),
-  _Run('a permission without a handler', 'flow_view_did_ask_permission', 'hr_1', () {}, [
+  _Run('a permission without a handler', 'flow_view_did_ask_permission', 'hr_1', (_) {}, [
     (
       method: 'flow_view_did_answer_permission',
       caseName: 'without_handler',
@@ -131,7 +193,7 @@ final _runs = [
     'a purchase in observer mode',
     'flow_view_observer_did_initiate_purchase',
     'e1',
-    () {
+    (_) {
       AdaptyUI().setObserverModeResolver(_StartAndFinish());
     },
     [
@@ -139,13 +201,13 @@ final _runs = [
         method: 'observer_purchase_did_start',
         caseName: 'default',
         arguments: {'event_id': 'e1'},
-        source: _observerDecoders('ObserverPurchaseDidStart', 576),
+        source: _observerDecoders('ObserverPurchaseDidStart', 593),
       ),
       (
         method: 'observer_purchase_did_finish',
         caseName: 'default',
         arguments: {'event_id': 'e1'},
-        source: _observerDecoders('ObserverPurchaseDidFinish', 582),
+        source: _observerDecoders('ObserverPurchaseDidFinish', 599),
       ),
     ],
   ),
@@ -153,7 +215,7 @@ final _runs = [
     'a restore in observer mode',
     'flow_view_observer_did_initiate_restore',
     'e2',
-    () {
+    (_) {
       AdaptyUI().setObserverModeResolver(_StartAndFinish());
     },
     [
@@ -161,13 +223,13 @@ final _runs = [
         method: 'observer_restore_did_start',
         caseName: 'default',
         arguments: {'event_id': 'e2'},
-        source: _observerDecoders('ObserverRestoreDidStart', 588),
+        source: _observerDecoders('ObserverRestoreDidStart', 605),
       ),
       (
         method: 'observer_restore_did_finish',
         caseName: 'default',
         arguments: {'event_id': 'e2'},
-        source: _observerDecoders('ObserverRestoreDidFinish', 594),
+        source: _observerDecoders('ObserverRestoreDidFinish', 611),
       ),
     ],
   ),
@@ -228,7 +290,7 @@ void main() {
       for (final platform in ContractPlatform.values) {
         test('${run.name} on ${platform.name}', () async {
           final rt = installContractRuntime(platform: platform);
-          run.arrange();
+          run.arrange(rt.runtime);
 
           await rt.native.sendEvent(run.event);
           await settle(rt.runtime);
@@ -236,6 +298,7 @@ void main() {
           final sent = rt.native.answersTo(run.eventId);
           expect(sent.map((call) => call.method), run.answers.map((a) => a.method), reason: 'one answer of each kind');
           expect(rt.native.calls, hasLength(sent.length), reason: 'nothing but the answers');
+          expect(rt.takeErrorRecords().map((record) => record.kind), run.reports);
           // The answers of a run are all checked before a stale golden case fails it, so one does not hide the next.
           final stale = <String>[];
           for (final (call, answer) in [for (var i = 0; i < sent.length; i++) (sent[i], run.answers[i])]) {
@@ -252,6 +315,54 @@ void main() {
           expect(stale, isEmpty);
         });
       }
+    }
+  });
+
+  group('localization asks the table cannot express', () {
+    for (final platform in ContractPlatform.values) {
+      test('an empty list of preferred locales is passed to the resolver as it is on ${platform.name}', () async {
+        final rt = installContractRuntime(platform: platform);
+        final asked = <List<String>>[];
+        _registerLocalizationResolver(rt.runtime, (preferredLocales, source) {
+          asked.add(preferredLocales);
+          return source.defaultLocale;
+        });
+
+        await rt.native.sendEvent('flow_view_did_ask_localization', caseName: 'empty_preferred_locales');
+        await settle(rt.runtime);
+
+        expect(asked, [<String>[]]);
+        expect(rt.native.answersTo('hr_1').single.normalizedArguments, {'event_id': 'hr_1', 'result': 'en'});
+      });
+
+      test(
+        'a resolver id of another runtime is not answered and its resolver is not asked on ${platform.name}',
+        () async {
+          final rt = installContractRuntime(platform: platform);
+          var asked = 0;
+          _registerLocalizationResolver(rt.runtime, (preferredLocales, source) {
+            asked++;
+            return 'de';
+          });
+
+          await rt.native.sendEvent('flow_view_did_ask_localization', caseName: 'foreign_resolver_id');
+          await settle(rt.runtime);
+
+          expect(asked, 0);
+          expect(rt.native.calls, isEmpty);
+          expect(rt.takeErrorRecords(), isEmpty);
+        },
+      );
+
+      test('an own id whose resolver is gone is answered without a result on ${platform.name}', () async {
+        final rt = installContractRuntime(platform: platform);
+
+        await rt.native.sendEvent('flow_view_did_ask_localization');
+        await settle(rt.runtime);
+
+        expect(rt.native.answersTo('hr_1').single.normalizedArguments, {'event_id': 'hr_1'});
+        expect(rt.takeErrorRecords(), isEmpty);
+      });
     }
   });
 

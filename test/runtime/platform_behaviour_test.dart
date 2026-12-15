@@ -39,7 +39,7 @@ void main() {
     (tester) async {
       AdaptySDKNative.debugPlatformOverride = TargetPlatform.iOS;
 
-      await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow())));
+      await tester.pumpWidget(_hosted(AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])));
 
       expect(find.byType(UiKitView), findsNothing);
       expect(find.byType(AndroidView), findsNothing);

@@ -66,7 +66,8 @@ const _platforms = {
 ///
 /// The runtime reports [platform] as its platform. The errors the SDK swallows go to
 /// [ContractRuntime.errors] and fail the test unless taken; the log goes to [ContractRuntime.log]. App
-/// message ids are `00000000-0000-4000-8000-000000000001`, `…0002` and so on, the same in every run.
+/// message ids are `00000000-0000-4000-8000-000000000001`, `…0002` and so on, the same in every run, and
+/// the custom localization resolver ids `flutter_contract_0`, `flutter_contract_1` and so on.
 /// At the end of the test the runtime is disposed, the previous one comes back and the channel has no
 /// native answering it.
 ///
@@ -99,6 +100,7 @@ ContractRuntime installContractRuntime({
     errorSink: errors,
     logSink: log,
     newMessageId: () => contractMessageId(++messages),
+    resolverToken: 'contract',
   );
   final contract = ContractRuntime._(runtime, native, errors, log);
   final previous = AdaptyRuntime.debugInstall(runtime);
