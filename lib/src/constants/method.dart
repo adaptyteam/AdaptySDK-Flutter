@@ -72,6 +72,8 @@ enum NativeMethod implements NativeRequest {
   @override
   List<String> get hiddenArguments => switch (this) {
     activate => const ['configuration.api_key'],
+    // App data for the script of the flow, which may hold user data.
+    createFlowView => const ['start_payload'],
     _ => const [],
   };
 }
