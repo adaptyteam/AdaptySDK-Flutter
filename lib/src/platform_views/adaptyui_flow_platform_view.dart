@@ -95,10 +95,13 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// Data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow starts. It holds JSON
   /// values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of these. A payload that
   /// can't be encoded fails the build of this widget, and a rebuild with such a payload replaces the view with an error
-  /// widget. On Android the flow doesn't receive it.
+  /// widget; a later rebuild with a payload that can be encoded creates a new view, which starts the flow again. On
+  /// Android the flow doesn't receive it.
   ///
-  /// Like every other creation parameter of this widget, it is read once when the native view is created.
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
+  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to pass another payload.
   final Map<String, dynamic>? startPayload;
+
   final Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams;
 
   /// Called when the flow has loaded into the widget, whether or not the widget is on screen at
