@@ -11,6 +11,7 @@
 - [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
 - [iOS] `AdaptyProfile.virtualCurrencies` holds the user's virtual currency balances by currency id, each an `AdaptyVirtualCurrencyBalance` with the `available` amount; it is empty when the user has none. On Android it is always empty.
 - [iOS] A flow shows the user's balance of a virtual currency where a text in the flow has a `VC_<currency id>` tag, and shows the new balance when the profile changes.
+- [iOS] `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` take a `startPayload`: data the script of the flow reads from `SDKEnv.startPayload` when the flow starts. On Android the flow doesn't receive it.
 
 ### 🐛 Fixed
 
@@ -18,6 +19,9 @@
 - [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
 - [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text.
 - [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer value past 2,147,483,647, such as total milliseconds past about 24.8 days, shows correctly instead of a wrong number.
+- [iOS] Flow fixes: a scrolling footer of a transparent layout, and a hero footer taller than the screen, no longer leave an empty strip below them at the end of the scroll, and a footer of a transparent layout that is taller than the screen goes back to its end after the window is resized or the device is rotated.
+
+Native dependencies in this release: iOS **4.8.0**, Android **4.6.0** (crossplatform **4.6.0**).
 
 # 4.6.1
 
