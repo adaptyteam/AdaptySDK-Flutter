@@ -129,6 +129,10 @@ class AdaptyUI {
   /// On iOS, a Flutter asset that isn't found also fails the call with [AdaptyErrorCode.wrongParam].
   /// - [productPurchaseParams]: A map that contains purchase parameters for specific products.
   /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific configuration.
+  /// - [startPayload]: data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow
+  /// starts. It holds what `jsonEncode` accepts: `null`, `bool`, finite numbers, `String`, and lists and maps with
+  /// `String` keys of these. A payload that can't be encoded fails the call with an [AdaptyError] with
+  /// [AdaptyErrorCode.wrongParam] before anything is sent. On Android the flow doesn't receive it.
   ///
   /// **Returns**
   /// - an [AdaptyUIFlowView] object, representing the requested flow screen.
@@ -144,6 +148,7 @@ class AdaptyUI {
     Map<String, DateTime>? customTimers,
     Map<String, AdaptyCustomAsset>? customAssets,
     Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams,
+    Map<String, dynamic>? startPayload,
   }) async {
     // Encoded one by one, so an asset that cannot be sent fails with an AdaptyError naming it.
     final encodedCustomAssets = customAssets?.entries.map((entry) {
@@ -160,6 +165,14 @@ class AdaptyUI {
         );
       }
     }).toList();
+
+    if (startPayload != null) {
+      try {
+        json.encode(startPayload);
+      } catch (error) {
+        throw AdaptyError('Failed to encode start payload', AdaptyErrorCode.wrongParam, error.toString());
+      }
+    }
 
     // The native side asks a custom resolver only while the view is being created.
     final resolvers = AdaptyRuntime.current.ui.localizationResolvers;
@@ -192,6 +205,7 @@ class AdaptyUI {
                   value.toAdaptyValidString(),
                 )),
           if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
+          if (startPayload != null) Argument.startPayload: startPayload,
           if (productPurchaseParams != null)
             Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
               productPurchaseParams,

@@ -91,6 +91,13 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// The asset for each custom asset of the flow, by asset id. On iOS, a Flutter asset that isn't
   /// found leaves the widget empty and reports [AdaptyErrorCode.wrongParam] to [onDidReceiveError].
   final Map<String, AdaptyCustomAsset>? customAssets;
+
+  /// Data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow starts. It holds what
+  /// `jsonEncode` accepts: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of these. A
+  /// payload that can't be encoded fails the build of this widget. On Android the flow doesn't receive it.
+  ///
+  /// Like every other creation parameter of this widget, it is read once when the native view is created.
+  final Map<String, dynamic>? startPayload;
   final Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams;
 
   /// Called when the flow has loaded into the widget, whether or not the widget is on screen at
@@ -162,6 +169,7 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
     this.customTimers,
     this.customAssets,
     this.productPurchaseParams,
+    this.startPayload,
     this.onDidAppear,
     this.onDidDisappear,
     this.onDidPerformAction,
@@ -198,6 +206,7 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
   Map<String, DateTime>? customTimers,
   Map<String, AdaptyCustomAsset>? customAssets,
   Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams,
+  Map<String, dynamic>? startPayload,
 }) {
   return {
     Argument.flow: flow.jsonValue,
@@ -221,6 +230,7 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
                 ...entry.value.jsonValue,
               })
           .toList(),
+    if (startPayload != null) Argument.startPayload: startPayload,
     if (productPurchaseParams != null)
       Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
         productPurchaseParams,
@@ -290,21 +300,25 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
       customTimers: widget.customTimers,
       customAssets: widget.customAssets,
       productPurchaseParams: widget.productPurchaseParams,
+      startPayload: widget.startPayload,
     );
+    // Encoded before the kind of view is chosen, so that creation params JSON can't carry fail the build on every
+    // platform, the host included.
+    final encodedCreationParams = json.encode(creationParams);
 
     final viewKind = AdaptyRuntime.current.environment.platform.viewKind;
     if (viewKind == AdaptyPlatformViewKind.uiKit) {
       return UiKitView(
         viewType: 'adaptyui_flow_platform_view',
         onPlatformViewCreated: _onPlatformViewCreated,
-        creationParams: json.encode(creationParams),
+        creationParams: encodedCreationParams,
         creationParamsCodec: const StandardMessageCodec(),
       );
     } else if (viewKind == AdaptyPlatformViewKind.android) {
       return AndroidView(
         viewType: 'adaptyui_flow_platform_view',
         onPlatformViewCreated: _onPlatformViewCreated,
-        creationParams: json.encode(creationParams),
+        creationParams: encodedCreationParams,
         creationParamsCodec: const StandardMessageCodec(),
       );
     } else {

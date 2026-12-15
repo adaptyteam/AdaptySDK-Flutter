@@ -609,6 +609,8 @@ sensitivity:
   - method: adapty_ui_create_flow_view
     platform: android
     sensitivity: decodes
+    insensitive_fields:
+      - {kind: swap_type, path: '/start_payload'}
     unobservable_fields:
       - {kind: foreign_enum, path: '/flow/ui_schema/grids/0/platforms/0'}
       - {kind: remove_required, path: '/flow/flow_id'}
@@ -699,8 +701,8 @@ sensitivity:
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/is_offer_personalized'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params'}
       - {kind: swap_type, path: '/product_purchase_parameters/adapty-yearly/subscription_update_params/old_sub_vendor_product_id'}
-    reason: parses the arguments and refuses what it cannot parse; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it; a ui_schema.locales that is not an array is left out together with default_locale (copyLocalization), and a number in default_locale or in locales is taken by Gson as a string; either way the pre-activation probe answers notActivated (20)
-    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:56,97-101'
+    reason: parses the arguments and refuses what it cannot parse; has no start_payload, so Gson skips it whatever its type; at the unobservable fields Gson takes the value and the SDK answers not activated before it uses it; a ui_schema.locales that is not an array is left out together with default_locale (copyLocalization), and a number in default_locale or in locales is taken by Gson as a string; either way the pre-activation probe answers notActivated (20)
+    source: 'android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:709-716, adapty/src/main/java/com/adapty/Adapty.kt:862-864, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:56,97-101, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CreateFlowViewArgs.kt:8-20'
   - method: adapty_ui_create_onboarding_view
     platform: android
     sensitivity: decodes

@@ -46,6 +46,7 @@ class Argument {
   static const String customTags = 'custom_tags';
   static const String customTimers = 'custom_timers';
   static const String customAssets = 'custom_assets';
+  static const String startPayload = 'start_payload';
   static const String productPurchaseParameters = 'product_purchase_parameters';
   static const String purchasedResult = 'purchased_result';
 

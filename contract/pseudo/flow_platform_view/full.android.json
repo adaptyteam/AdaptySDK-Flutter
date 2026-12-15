@@ -143,6 +143,21 @@
           "y1": 1.0
         }
       }
-    ]
+    ],
+    "start_payload": {
+      "source": "onboarding",
+      "step": 3,
+      "ratio": 0.5,
+      "trial": true,
+      "coupon": null,
+      "tags": [
+        "new",
+        "promo"
+      ],
+      "user": {
+        "tier": "gold",
+        "visits": 12
+      }
+    }
   }
 }

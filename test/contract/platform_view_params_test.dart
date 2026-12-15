@@ -109,6 +109,17 @@ const _safeAreaIgnored = {
   '/enable_safe_area_paddings': {ContractPlatform.ios},
 };
 
+/// The start payload of the full flow view case: every kind of member JSON carries, a `null` one included.
+const _payload = <String, dynamic>{
+  'source': 'onboarding',
+  'step': 3,
+  'ratio': 0.5,
+  'trial': true,
+  'coupon': null,
+  'tags': ['new', 'promo'],
+  'user': {'tier': 'gold', 'visits': 12},
+};
+
 final _cases = [
   _ViewCase(
     'flow_platform_view',
@@ -173,6 +184,7 @@ final _cases = [
           ),
         ),
       },
+      startPayload: _payload,
     ),
     (platform) => {
       'flow': flowSentBack(platform),
@@ -203,8 +215,12 @@ final _cases = [
           'points': {'x0': 0.5, 'y0': 0.0, 'x1': 0.5, 'y1': 1.0},
         },
       ],
+      'start_payload': _payload,
     },
-    ignoredBy: _safeAreaIgnored,
+    ignoredBy: {
+      ..._safeAreaIgnored,
+      '/start_payload': {ContractPlatform.android},
+    },
     moreDecoders: _customAssetDecoders,
   ),
   _ViewCase(

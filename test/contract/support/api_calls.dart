@@ -334,6 +334,17 @@ const _purchaseParametersSent = {
   'is_offer_personalized': true,
 };
 
+/// The start payload of the full flow view cases: every kind of member JSON carries, a `null` one included.
+const _payload = <String, dynamic>{
+  'source': 'onboarding',
+  'step': 3,
+  'ratio': 0.5,
+  'trial': true,
+  'coupon': null,
+  'tags': ['new', 'promo'],
+  'user': {'tier': 'gold', 'visits': 12},
+};
+
 const _configurationIgnored = {
   // iOS: Sources/Configuration/AdaptyConfiguration.Builder+Decodable.swift:13-31 has no such keys.
   '/configuration/google_adid_collection_disabled': {ios},
@@ -1544,6 +1555,7 @@ final List<ApiCall> apiCalls = [
           ),
         ),
       },
+      startPayload: _payload,
     ),
     {
       for (final platform in ContractPlatform.values)
@@ -1580,12 +1592,14 @@ final List<ApiCall> apiCalls = [
                 'points': {'x0': 0.5, 'y0': 0.0, 'x1': 0.5, 'y1': 1.0},
               },
             ],
+            'start_payload': _payload,
           },
           source:
               '$_createFlowViewDecoders, custom_assets: $_iosRef Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.AdaptyCustomAssets.Identifiable.swift:29-93; '
               '$_androidRef $_cross/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, $_cross/FileLocationArgsDeserializer.kt:16-28; $_flowDecoders',
           ignoredBy: const {
             '/enable_safe_area_paddings': {ios},
+            '/start_payload': {android},
           },
         ),
     },

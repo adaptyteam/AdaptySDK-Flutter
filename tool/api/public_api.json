@@ -5280,6 +5280,14 @@
                 "isRequired": false,
                 "name": "productPurchaseParams",
                 "typeName": "Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
+                "name": "startPayload",
+                "typeName": "Map<String, dynamic>?"
               }
             ],
             "returnTypeName": "Future<AdaptyUIFlowView>",
@@ -9649,6 +9657,14 @@
                 "isExperimental": false,
                 "isNamed": true,
                 "isRequired": false,
+                "name": "startPayload",
+                "typeName": "Map<String, dynamic>?"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
                 "name": "onDidAppear",
                 "typeName": "void Function(AdaptyUIFlowView)?"
               },
@@ -9842,6 +9858,16 @@
             "isWriteable": false,
             "name": "customAssets",
             "typeName": "Map<String, AdaptyCustomAsset>?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "startPayload",
+            "typeName": "Map<String, dynamic>?"
           },
           {
             "entryPoints": [],
