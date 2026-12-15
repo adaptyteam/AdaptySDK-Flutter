@@ -2,7 +2,13 @@
 
 ### ⚠️ Breaking
 
-- `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. `noPreference`, `grant` and `decline` keep their names; compare preferences with `==`. `values`, `name` and `index` are gone: list the constants you offer yourself (`noPreference`, `grant`, `decline` and the new `grantProrated`), and store `value`, which you turn back into a preference with `AdaptyRefundPreference(value)`. `value` holds the identifier Adapty uses, so of the names you may have stored only `noPreference` differs: its `value` is `no_preference`. `toString()` gives `AdaptyRefundPreference(grant)` instead of `AdaptyRefundPreference.grant`. A `switch` over a preference needs a default case, because the server can return a preference that isn't one of the constants; without one, a `switch` expression, and a `switch` statement that returns or sets a variable in every case, no longer compile. A preference can no longer be a key of a `const` map or an element of a `const` set.
+- `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. To migrate:
+  - `noPreference`, `grant` and `decline` keep their names. Compare preferences with `==`.
+  - `values`, `name` and `index` are gone. List the constants you need yourself (`noPreference`, `grant`, `decline` and the new `grantProrated`). To store a preference, store its `value` and turn it back into a preference with `AdaptyRefundPreference(value)`.
+  - `value` is the identifier Adapty uses. It is the same as the old `name` except for `noPreference`, whose `value` is `no_preference`, so convert a stored `noPreference`.
+  - A `switch` over a preference needs a default case, because the server can return a preference that isn't one of the constants. Without one, a `switch` expression no longer compiles, and neither does a `switch` statement that returns or sets a variable in every case.
+  - `toString()` gives `AdaptyRefundPreference(grant)` instead of `AdaptyRefundPreference.grant`.
+  - A preference can no longer be a key of a `const` map or an element of a `const` set.
 - [iOS] Custom tags whose names start with `VC_` are reserved for virtual currency balances: a flow no longer uses the text you pass for such a tag in `customTags` of `AdaptyUI().createFlowView()` or `AdaptyUIFlowPlatformView`, and shows the user's balance of that currency instead; without a balance it shows the fallback set in the flow's text, or nothing if there is none. Rename such tags in the flow and in your app.
 
 ### ✨ Added
