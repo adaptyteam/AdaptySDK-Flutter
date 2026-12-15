@@ -1,5 +1,5 @@
-/// `Adapty().getPendingStoreMessageTypes()` answers `null` on Android, and on iOS an app can turn a timeout or a failure
-/// of the call into that same `null` with `timeout(onTimeout:)` or `catchError`, without a type error.
+/// `Adapty().getPendingStoreMessageTypes()` answers `null` on Android, and on iOS an app can turn a timeout or a
+/// failure of the call into that same `null` with `timeout(onTimeout:)` or `catchError`, without a type error.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/runtime/adapty_platform_info.dart';
 import 'package:flutter_test/flutter_test.dart';

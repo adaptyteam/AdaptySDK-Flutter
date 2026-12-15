@@ -1,7 +1,7 @@
 // How the start payload of a flow goes out: under `start_payload` of the request `AdaptyUI().createFlowView()` sends
 // and of the creation params of `AdaptyUIFlowPlatformView`, as given, on iOS and on Android, and left out when there is
 // none. A payload JSON can't carry fails `createFlowView` with `wrongParam` before anything is sent, and fails the
-// build of the widget.
+// build of the widget. Another payload on a mounted widget keeps its native view; a new key creates a new one.
 import 'dart:convert';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
@@ -119,6 +119,30 @@ void main() {
 
         final params = jsonDecode(views.created.single.params! as String) as Map<String, dynamic>;
         expect(params['start_payload'], _payload);
+      });
+
+      testWidgets('another start payload keeps the native view of a mounted widget, and a new key replaces it', (
+        tester,
+      ) async {
+        final views = FakePlatformViews.install(tester);
+        Widget view(Map<String, dynamic> payload, {Key? key}) => _hosted(
+          AdaptyUIFlowPlatformView(key: key, flow: _flow(), preferredLocales: const [], startPayload: payload),
+        );
+        Object? payloadOf(int index) =>
+            (jsonDecode(views.created[index].params! as String) as Map<String, dynamic>)['start_payload'];
+
+        await tester.pumpWidget(view({'step': 1}));
+        await tester.pumpWidget(view({'step': 2}));
+
+        expect(views.created, hasLength(1));
+        expect(views.disposed, isEmpty);
+        expect(payloadOf(0), {'step': 1});
+
+        await tester.pumpWidget(view({'step': 2}, key: const ValueKey('another')));
+
+        expect(views.created, hasLength(2));
+        expect(views.disposed, [views.created.first.id]);
+        expect(payloadOf(1), {'step': 2});
       });
     });
   }

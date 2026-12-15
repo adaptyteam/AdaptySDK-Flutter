@@ -171,16 +171,13 @@ void main() {
 
   test('createFlowView logs the start payload as <redacted>, and the native side gets the payload', () async {
     final line = await callLine(NativeMethod.createFlowView, {
-      'flow': {'flow_id': 'flow-id'},
+      'flow': 'f',
       'start_payload': {'email': 'user@example.com', 'step': 3},
     });
 
-    expect(
-      line,
-      '[0001] --> Adapty.adapty_ui_create_flow_view(), Args: {"flow":{"flow_id":"flow-id"},"start_payload":"<redacted>"}',
-    );
+    expect(line, '[0001] --> Adapty.adapty_ui_create_flow_view(), Args: {"flow":"f","start_payload":"<redacted>"}');
     expect(fake.calls.single.$2, {
-      'flow': {'flow_id': 'flow-id'},
+      'flow': 'f',
       'start_payload': {'email': 'user@example.com', 'step': 3},
     });
   });

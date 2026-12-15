@@ -1,8 +1,8 @@
 /// What `Adapty().getServerRefundSaverSettings()` sends and returns on iOS: one request without arguments, and the
 /// user's consent, the app's default consent and the refund preference as the native wrote them. A consent that was
 /// never set arrives as `null`, whether the native leaves the key out or writes `null`, and a preference this version
-/// doesn't know is kept as it is, so it can be sent back unchanged. A reply without a required key fails the call as an
-/// internal plugin error. On Android the call answers `null` without asking the native side; on iOS an app can turn a
+/// doesn't know is kept as it is, so it can be sent back unchanged. A reply without a required key, or with a key of
+/// the wrong type, fails the call as an internal plugin error. On Android the call answers `null` without asking the native side; on iOS an app can turn a
 /// timeout or a failure into that same `null`.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_refund_saver_settings.dart' show AdaptyRefundSaverSettingsJSONBuilder;
@@ -166,5 +166,25 @@ void main() {
       'AdaptyRefundSaverSettings(collectingRefundDataConsent: true, '
       'appDefaultCollectingRefundDataConsent: false, refundPreference: AdaptyRefundPreference(grant_prorated))',
     );
+  });
+
+  test('a reply with a key of the wrong type fails the call as an internal plugin error', () async {
+    for (final payload in <Map<String, Object?>>[
+      {..._settings, 'collecting_refund_data_consent': 'yes'},
+      {..._settings, 'collecting_refund_data_default': 'false'},
+      {..._settings, 'collecting_refund_data_default': null},
+      {..._settings, 'refund_preference': null},
+      {..._settings, 'refund_preference': 1},
+    ]) {
+      final transport = FakeTransport();
+      installTestRuntime(transport: transport, platform: _ios);
+      transport.reply('get_server_refund_saver_settings', payload);
+
+      await expectLater(
+        Adapty().getServerRefundSaverSettings(),
+        throwsA(isA<AdaptyError>().having((e) => e.code, 'code', AdaptyErrorCode.internalPluginError)),
+        reason: '$payload',
+      );
+    }
   });
 }
