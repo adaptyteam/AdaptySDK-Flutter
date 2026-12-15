@@ -269,6 +269,12 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
   void _onPlatformViewCreated(int id) {
     final viewId = '$adaptyEmbeddedViewIdPrefix$id';
     final runtime = AdaptyRuntime.current;
+    // A build that failed replaced the earlier native view with an error widget, and a later build created this one:
+    // the earlier view is gone, so stop listening under its id where it was registered.
+    final previousViewId = _viewId;
+    if (previousViewId != null && previousViewId != viewId) {
+      _runtime?.ui.eventsProxy.unregisterFlowEventsListener(previousViewId);
+    }
     _viewId = viewId;
     _runtime = runtime;
     runtime.ui.eventsProxy.registerFlowEventsListener(this, viewId);

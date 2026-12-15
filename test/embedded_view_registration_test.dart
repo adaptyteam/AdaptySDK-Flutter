@@ -1,6 +1,8 @@
 // ignore_for_file: deprecated_member_use_from_same_package
 // An embedded flow or onboarding view listens for the events of its native view under `flutter_native_<id>`, where
 // the id is the one Flutter gave the platform view, and stops listening when the widget goes away.
+import 'dart:convert';
+
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_flow.dart';
 import 'package:adapty_flutter/src/models/adapty_onboarding.dart' show AdaptyOnboardingJSONBuilder;
@@ -349,6 +351,42 @@ void main() {
     });
 
     expect(loaded, isEmpty);
+  });
+
+  testWidgets('a flow view built again after a failed build stops listening under the id of its earlier view', (
+    tester,
+  ) async {
+    final transport = FakeTransport();
+    installTestRuntime(transport: transport, platform: _uiKit);
+    final views = FakePlatformViews.install(tester);
+    final appeared = <String>[];
+    Widget flowView(Map<String, dynamic> startPayload) => _hosted(
+      AdaptyUIFlowPlatformView(
+        flow: _flow(),
+        preferredLocales: const [],
+        startPayload: startPayload,
+        onDidAppear: (view) => appeared.add(view.id),
+      ),
+    );
+
+    await tester.pumpWidget(flowView(const {'step': 1}));
+    final earlierId = _idsOf(views, _flowViewType).single;
+    // A payload that can't be encoded fails the build: an error widget takes the place of the native view.
+    await tester.pumpWidget(flowView(const {'ratio': double.nan}));
+    expect(tester.takeException(), isA<JsonUnsupportedObjectError>());
+    expect(views.disposed, [earlierId]);
+    await tester.pumpWidget(flowView(const {'step': 2}));
+    final laterId = _idsOf(views, _flowViewType).last;
+    expect(laterId, isNot(earlierId));
+
+    await transport.deliver('flow_view_did_appear', {'view': _view('flutter_native_$earlierId')});
+    await transport.deliver('flow_view_did_appear', {'view': _view('flutter_native_$laterId')});
+    expect(appeared, ['flutter_native_$laterId']);
+    appeared.clear();
+
+    await tester.pumpWidget(const SizedBox());
+    await transport.deliver('flow_view_did_appear', {'view': _view('flutter_native_$laterId')});
+    expect(appeared, isEmpty);
   });
 }
 
