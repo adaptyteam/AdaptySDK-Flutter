@@ -501,7 +501,7 @@ void main() {
       _replies['adapty_ui_create_flow_view'] = jsonEncode({
         'success': {'id': 'view-id', 'placement_id': 'placement-id', 'variation_id': 'variation-id'},
       });
-      final view = await AdaptyUI().createFlowView(flow: _flow());
+      final view = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
       _replyError('adapty_ui_present_flow_view', code: 99999, message: 'Future error', detail: 'Future detail');
 
       Matcher unknownError() => throwsA(
