@@ -28,7 +28,7 @@ const _cross = 'crossplatform/src/main/java/com/adapty/internal/crossplatform';
 /// The native side reads the creation parameters of a flow view as the request that creates one.
 final _flowViewDecoders =
     '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:23-25 as '
-    'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no '
+    'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no '
     'product_purchase_parameters), localization_strategy: '
     'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; ${repositoryRefs.android} '
     '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20, '
@@ -45,7 +45,7 @@ final _customAssetDecoders =
 
 /// The native side reads the creation parameters of an onboarding view as the request that creates one.
 final _onboardingViewDecoders =
-    '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:65-67 as '
+    '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:66-68 as '
     'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateOnboardingView.swift:20-23; ${repositoryRefs.android} '
     '$_cross/ui/OnboardingUiManager.kt:77 as $_cross/ui/CreateOnboardingViewArgs.kt:6-9; $onboardingDecoders';
 

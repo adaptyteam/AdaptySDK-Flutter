@@ -359,7 +359,7 @@ final _profileParametersDecoders =
     '$_androidRef $_handler:370-379, $_cross/entities.kt:105-107, adapty/src/main/java/com/adapty/models/AdaptyProfileParameters.kt:6-14';
 
 final _createFlowViewDecoders =
-    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no product_purchase_parameters), '
+    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no product_purchase_parameters), '
     'localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; '
     '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
     'preferred_locales and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, '

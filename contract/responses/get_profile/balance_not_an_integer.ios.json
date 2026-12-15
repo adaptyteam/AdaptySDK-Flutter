@@ -1,7 +1,7 @@
 {
   "provenance": {
     "source": "hand",
-    "native": "ios@release/4.8.0"
+    "native": "ios@4.8.0"
   },
   "expect": {
     "violation": {
@@ -9,7 +9,7 @@
       "pointer": "#/$defs/AdaptyVirtualCurrencyBalance/properties/available"
     }
   },
-  "notes": "Negative: the native writes a balance as a UInt, a whole number. ios@release/4.8.0 Sources/Profile/Entities/AdaptyVirtualCurrencyBalance.swift:10-23 (available is a UInt)",
+  "notes": "Negative: the native writes a balance as a UInt, a whole number. ios@4.8.0 Sources/Profile/Entities/AdaptyVirtualCurrencyBalance.swift:10-23 (available is a UInt)",
   "payload": {
     "success": {
       "profile_id": "profile-1",

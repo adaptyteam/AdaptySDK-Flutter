@@ -1,7 +1,7 @@
 {
   "provenance": {
     "source": "hand",
-    "native": "ios@release/4.8.0"
+    "native": "ios@4.8.0"
   },
   "expect": {
     "violation": {
@@ -9,7 +9,7 @@
       "pointer": "#/$defs/AdaptyRefundSaverSettings"
     }
   },
-  "notes": "Negative: the preference is always written. ios@release/4.8.0 Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:19, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:41-46 (synthesized Codable: a non-optional property is always encoded)",
+  "notes": "Negative: the preference is always written. ios@4.8.0 Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:19, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:41-46 (synthesized Codable: a non-optional property is always encoded)",
   "payload": {
     "success": {
       "collecting_refund_data_default": true

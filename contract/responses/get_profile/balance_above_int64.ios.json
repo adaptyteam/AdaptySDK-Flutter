@@ -1,10 +1,10 @@
 {
   "provenance": {
     "source": "hand",
-    "native": "ios@release/4.8.0"
+    "native": "ios@4.8.0"
   },
   "expect": null,
-  "notes": "ios@release/4.8.0 Sources.AdaptyPlugin/Requests/Request.GetProfile.swift:16; Sources/Profile/Entities/AdaptyProfile.swift:154-156 (written only when not empty), Sources/Profile/Entities/AdaptyVirtualCurrencyBalance.swift:10-23 (available is a UInt), Sources.AdaptyUI/AdaptyUI+Profile.swift:22 (flows clamp it with Int(clamping:))",
+  "notes": "ios@4.8.0 Sources.AdaptyPlugin/Requests/Request.GetProfile.swift:16; Sources/Profile/Entities/AdaptyProfile.swift:154-156 (written only when not empty), Sources/Profile/Entities/AdaptyVirtualCurrencyBalance.swift:10-23 (available is a UInt), Sources.UIBuilder/UIConfiguration/VC.ProfileVariables.swift:12, Sources/Placements/UIBuilder/AdaptyProfile+UIBuilder.swift:12-16 (flows take the UInt as it is)",
   "payload": {
     "success": {
       "profile_id": "profile-1",
