@@ -49,8 +49,7 @@ class AdaptyProfile {
   ///
   /// Empty when the user has none. On Android it is always empty.
   ///
-  /// A balance this version can't read is left out, and the SDK logs a warning that names the currency. The iOS SDK
-  /// doesn't send such a balance: it fails to read a profile that has one.
+  /// A balance that can't be read is left out, with a warning that names the currency.
   final Map<String, AdaptyVirtualCurrencyBalance> virtualCurrencies;
 
   /// External attribution providers applied to the profile and available for segmentation.

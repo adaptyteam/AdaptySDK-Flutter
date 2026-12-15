@@ -98,17 +98,17 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// widget; a later rebuild with a payload that can be encoded creates a new view, which starts the flow again. On
   /// Android the flow doesn't receive it.
   ///
-  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
-  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to pass another payload.
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing it
+  /// to another payload that can be encoded has no effect on a mounted widget; rebuild the widget under a different
+  /// [Key] to pass another payload.
   final Map<String, dynamic>? startPayload;
 
   final Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams;
 
-  /// Called when the flow has loaded into the widget, whether or not the widget is on screen at
-  /// that moment. On iOS it is called once. On Android it is called again each time the widget's
-  /// native view is detached from the window and attached again while the widget stays, for
-  /// example when the app's Flutter view is recreated in the same activity; [onDidDisappear] is
-  /// called before that.
+  /// Called when the flow has loaded into the widget, whether or not the widget is on screen at that moment. On iOS it
+  /// is called once for each native view the widget creates (see [startPayload]). On Android it is called again each
+  /// time the widget's native view is detached from the window and attached again while the widget stays, for example
+  /// when the app's Flutter view is recreated in the same activity; [onDidDisappear] is called before that.
   final void Function(AdaptyUIFlowView)? onDidAppear;
 
   /// Not called when the widget is removed, so do not rely on it for that. On iOS a flow shown by
