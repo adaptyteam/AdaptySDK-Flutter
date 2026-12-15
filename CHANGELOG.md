@@ -17,9 +17,8 @@
 
 - [iOS] `Adapty().getPendingStoreMessageTypes()` can be wrapped in `timeout(duration, onTimeout: () => null)` or `catchError((_) => null)`: before, the first threw a `TypeError` and the second an `ArgumentError` instead of completing with `null`.
 - [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
-- [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text.
+- [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text; a scrolling footer of a transparent layout, and a hero footer taller than the screen, no longer leave an empty strip below them at the end of the scroll, and a footer of a transparent layout that is taller than the screen goes back to its end after the window is resized or the device is rotated.
 - [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer value past 2,147,483,647, such as total milliseconds past about 24.8 days, shows correctly instead of a wrong number.
-- [iOS] Flow fixes: a scrolling footer of a transparent layout, and a hero footer taller than the screen, no longer leave an empty strip below them at the end of the scroll, and a footer of a transparent layout that is taller than the screen goes back to its end after the window is resized or the device is rotated.
 
 Native dependencies in this release: iOS **4.8.0**, Android **4.6.0** (crossplatform **4.6.0**).
 
