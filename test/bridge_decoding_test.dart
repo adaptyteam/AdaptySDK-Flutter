@@ -153,37 +153,40 @@ void main() {
 
     // The profile has no payment mode, so the profile part is the unknown `renewal_type` key (not in the
     // model, ignored); the string fields passing through raw are extra.
-    test('a profile with an unknown renewal_type key is returned whole, and its store, offer types and reason pass through', () async {
-      final accessLevel = _accessLevel(activatedAt: '2026-08-24T09:34:24.727Z')
-        ..['renewal_type'] = 'new_type'
-        ..['store'] = 'future_store'
-        ..['active_introductory_offer_type'] = 'future_offer_type'
-        ..['active_promotional_offer_type'] = 'future_promo_type'
-        ..['cancellation_reason'] = 'future_reason'
-        ..['future_key'] = 'a key this version does not read';
-      final subscription = _subscription(activatedAt: '2026-08-24T09:34:24.727Z')
-        ..['renewal_type'] = 'new_type'
-        ..['store'] = 'future_store'
-        ..['active_introductory_offer_type'] = 'future_offer_type'
-        ..['cancellation_reason'] = 'future_reason';
-      _replyProfile(accessLevel: accessLevel, subscription: subscription);
+    test(
+      'a profile with an unknown renewal_type key is returned whole, and its store, offer types and reason pass through',
+      () async {
+        final accessLevel = _accessLevel(activatedAt: '2026-08-24T09:34:24.727Z')
+          ..['renewal_type'] = 'new_type'
+          ..['store'] = 'future_store'
+          ..['active_introductory_offer_type'] = 'future_offer_type'
+          ..['active_promotional_offer_type'] = 'future_promo_type'
+          ..['cancellation_reason'] = 'future_reason'
+          ..['future_key'] = 'a key this version does not read';
+        final subscription = _subscription(activatedAt: '2026-08-24T09:34:24.727Z')
+          ..['renewal_type'] = 'new_type'
+          ..['store'] = 'future_store'
+          ..['active_introductory_offer_type'] = 'future_offer_type'
+          ..['cancellation_reason'] = 'future_reason';
+        _replyProfile(accessLevel: accessLevel, subscription: subscription);
 
-      final profile = await Adapty().getProfile();
+        final profile = await Adapty().getProfile();
 
-      final level = profile.accessLevels['premium']!;
-      expect(level.store, 'future_store');
-      expect(level.activeIntroductoryOfferType, 'future_offer_type');
-      expect(level.activePromotionalOfferType, 'future_promo_type');
-      expect(level.cancellationReason, 'future_reason');
-      expect(level.isActive, isTrue);
-      expect(level.vendorProductId, 'weekly.premium.599');
-      expect(level.willRenew, isTrue);
-      final kept = profile.subscriptions['weekly.premium.599']!;
-      expect(kept.store, 'future_store');
-      expect(kept.activeIntroductoryOfferType, 'future_offer_type');
-      expect(kept.cancellationReason, 'future_reason');
-      expect(profile.profileId, 'profile-id');
-    });
+        final level = profile.accessLevels['premium']!;
+        expect(level.store, 'future_store');
+        expect(level.activeIntroductoryOfferType, 'future_offer_type');
+        expect(level.activePromotionalOfferType, 'future_promo_type');
+        expect(level.cancellationReason, 'future_reason');
+        expect(level.isActive, isTrue);
+        expect(level.vendorProductId, 'weekly.premium.599');
+        expect(level.willRenew, isTrue);
+        final kept = profile.subscriptions['weekly.premium.599']!;
+        expect(kept.store, 'future_store');
+        expect(kept.activeIntroductoryOfferType, 'future_offer_type');
+        expect(kept.cancellationReason, 'future_reason');
+        expect(profile.profileId, 'profile-id');
+      },
+    );
   });
 
   group('prices and numeric custom attributes keep their value and their type through the bridge', () {
