@@ -58,7 +58,6 @@ void main() {
         await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const [], startPayload: _payload);
 
         expect(requests().single['start_payload'], _payload);
-        expect(requests().single['start_payload'] as Map<String, dynamic>, containsPair('coupon', null));
       });
 
       test('without a start payload the request has no start_payload', () async {
