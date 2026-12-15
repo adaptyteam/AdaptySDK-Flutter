@@ -92,9 +92,10 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// found leaves the widget empty and reports [AdaptyErrorCode.wrongParam] to [onDidReceiveError].
   final Map<String, AdaptyCustomAsset>? customAssets;
 
-  /// Data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow starts. It holds what
-  /// `jsonEncode` accepts: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of these. A
-  /// payload that can't be encoded fails the build of this widget. On Android the flow doesn't receive it.
+  /// Data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow starts. It holds JSON
+  /// values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of these. A payload that
+  /// can't be encoded fails the build of this widget, and a rebuild with such a payload replaces the view with an error
+  /// widget. On Android the flow doesn't receive it.
   ///
   /// Like every other creation parameter of this widget, it is read once when the native view is created.
   final Map<String, dynamic>? startPayload;
@@ -302,8 +303,8 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
       productPurchaseParams: widget.productPurchaseParams,
       startPayload: widget.startPayload,
     );
-    // Encoded before the kind of view is chosen, so that creation params JSON can't carry fail the build on every
-    // platform, the host included.
+    // Encoded once, before the kind of view is chosen, so that creation params that can't be encoded as JSON fail the
+    // build on every platform, the host included.
     final encodedCreationParams = json.encode(creationParams);
 
     final viewKind = AdaptyRuntime.current.environment.platform.viewKind;

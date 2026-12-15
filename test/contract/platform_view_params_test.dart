@@ -31,7 +31,7 @@ final _flowViewDecoders =
     'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no '
     'product_purchase_parameters), localization_strategy: '
     'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; ${repositoryRefs.android} '
-    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20, '
+    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20 (no start_payload), '
     '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, preferred_locales and localization_strategy: '
     '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, $_cross/ui/CreateFlowViewArgs.kt:22-32; $flowDecoders; '
     'the Flutter host on iOS also reads '
@@ -221,7 +221,8 @@ final _cases = [
       ..._safeAreaIgnored,
       '/start_payload': {ContractPlatform.android},
     },
-    moreDecoders: _customAssetDecoders,
+    moreDecoders:
+        '$_customAssetDecoders; start_payload: ${repositoryRefs.ios} Sources.Codable/KeyedDecodingContainer+Any.swift:34-87',
   ),
   _ViewCase(
     'flow_platform_view',

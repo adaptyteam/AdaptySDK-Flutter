@@ -54,7 +54,7 @@ void main() {
 
       Iterable<Map<String, dynamic>> requests() => transport.calls.where((call) => call.$1 == _method).map((c) => c.$2);
 
-      test('a start payload goes out as given under start_payload, on iOS and on Android', () async {
+      test('a start payload goes out as given under start_payload', () async {
         await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const [], startPayload: _payload);
 
         expect(requests().single['start_payload'], _payload);
@@ -124,7 +124,12 @@ void main() {
     });
   }
 
-  test('the creation params of the widget carry the start payload as createFlowView sends it', () {
+  test('the creation params of the widget carry the start payload as createFlowView sends it', () async {
+    final transport = FakeTransport()..reply(_method, _view);
+    installTestRuntime(transport: transport, platform: _ios);
+    await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const [], startPayload: _payload);
+    final sent = transport.calls.where((call) => call.$1 == _method).single.$2;
+
     final withPayload = buildFlowPlatformViewCreationParams(
       flow: _flow(),
       preferredLocales: const [],
@@ -137,7 +142,10 @@ void main() {
       androidEnableSafeArea: false,
     );
 
-    expect(withPayload['start_payload'], _payload);
+    // Compared as they reach the native side, after the JSON both paths are encoded to.
+    final widgetSends = jsonDecode(json.encode(withPayload)) as Map<String, dynamic>;
+    expect(widgetSends['start_payload'], sent['start_payload']);
+    expect(widgetSends['start_payload'], _payload);
     expect(withoutPayload, isNot(contains('start_payload')));
   });
 

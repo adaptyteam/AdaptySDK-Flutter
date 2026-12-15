@@ -372,7 +372,7 @@ final _profileParametersDecoders =
 final _createFlowViewDecoders =
     '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no product_purchase_parameters), '
     'localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; '
-    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
+    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20 (no start_payload), $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
     'preferred_locales and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, '
     '$_cross/ui/CreateFlowViewArgs.kt:22-32';
 
@@ -1596,7 +1596,8 @@ final List<ApiCall> apiCalls = [
           },
           source:
               '$_createFlowViewDecoders, custom_assets: $_iosRef Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.AdaptyCustomAssets.Identifiable.swift:29-93; '
-              '$_androidRef $_cross/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, $_cross/FileLocationArgsDeserializer.kt:16-28; $_flowDecoders',
+              '$_androidRef $_cross/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, $_cross/FileLocationArgsDeserializer.kt:16-28; '
+              'start_payload: $_iosRef Sources.Codable/KeyedDecodingContainer+Any.swift:34-87; $_flowDecoders',
           ignoredBy: const {
             '/enable_safe_area_paddings': {ios},
             '/start_payload': {android},

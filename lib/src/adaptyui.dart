@@ -130,8 +130,8 @@ class AdaptyUI {
   /// - [productPurchaseParams]: A map that contains purchase parameters for specific products.
   /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific configuration.
   /// - [startPayload]: data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow
-  /// starts. It holds what `jsonEncode` accepts: `null`, `bool`, finite numbers, `String`, and lists and maps with
-  /// `String` keys of these. A payload that can't be encoded fails the call with an [AdaptyError] with
+  /// starts. It holds JSON values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of
+  /// these. A payload that can't be encoded fails the call with an [AdaptyError] with
   /// [AdaptyErrorCode.wrongParam] before anything is sent. On Android the flow doesn't receive it.
   ///
   /// **Returns**
