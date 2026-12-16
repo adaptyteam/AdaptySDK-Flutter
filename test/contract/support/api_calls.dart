@@ -1597,7 +1597,8 @@ final List<ApiCall> apiCalls = [
           source:
               '$_createFlowViewDecoders, custom_assets: $_iosRef Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.AdaptyCustomAssets.Identifiable.swift:29-93; '
               '$_androidRef $_cross/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, $_cross/FileLocationArgsDeserializer.kt:16-28; '
-              'start_payload: $_iosRef Sources.Codable/KeyedDecodingContainer+Any.swift:34-87; $_flowDecoders',
+              'start_payload: $_iosRef Sources.Codable/KeyedDecodingContainer+Any.swift:34-87, '
+              '$_androidRef $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:49-52; $_flowDecoders',
           ignoredBy: const {
             '/enable_safe_area_paddings': {ios},
           },

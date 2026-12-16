@@ -219,7 +219,8 @@ final _cases = [
     },
     ignoredBy: _safeAreaIgnored,
     moreDecoders:
-        '$_customAssetDecoders; start_payload: ${repositoryRefs.ios} Sources.Codable/KeyedDecodingContainer+Any.swift:34-87',
+        '$_customAssetDecoders; start_payload: ${repositoryRefs.ios} Sources.Codable/KeyedDecodingContainer+Any.swift:34-87, '
+        '${repositoryRefs.android} $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:49-52',
   ),
   _ViewCase(
     'flow_platform_view',
