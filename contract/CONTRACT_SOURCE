@@ -8,8 +8,8 @@
     "synced_sha": "b12dbb7855db50a84978d1bc35e9b779bb2294e7"
   },
   "android": {
-    "bom": "4.6.0",
-    "crossplatform": "4.6.0"
+    "bom": "4.8.0",
+    "crossplatform": "4.8.0"
   },
   "counts": {
     "requests": 50,

@@ -993,6 +993,13 @@ _projected = [
   ),
   (
     method: 'get_profile',
+    caseName: 'virtual_currencies',
+    platform: android,
+    project: _profileOf,
+    expected: _minimalProfile(virtualCurrencies: {'COINS': 120, 'coins': 0}),
+  ),
+  (
+    method: 'get_profile',
     caseName: 'balance_above_int64',
     platform: ios,
     project: _profileOf,

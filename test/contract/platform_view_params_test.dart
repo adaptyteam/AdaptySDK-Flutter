@@ -31,9 +31,9 @@ final _flowViewDecoders =
     'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no '
     'product_purchase_parameters), localization_strategy: '
     'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; ${repositoryRefs.android} '
-    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20 (no start_payload), '
-    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, preferred_locales and localization_strategy: '
-    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, $_cross/ui/CreateFlowViewArgs.kt:22-32; $flowDecoders; '
+    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-21, '
+    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:23-40, preferred_locales, start_payload and localization_strategy: '
+    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:42-64, $_cross/ui/CreateFlowViewArgs.kt:23-33; $flowDecoders; '
     'the Flutter host on iOS also reads '
     'flow.placement.developer_id and flow.variation_id for the error of a view that is not shown: '
     'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:273-282';
@@ -54,7 +54,7 @@ const _neverSent = {
   'flow_platform_view': {
     'preload_products':
         'the widget does not preload products; without the key Android reads false '
-        '($_cross/CreateFlowViewArgsTypeAdapterFactory.kt:32-33) and iOS builds the view without a preload',
+        '($_cross/CreateFlowViewArgsTypeAdapterFactory.kt:34-35) and iOS builds the view without a preload',
     'load_timeout':
         'the widget has no load timeout; without the key both natives use their default '
         '($_cross/ui/FlowUiManager.kt:240; ios Request.AdaptyUICreateFlowView.swift loadTimeout is optional)',
@@ -217,10 +217,7 @@ final _cases = [
       ],
       'start_payload': _payload,
     },
-    ignoredBy: {
-      ..._safeAreaIgnored,
-      '/start_payload': {ContractPlatform.android},
-    },
+    ignoredBy: _safeAreaIgnored,
     moreDecoders:
         '$_customAssetDecoders; start_payload: ${repositoryRefs.ios} Sources.Codable/KeyedDecodingContainer+Any.swift:34-87',
   ),

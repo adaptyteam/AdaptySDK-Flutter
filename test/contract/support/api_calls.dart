@@ -372,9 +372,9 @@ final _profileParametersDecoders =
 final _createFlowViewDecoders =
     '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no product_purchase_parameters), '
     'localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; '
-    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20 (no start_payload), $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
-    'preferred_locales and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, '
-    '$_cross/ui/CreateFlowViewArgs.kt:22-32';
+    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-21, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:23-40, '
+    'preferred_locales, start_payload and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:42-64, '
+    '$_cross/ui/CreateFlowViewArgs.kt:23-33';
 
 final _webPaywallDecoders =
     '$_iosRef $_plugin/Request.CreateWebPaywallUrl.swift:17-26, $_plugin/Request.OpenWebPaywall.swift:18-29, '
@@ -763,7 +763,7 @@ final List<ApiCall> apiCalls = [
     ),
   ),
   // The codes of the other two genders, as both natives write theirs: Sources/Profile/Entities/AdaptyProfile.Gender.swift:30-32,
-  // adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:397-402 (Android reads the parameter as the code itself).
+  // adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:402-407 (Android reads the parameter as the code itself).
   ApiCall(
     'update_profile',
     'gender_female',
@@ -1600,7 +1600,6 @@ final List<ApiCall> apiCalls = [
               'start_payload: $_iosRef Sources.Codable/KeyedDecodingContainer+Any.swift:34-87; $_flowDecoders',
           ignoredBy: const {
             '/enable_safe_area_paddings': {ios},
-            '/start_payload': {android},
           },
         ),
     },
