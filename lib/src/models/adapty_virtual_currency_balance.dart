@@ -10,8 +10,8 @@ part 'private/adapty_virtual_currency_balance_json_builder.dart';
 /// The balance of one virtual currency of the user, in [AdaptyProfile.virtualCurrencies].
 @immutable
 class AdaptyVirtualCurrencyBalance {
-  /// The amount of the currency the user has: 0 or more. On iOS, an amount above 9223372036854775807, the largest [int],
-  /// reads as 9223372036854775807.
+  /// The amount of the currency the user has: 0 or more. On iOS, an amount above 9223372036854775807, the largest
+  /// [int], reads as 9223372036854775807.
   final int available;
 
   const AdaptyVirtualCurrencyBalance._(this.available);
