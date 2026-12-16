@@ -2,8 +2,8 @@
 /// to a call, a purchase result, a profile update — because each of them reads the profile the same way. A balance
 /// the SDK can't read, such as a negative or a fractional one, is left out of the profile with one warning in the log
 /// of the runtime of the call or the event, and the other balances and the rest of the answer stay as they are. A
-/// balance above the largest `int` reads as the largest `int`, with one warning. A profile without balances, as
-/// Android always sends it, has none.
+/// balance above the largest `int` reads as the largest `int`, with one warning. A profile without balances has
+/// none.
 import 'dart:convert';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
