@@ -66,8 +66,8 @@ class AdaptyUIFlowView {
   /// flow again. With `false` it stays alive, and [present] resumes it where the user left it,
   /// until you release it with [destroy] or dismiss it with `destroy: true`. On Android, what its
   /// script sends while it is dismissed, such as a custom action, reaches your app only once it is
-  /// presented again, and with more than 8 views alive one that isn't on screen can start over when
-  /// it is presented: release the views you won't show.
+  /// presented again, and the flow can start over then, for example if your app has created 8
+  /// or more other flow views since.
   Future<void> dismiss({bool destroy = true}) => AdaptyUI().dismissFlowView(this, destroy: destroy);
 
   /// Releases this view when you won't present it again: if it was never presented, or if [dismiss]
@@ -90,8 +90,9 @@ class AdaptyUIFlowView {
   /// can't encode [payload], or once [dismiss] or [destroy] has released this view. A view from
   /// [AdaptyUI.createFlowView] takes messages before it is presented too. What its script sends back
   /// before the first [present] is lost on iOS; on Android it reaches your app once the view is
-  /// presented. With more than 8 views alive, Android can restart the script of one that isn't on
-  /// screen; what earlier messages changed in it is then lost.
+  /// presented. Android can restart the script of a view that isn't on screen, for example if your
+  /// app has created 8 or more other flow views since; what earlier messages changed in it is
+  /// then lost.
   Future<void> sendAppMessage(Map<String, dynamic> payload) => AdaptyUI().sendAppMessage(this, payload);
 
   /// Call this function if you wish to present the dialog.

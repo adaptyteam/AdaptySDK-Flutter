@@ -48,8 +48,6 @@ class AdaptyProfile {
   /// The balances of the user's virtual currencies, by currency id. Ids are case-sensitive.
   ///
   /// Empty when the user has none.
-  ///
-  /// A balance that can't be read is left out, with a warning that names the currency.
   final Map<String, AdaptyVirtualCurrencyBalance> virtualCurrencies;
 
   /// External attribution providers applied to the profile and available for segmentation.
