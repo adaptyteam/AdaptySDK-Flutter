@@ -9,15 +9,15 @@
   - A `switch` over a preference needs a default case, because the server can return a preference that isn't one of the constants. Without one, a `switch` expression no longer compiles, and neither does a `switch` statement that returns or sets a variable in every case.
   - `toString()` gives `AdaptyRefundPreference(grant)` instead of `AdaptyRefundPreference.grant`.
   - A preference can no longer be a key of a `const` map or an element of a `const` set.
-- [iOS] Custom tags whose names start with `VC_` are reserved for virtual currency balances: a flow no longer uses the text you pass for such a tag in `customTags` of `AdaptyUI().createFlowView()` or `AdaptyUIFlowPlatformView`, and shows the user's balance of that currency instead; without a balance it shows the fallback set in the flow's text, or nothing if there is none. Rename such tags in the flow and in your app.
+- Custom tags whose names start with `VC_` are reserved for virtual currency balances: a flow no longer uses the text you pass for such a tag in `customTags` of `AdaptyUI().createFlowView()` or `AdaptyUIFlowPlatformView`, and shows the user's balance of that currency instead; without a balance it shows the fallback set in the flow's text; if there is none, Android leaves the tag out and iOS shows nothing in place of the whole text. Rename such tags in the flow and in your app.
 
 ### ✨ Added
 
 - [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server, an `AdaptyRefundSaverSettings`: the user's consent (`collectingRefundDataConsent`, `null` if it was never set), the app's default consent from the Adapty Dashboard (`appDefaultCollectingRefundDataConsent`) and the `refundPreference`. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` can take up to about 15 minutes to reach it. On Android it returns `null`.
 - [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
-- [iOS] `AdaptyProfile.virtualCurrencies` holds the user's virtual currency balances by currency id, each an `AdaptyVirtualCurrencyBalance` with the `available` amount; it is empty when the user has none. On Android it is always empty.
-- [iOS] A flow shows the user's balance of a virtual currency where a text in the flow has a `VC_<currency id>` tag, and shows the new balance when the profile changes.
-- [iOS] `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` take a `startPayload`: data the script of the flow reads from `SDKEnv.startPayload` when the flow starts. On Android the flow doesn't receive it.
+- `AdaptyProfile.virtualCurrencies` holds the user's virtual currency balances by currency id, each an `AdaptyVirtualCurrencyBalance` with the `available` amount; it is empty when the user has none.
+- A flow shows the user's balance of a virtual currency where a text in the flow has a `VC_<currency id>` tag, and shows the new balance when the profile changes.
+- `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` take a `startPayload`: data the script of the flow reads from `SDKEnv.startPayload` when the flow starts.
 
 ### 🐛 Fixed
 
@@ -25,8 +25,13 @@
 - [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
 - [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text; a scrolling footer of a transparent layout, and a hero footer taller than the screen, no longer leave an empty strip below them at the end of the scroll, and a footer of a transparent layout that is taller than the screen goes back to its end after the window is resized or the device is rotated.
 - [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a timer value past 2,147,483,647, such as total milliseconds past about 24.8 days, shows correctly instead of a wrong number.
+- [Android] A message sent with `AdaptyUI().sendAppMessage()` or `AdaptyUIFlowView.sendAppMessage()` before the flow is shown reaches its script. Before, it was silently dropped, even right after `present()` completed, so you no longer have to wait for `flowViewDidAppear`.
+- [Android] When the web paywall can't be opened, for example because the device has no app for the link, `Adapty().openWebPaywall()` fails with `AdaptyErrorCode.wrongParam`, and a flow reports the error to `flowViewDidFinishWebPaymentNavigation` of your flows events observer and `AdaptyUIFlowPlatformView.onDidFinishWebPaymentNavigation`. Before, both reported success. When the web paywall link isn't a valid URL, `openWebPaywall()` and `createWebPaywallUrl()` fail with `AdaptyErrorCode.decodingFailed`; before, `createWebPaywallUrl()` returned a broken link.
+- [Android] Onboarding events that come in quick succession, such as actions and analytics events, all reach your app: before, some could be lost.
+- [Android] The media cache of AdaptyUI follows `diskStorageSizeLimit` of `AdaptyUIMediaCacheConfiguration`: once it is over the limit, expired files are removed. Before, they never were.
+- [Android] In a flow, an image that loads but can't be decoded no longer replaces the one already shown.
 
-Native dependencies in this release: iOS **4.8.0**, Android **4.6.0** (crossplatform **4.6.0**).
+Native dependencies in this release: iOS **4.8.0**, Android **4.8.0** (crossplatform **4.8.0**).
 
 # 4.6.1
 
