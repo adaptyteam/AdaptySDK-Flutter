@@ -90,7 +90,8 @@ class AdaptyUIFlowView {
   /// can't encode [payload], or once [dismiss] or [destroy] has released this view. A view from
   /// [AdaptyUI.createFlowView] takes messages before it is presented too. What its script sends back
   /// before the first [present] is lost on iOS; on Android it reaches your app once the view is
-  /// presented.
+  /// presented. With more than 8 views alive, Android can restart the script of one that isn't on
+  /// screen; what earlier messages changed in it is then lost.
   Future<void> sendAppMessage(Map<String, dynamic> payload) => AdaptyUI().sendAppMessage(this, payload);
 
   /// Call this function if you wish to present the dialog.

@@ -332,7 +332,8 @@ class AdaptyUI {
   /// can't encode [payload], or once [dismissFlowView] or [destroyFlowView] has released [view].
   /// A view from [createFlowView] takes messages before it is presented too. What its script sends
   /// back before the first [presentFlowView] is lost on iOS; on Android it reaches your app once
-  /// the view is presented.
+  /// the view is presented. With more than 8 views alive, Android can restart the script of one
+  /// that isn't on screen; what earlier messages changed in it is then lost.
   Future<void> sendAppMessage(AdaptyUIFlowView view, Map<String, dynamic> payload) async {
     // Encoded up front, so a value that cannot be sent fails with an AdaptyError naming the payload.
     try {
