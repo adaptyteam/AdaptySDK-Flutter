@@ -334,7 +334,7 @@ class AdaptyUI {
   /// back before the first [presentFlowView] is lost on iOS; on Android it reaches your app once
   /// the view is presented. Android can restart the script of a view that isn't on screen, for
   /// example if your app has created 8 or more other flow views since; what earlier messages
-  /// changed in it is then lost.
+  /// changed in it is then lost. For a script that isn't running it keeps the last 16 messages.
   Future<void> sendAppMessage(AdaptyUIFlowView view, Map<String, dynamic> payload) async {
     // Encoded up front, so a value that cannot be sent fails with an AdaptyError naming the payload.
     try {

@@ -156,7 +156,11 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// 2 seconds apart. On iOS, there is no timed retry, but the flow loads the products again each
   /// time its view appears while they are missing.
   final void Function(AdaptyUIFlowView, AdaptyError)? onDidFailLoadingProducts;
+
+  /// Called when the web payment navigation is finished, with the product, and an error if the page
+  /// couldn't be opened. On Android the product is `null` when there is an error.
   final void Function(AdaptyUIFlowView, AdaptyPaywallProduct?, AdaptyError?)? onDidFinishWebPaymentNavigation;
+
   /// Called when the flow emits an analytic event, with the event's name and parameters. Read
   /// numeric parameters as `num`: a whole number can arrive as `int`.
   final void Function(AdaptyUIFlowView, String, Map<String, dynamic>)? onDidReceiveAnalyticEvent;
