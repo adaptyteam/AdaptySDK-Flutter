@@ -1003,7 +1003,7 @@ _projected = [
     caseName: 'balance_above_int64',
     platform: ios,
     project: _profileOf,
-    // The native writes a balance as a UInt; one above the largest int reads as the largest int, as flows show it.
+    // The native writes a balance as a UInt; one above the largest int reads as the largest int.
     expected: _minimalProfile(virtualCurrencies: {'BIG': 9223372036854775807}),
   ),
   (
