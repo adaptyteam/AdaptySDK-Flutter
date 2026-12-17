@@ -2,36 +2,33 @@
 
 ### ⚠️ Breaking
 
-- `AdaptyRefundPreference` is a class with constants instead of an enum, so that it can hold refund preferences this version doesn't know: one the server returns arrives as it is, and you can create one with `AdaptyRefundPreference('<value>')`. To migrate:
-  - `noPreference`, `grant` and `decline` keep their names. Compare preferences with `==`.
-  - `values`, `name` and `index` are gone. List the constants you need yourself (`noPreference`, `grant`, `decline` and the new `grantProrated`). To store a preference, store its `value` and turn it back into a preference with `AdaptyRefundPreference(value)`. In a stored `index`, 0 is `noPreference`, 1 is `grant` and 2 is `decline`.
-  - `value` is the identifier Adapty uses. It is the same as the old `name` except for `noPreference`, whose `value` is `no_preference`, so convert a stored `noPreference`.
-  - A `switch` over a preference needs a default case, because the server can return a preference that isn't one of the constants. Without one, a `switch` expression no longer compiles, and neither does a `switch` statement that returns or sets a variable in every case.
-  - `toString()` gives `AdaptyRefundPreference(grant)` instead of `AdaptyRefundPreference.grant`.
-  - A preference can no longer be a key of a `const` map or an element of a `const` set.
-- Custom tags whose names start with `VC_` are reserved for virtual currency balances: a flow no longer uses the text you pass for such a tag in `customTags` of `AdaptyUI().createFlowView()` or `AdaptyUIFlowPlatformView`, and shows the user's balance of that currency instead. Without a balance, it shows the fallback set in the flow's text. If there is no fallback, Android leaves out only the tag, and iOS leaves out the whole text. Rename such tags in your app and in the flow. Released versions of your app still pass the old name, so for them the renamed tag has no text: set a fallback in the flow's text, or show the renamed flow only to versions that pass the new name.
+- `AdaptyRefundPreference` is a class instead of an enum, so it can hold preferences this version doesn't know. To migrate:
+  - `noPreference`, `grant` and `decline` keep their names. Compare with `==`.
+  - `values`, `name` and `index` are removed. Store `value` and read it back with `AdaptyRefundPreference(value)`. For `noPreference`, `value` is `no_preference`. A stored `index` is 0 for `noPreference`, 1 for `grant`, 2 for `decline`.
+  - A `switch` over a preference needs a `default` case.
+  - A preference can't be a key of a `const` map or an element of a `const` set.
+- Custom tags starting with `VC_` are reserved for virtual currency balances: a flow shows the balance instead of the text you pass in `customTags`. Rename such tags in your app and in the flow, and set a fallback in the flow's text for app versions that still pass the old name.
 
 ### ✨ Added
 
-- [iOS] `Adapty().getServerRefundSaverSettings()` returns the Refund Saver settings of the user as they are stored on the Adapty server, an `AdaptyRefundSaverSettings`: the user's consent (`collectingRefundDataConsent`, `null` if it was never set), the app's default consent from the Adapty Dashboard (`appDefaultCollectingRefundDataConsent`) and the `refundPreference`. Each call asks the server, and a value set with `Adapty().updateCollectingRefundDataConsent()` or `Adapty().updateRefundPreference()` is stored there only after 15 minutes, so for at least 15 minutes the call returns the earlier value. On Android it returns `null`.
-- [iOS] `AdaptyRefundPreference.grantProrated`: prefer that a prorated refund is granted, for `Adapty().updateRefundPreference()`.
-- `AdaptyProfile.virtualCurrencies` holds the user's virtual currency balances by currency id, each an `AdaptyVirtualCurrencyBalance` with the `available` amount; it is empty when the user has none.
-- A flow shows the user's balance of a virtual currency where a text in the flow has a `VC_<currency id>` tag, and shows the new balance when the profile changes. The script of a flow can read the balances with `SDK.getVirtualCurrencyBalance()` and `SDK.getVirtualCurrencyBalances()`, and gets a `profileDidChange` event when they change.
-- `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView` take a `startPayload`: a map of JSON values that the script of the flow reads from `SDKEnv.startPayload` when the flow starts.
+- `AdaptyProfile.virtualCurrencies`: the user's virtual currency balances.
+- A flow shows a balance in a text with a `VC_<currency id>` tag and updates it when the profile changes. The flow's script reads balances with `SDK.getVirtualCurrencyBalance()` and `SDK.getVirtualCurrencyBalances()`.
+- `startPayload` in `AdaptyUI().createFlowView()` and `AdaptyUIFlowPlatformView`: JSON data the flow's script reads from `SDKEnv.startPayload`.
+- [iOS] `Adapty().getServerRefundSaverSettings()` returns the user's Refund Saver settings stored on the server. A new consent or refund preference is stored only after 15 minutes. On Android it returns `null`.
+- [iOS] `AdaptyRefundPreference.grantProrated`.
 
 ### 🐛 Fixed
 
-- [iOS] `Adapty().getPendingStoreMessageTypes()` can be wrapped in `timeout(duration, onTimeout: () => null)` or `catchError((_) => null)`: before, the first threw a `TypeError` and the second an `ArgumentError` instead of completing with `null`.
-- [iOS] In a flow, a price derived from the product price, such as the price per period, is written in the style of the product's price in the App Store, for example `2,67 zł` instead of `2,67 PLN`.
-- [iOS] Flow fixes: an image loaded by URL takes its tint, the first frame of an animated WebP loaded by URL keeps its colors (red and blue could come out swapped), and an image loaded by URL shows inside rich text; a scrolling footer of a transparent layout, and a hero footer taller than the screen, no longer leave an empty strip below them at the end of the scroll, and a footer of a transparent layout that is taller than the screen goes back to its end after the window is resized or the device is rotated.
-- [iOS] A timer in a flow no longer terminates the app when its value is infinite or too large, and a number or a timer value past 2,147,483,647, such as total milliseconds past about 24.8 days, shows correctly instead of a wrong number.
-- [Android] A message sent with `AdaptyUI().sendAppMessage()` or `AdaptyUIFlowView.sendAppMessage()` before the flow is shown reaches its script. The script now normally starts when the view is created, as on iOS, not when it is presented. You no longer have to wait for `flowViewDidAppear`. Before, such a message was silently dropped, even right after `present()` completed.
-- [Android] When the web paywall can't be opened, for example because the device has no app for the link, `Adapty().openWebPaywall()` fails with `AdaptyErrorCode.wrongParam`. A flow passes the error, with a `null` product, to `flowViewDidFinishWebPaymentNavigation` of your flows events observer and to `AdaptyUIFlowPlatformView.onDidFinishWebPaymentNavigation`. Before, both reported success. When the web paywall link isn't a valid URL, the error is `AdaptyErrorCode.decodingFailed`, also from `Adapty().createWebPaywallUrl()`, which returned a broken link before.
-- [Android] A flow on screen, such as one in an `AdaptyUIFlowPlatformView`, keeps responding when more than 8 flow views are alive. Before, it could stop reacting to taps.
-- [Android] In a flow, an image that loads but can't be decoded no longer replaces the one already shown.
-- [Android] Onboarding events that come in quick succession, such as actions and analytics events, all reach your app. Before, some could be lost.
-- [Android] When the media cache of AdaptyUI grows over `diskStorageSizeLimit` of `AdaptyUIMediaCacheConfiguration`, files older than 7 days are removed. Before, they never were.
-- [Android] On Android 6 and lower, closing a flow that uses a blend mode, such as text with the `multiply` blend mode, no longer crashes the app.
+- [iOS] `Adapty().getPendingStoreMessageTypes()` completes with `null` when wrapped in `timeout(onTimeout: () => null)` or `catchError((_) => null)`.
+- [iOS] In a flow, a price derived from the product price, such as the price per period, uses the App Store price style: `2,67 zł`, not `2,67 PLN`.
+- [iOS] Flow fixes: tint, colors of animated WebP and images in rich text for images loaded by URL; footers of transparent layouts; a timer with an infinite or very large value no longer crashes the app; numbers above 2,147,483,647 show correctly.
+- [Android] An app message sent before a flow is shown reaches its script: the script starts when the view is created, as on iOS.
+- [Android] `Adapty().openWebPaywall()` fails with `AdaptyErrorCode.wrongParam` when the link can't be opened and with `AdaptyErrorCode.decodingFailed` when it isn't a valid URL (`Adapty().createWebPaywallUrl()` too). A flow reports these errors to `flowViewDidFinishWebPaymentNavigation` and `AdaptyUIFlowPlatformView.onDidFinishWebPaymentNavigation`.
+- [Android] A flow keeps responding to taps when more than 8 flow views are alive.
+- [Android] A flow image that can't be decoded no longer replaces the one already shown.
+- [Android] Onboarding events sent in quick succession are no longer lost.
+- [Android] The AdaptyUI media cache removes files older than 7 days when it grows over `diskStorageSizeLimit`.
+- [Android] Closing a flow with a blend mode no longer crashes the app on Android 6 and lower.
 
 Native dependencies in this release: iOS **4.8.0**, Android **4.8.1** (crossplatform **4.8.0**).
 
