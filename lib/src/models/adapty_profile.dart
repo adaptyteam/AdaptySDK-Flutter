@@ -11,6 +11,7 @@ import 'adapty_access_level.dart';
 import 'adapty_external_attribution_provider.dart';
 import 'adapty_non_subscription.dart';
 import 'adapty_subscription.dart';
+import 'adapty_virtual_currency_balance.dart';
 
 part 'private/adapty_profile_json_builder.dart';
 
@@ -44,6 +45,11 @@ class AdaptyProfile {
   /// Can be null if the customer has no purchases.
   final Map<String, List<AdaptyNonSubscription>> nonSubscriptions;
 
+  /// The balances of the user's virtual currencies, by currency id. Ids are case-sensitive.
+  ///
+  /// Empty when the user has none.
+  final Map<String, AdaptyVirtualCurrencyBalance> virtualCurrencies;
+
   /// External attribution providers applied to the profile and available for segmentation.
   /// Known values are available as predefined constants, such as
   /// [AdaptyExternalAttributionProvider.appleAds]. Other identifiers may be emitted
@@ -65,6 +71,7 @@ class AdaptyProfile {
     this.accessLevels,
     this.subscriptions,
     this.nonSubscriptions,
+    this.virtualCurrencies,
     this.appliedExternalAttributionProviders,
     this._version,
     this.isTestUser,
@@ -78,6 +85,7 @@ class AdaptyProfile {
       'accessLevels: $accessLevels, '
       'subscriptions: $subscriptions, '
       'nonSubscriptions: $nonSubscriptions, '
+      'virtualCurrencies: $virtualCurrencies, '
       'appliedExternalAttributionProviders: $appliedExternalAttributionProviders, '
       '_version: $_version, '
       'isTestUser: $isTestUser)';

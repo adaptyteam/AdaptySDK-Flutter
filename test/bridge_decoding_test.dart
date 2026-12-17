@@ -220,9 +220,9 @@ void main() {
     // Both natives route every method name to their cross-platform executor and always reply with a JSON string, never
     // with `notImplemented` (AdaptyFlutterPlugin.kt `onMethodCall`, SwiftAdaptyFlutterPlugin.swift `handle`). For a
     // method newer than the native pin the reply is the error 2006. The Android reply, built here after
-    // android@4.6.0 AdaptyCallHandler.kt:109 (the `else` branch answers `methodNotFoundError(method)`) and :727, has
-    // the message `Method <name> not found` and no detail. The iOS reply (ios@4.6.1 Request.swift:90 and
-    // AdaptyPlugin+AdaptyJsonData.swift:28-33, unchanged at 4.8.0) is pinned by `store_messages_test.dart`.
+    // android@4.8.0 AdaptyCallHandler.kt:109 (the `else` branch answers `methodNotFoundError(method)`) and :727, has
+    // the message `Method <name> not found` and no detail. The iOS reply (ios@4.8.0 Request.swift:91 and
+    // AdaptyPlugin+AdaptyJsonData.swift:28-33) is pinned by `store_messages_test.dart`.
     // Both natives know `show_store_messages`: it only stands in for a method newer than the native.
     test('a method the Android native has no name for fails with the error 2006 as the native sent it', () async {
       final android = FakeTransport()..replyError('show_store_messages', code: 2006, message: _methodNotFound);

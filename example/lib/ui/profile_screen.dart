@@ -95,6 +95,10 @@ class ProfileScreen extends StatelessWidget {
                     title: 'NonSubscriptions',
                     subtitle: '${profile.nonSubscriptions.length}',
                   ),
+                  InfoRow(
+                    title: 'Virtual Currencies',
+                    subtitle: _virtualCurrencies(profile),
+                  ),
                 ],
                 InfoRow(
                   title: controller.isReloadingProfile
@@ -547,4 +551,10 @@ class _MaterialTextDialogState extends State<_MaterialTextDialog> {
       ],
     );
   }
+}
+
+String _virtualCurrencies(AdaptyProfile profile) {
+  final ids = profile.virtualCurrencies.keys.toList()..sort();
+  if (ids.isEmpty) return 'None';
+  return ids.map((id) => '$id: ${profile.virtualCurrencies[id]!.available}').join(', ');
 }

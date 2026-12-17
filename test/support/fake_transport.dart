@@ -22,6 +22,14 @@ final class FakeTransport implements AdaptyNativeTransport {
     _replies[method] = jsonEncode({'success': success});
   }
 
+  /// Answers every following call of [method] with [successJson], the JSON text of the success value written as it is,
+  /// until the test sets another answer for it. For a value [reply] can't write, such as a number above the largest
+  /// `int` in the form the native side writes it, or one too large for a double.
+  void replyJson(String method, String successJson) {
+    _throws.remove(method);
+    _replies[method] = '{"success":$successJson}';
+  }
+
   /// Answers every following call of [method] with an error, until the test sets another answer for it. Without
   /// [detail] the error has no `detail` key, as the errors of the Android SDK.
   void replyError(String method, {required int code, String message = 'x', String? detail}) {

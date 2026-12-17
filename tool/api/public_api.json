@@ -724,6 +724,17 @@
             "isDeprecated": false,
             "isExperimental": false,
             "isStatic": false,
+            "name": "getServerRefundSaverSettings",
+            "parameters": [],
+            "returnTypeName": "Future<AdaptyRefundSaverSettings?>",
+            "type": "method",
+            "typeParameterNames": []
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
             "name": "presentCodeRedemptionSheet",
             "parameters": [],
             "returnTypeName": "Future<void>",
@@ -869,6 +880,16 @@
             "isWriteable": false,
             "name": "nonSubscriptions",
             "typeName": "Map<String, List<AdaptyNonSubscription>>"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "virtualCurrencies",
+            "typeName": "Map<String, AdaptyVirtualCurrencyBalance>"
           },
           {
             "entryPoints": [],
@@ -1592,6 +1613,43 @@
         "isRequired": false,
         "isSealed": false,
         "name": "AdaptyNonSubscription",
+        "superTypeNames": [
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "available",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyVirtualCurrencyBalance",
         "superTypeNames": [
           "Object"
         ],
@@ -4796,8 +4854,39 @@
         "entryPoints": [
           "adapty_flutter.dart"
         ],
-        "executableDeclarations": [],
+        "executableDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "name": "new",
+            "parameters": [
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": false,
+                "isRequired": true,
+                "name": "value",
+                "typeName": "String"
+              }
+            ],
+            "returnTypeName": "AdaptyRefundPreference",
+            "type": "constructor",
+            "typeParameterNames": []
+          }
+        ],
         "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "value",
+            "typeName": "String"
+          },
           {
             "entryPoints": [],
             "isDeprecated": false,
@@ -4835,8 +4924,18 @@
             "isReadable": true,
             "isStatic": true,
             "isWriteable": false,
-            "name": "values",
-            "typeName": "List<AdaptyRefundPreference>"
+            "name": "grantProrated",
+            "typeName": "AdaptyRefundPreference"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
           }
         ],
         "isDeprecated": false,
@@ -4845,7 +4944,63 @@
         "isSealed": false,
         "name": "AdaptyRefundPreference",
         "superTypeNames": [
-          "Enum",
+          "Object"
+        ],
+        "typeParameterNames": []
+      },
+      {
+        "entryPoints": [
+          "adapty_flutter.dart"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "collectingRefundDataConsent",
+            "typeName": "bool?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "appDefaultCollectingRefundDataConsent",
+            "typeName": "bool"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "refundPreference",
+            "typeName": "AdaptyRefundPreference"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "hashCode",
+            "typeName": "int"
+          }
+        ],
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isRequired": false,
+        "isSealed": false,
+        "name": "AdaptyRefundSaverSettings",
+        "superTypeNames": [
           "Object"
         ],
         "typeParameterNames": []
@@ -5125,6 +5280,14 @@
                 "isRequired": false,
                 "name": "productPurchaseParams",
                 "typeName": "Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
+                "name": "startPayload",
+                "typeName": "Map<String, dynamic>?"
               }
             ],
             "returnTypeName": "Future<AdaptyUIFlowView>",
@@ -9494,6 +9657,14 @@
                 "isExperimental": false,
                 "isNamed": true,
                 "isRequired": false,
+                "name": "startPayload",
+                "typeName": "Map<String, dynamic>?"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
                 "name": "onDidAppear",
                 "typeName": "void Function(AdaptyUIFlowView)?"
               },
@@ -9687,6 +9858,16 @@
             "isWriteable": false,
             "name": "customAssets",
             "typeName": "Map<String, AdaptyCustomAsset>?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "startPayload",
+            "typeName": "Map<String, dynamic>?"
           },
           {
             "entryPoints": [],

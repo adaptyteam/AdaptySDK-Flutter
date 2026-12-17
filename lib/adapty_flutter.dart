@@ -36,6 +36,7 @@ export 'src/models/adapty_subscription_offer_identifier.dart' show AdaptySubscri
 export 'src/models/adapty_purchase_parameters.dart' show AdaptyPurchaseParameters, AdaptyPurchaseParametersBuilder;
 export 'src/models/adapty_external_attribution_provider.dart' show AdaptyExternalAttributionProvider;
 export 'src/models/adapty_profile.dart' show AdaptyProfile;
+export 'src/models/adapty_virtual_currency_balance.dart' show AdaptyVirtualCurrencyBalance;
 export 'src/models/adapty_profile_subscription_commitment_info.dart' show AdaptyProfileSubscriptionCommitmentInfo;
 export 'src/models/adapty_profile_gender.dart' show AdaptyProfileGender;
 export 'src/models/adapty_profile_parameters.dart' show AdaptyProfileParameters;
@@ -45,6 +46,7 @@ export 'src/models/adapty_android_subscription_update_parameters.dart' show Adap
 export 'src/models/adapty_purchase_result.dart' show AdaptyPurchaseResult, AdaptyPurchaseResultSuccess, AdaptyPurchaseResultUserCancelled, AdaptyPurchaseResultPending;
 export 'src/models/adapty_remote_config.dart' show AdaptyRemoteConfig;
 export 'src/models/adapty_refund_preference.dart' show AdaptyRefundPreference;
+export 'src/models/adapty_refund_saver_settings.dart' show AdaptyRefundSaverSettings;
 export 'src/models/adapty_store_message_type.dart' show AdaptyStoreMessageType;
 export 'src/models/adapty_installation_details.dart' show AdaptyInstallationDetails, AdaptyInstallationStatus, AdaptyInstallationStatusNotAvailable, AdaptyInstallationStatusNotDetermined, AdaptyInstallationStatusDetermined;
 

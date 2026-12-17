@@ -86,7 +86,7 @@ void main() {
           expect(_valueAt(sent.arguments, path), secret, reason: 'the native side gets $path');
           for (final (_, line) in rt.log.lines) {
             expect(line, isNot(contains(json.encode(secret))), reason: path);
-            if (secret is String) expect(line, isNot(contains(secret)), reason: path);
+            expect(line, isNot(contains('$secret')), reason: path);
           }
         }
 

@@ -38,6 +38,7 @@ enum NativeMethod implements NativeRequest {
   setIntegrationIdentifiers('set_integration_identifiers'),
   updateCollectingRefundDataConsent('update_collecting_refund_data_consent'),
   updateRefundPreference('update_refund_preference'),
+  getServerRefundSaverSettings('get_server_refund_saver_settings'),
 
   createWebPaywallUrl('create_web_paywall_url'),
   openWebPaywall('open_web_paywall'),
@@ -71,6 +72,8 @@ enum NativeMethod implements NativeRequest {
   @override
   List<String> get hiddenArguments => switch (this) {
     activate => const ['configuration.api_key'],
+    // App data for the script of the flow, which may hold user data.
+    createFlowView => const ['start_payload'],
     _ => const [],
   };
 }

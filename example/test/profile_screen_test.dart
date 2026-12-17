@@ -1,4 +1,5 @@
 import 'package:adapty_flutter/adapty_flutter.dart';
+import 'package:adapty_flutter/src/models/adapty_profile.dart' show AdaptyProfileJSONBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,6 +93,44 @@ void main() {
 
     expect(find.text('Flow default: []'), findsOneWidget);
     expect(controller.preferredLocales(deviceLanguages: const ['de'], appLanguage: 'fr'), isEmpty);
+  });
+
+  testWidgets('the profile shows its virtual currency balances by id', (tester) async {
+    controller.profile = AdaptyProfileJSONBuilder.fromJsonValue({
+      'profile_id': 'profile-1',
+      'segment_hash': 'segment-hash',
+      'timestamp': 1,
+      'is_test_user': false,
+      'virtual_currencies': {
+        'gems': {'available': 3},
+        'coins': {'available': 120},
+      },
+    });
+
+    await _pumpProfileScreen(tester, controller);
+
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is InfoRow && w.title == 'Virtual Currencies' && w.subtitle == 'coins: 120, gems: 3',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a profile without balances shows None', (tester) async {
+    controller.profile = AdaptyProfileJSONBuilder.fromJsonValue({
+      'profile_id': 'profile-1',
+      'segment_hash': 'segment-hash',
+      'timestamp': 1,
+      'is_test_user': false,
+    });
+
+    await _pumpProfileScreen(tester, controller);
+
+    expect(
+      find.byWidgetPredicate((w) => w is InfoRow && w.title == 'Virtual Currencies' && w.subtitle == 'None'),
+      findsOneWidget,
+    );
   });
 }
 

@@ -1,0 +1,28 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "android@4.8.0"
+  },
+  "expect": null,
+  "notes": "android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyProfileTypeAdapterFactory.kt:24-29 (segment_hash \"not implemented\" and timestamp -1 added, an empty applied_attribution_sources removed); the maps are written also when they are empty, the balances too: adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:20-30, adapty/src/main/java/com/adapty/internal/utils/ProfileMapper.kt:102-109 (a balance below 0 or without available fails the profile), adapty/src/main/java/com/adapty/models/AdaptyVirtualCurrencyBalance.kt:8-10 (available is a Long)",
+  "payload": {
+    "success": {
+      "profile_id": "profile-1",
+      "paid_access_levels": {},
+      "subscriptions": {},
+      "non_subscriptions": {},
+      "custom_attributes": {},
+      "virtual_currencies": {
+        "COINS": {
+          "available": 120
+        },
+        "coins": {
+          "available": 0
+        }
+      },
+      "is_test_user": false,
+      "segment_hash": "not implemented",
+      "timestamp": -1
+    }
+  }
+}

@@ -121,12 +121,19 @@ class AdaptyUI {
   /// - [loadTimeout]: the longest the SDK waits for the view configuration of the flow to load, sent in seconds.
   /// - [androidEnableSafeArea]: Android only. If `true`, the flow view applies the safe-area insets as paddings. Has no effect on iOS. Defaults to `true`.
   /// - [customTags]: the text for each custom tag of the flow, by tag name.
+  /// A tag whose name starts with `VC_` shows the balance of a virtual currency of the user, and the text you pass for
+  /// it is not used.
   /// - [customTimers]: the end of each custom timer of the flow, by timer id, sent in UTC to the millisecond.
   /// - [customAssets]: the asset for each custom asset of the flow, by asset id. An asset that can't be
   /// encoded fails the call with an [AdaptyError] with [AdaptyErrorCode.wrongParam] before anything is sent.
   /// On iOS, a Flutter asset that isn't found also fails the call with [AdaptyErrorCode.wrongParam].
   /// - [productPurchaseParams]: A map that contains purchase parameters for specific products.
   /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific configuration.
+  /// - [startPayload]: data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow
+  /// starts. It holds JSON values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of
+  /// these. A payload that can't be encoded fails the call with an [AdaptyError] with
+  /// [AdaptyErrorCode.wrongParam] before anything is sent. The script normally starts when the view is created, not
+  /// when it is presented: send later changes with [sendAppMessage].
   ///
   /// **Returns**
   /// - an [AdaptyUIFlowView] object, representing the requested flow screen.
@@ -142,6 +149,7 @@ class AdaptyUI {
     Map<String, DateTime>? customTimers,
     Map<String, AdaptyCustomAsset>? customAssets,
     Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams,
+    Map<String, dynamic>? startPayload,
   }) async {
     // Encoded one by one, so an asset that cannot be sent fails with an AdaptyError naming it.
     final encodedCustomAssets = customAssets?.entries.map((entry) {
@@ -158,6 +166,14 @@ class AdaptyUI {
         );
       }
     }).toList();
+
+    if (startPayload != null) {
+      try {
+        json.encode(startPayload);
+      } catch (error) {
+        throw AdaptyError('Failed to encode start payload', AdaptyErrorCode.wrongParam, error.toString());
+      }
+    }
 
     // The native side asks a custom resolver only while the view is being created.
     final resolvers = AdaptyRuntime.current.ui.localizationResolvers;
@@ -190,6 +206,7 @@ class AdaptyUI {
                   value.toAdaptyValidString(),
                 )),
           if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
+          if (startPayload != null) Argument.startPayload: startPayload,
           if (productPurchaseParams != null)
             Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
               productPurchaseParams,
@@ -275,7 +292,8 @@ class AdaptyUI {
   /// flow again. With `false` it stays alive, and [presentFlowView] resumes it where the user left
   /// it, until you release it with [destroyFlowView] or dismiss it with `destroy: true`. On
   /// Android, what its script sends while it is dismissed, such as a custom action, reaches your
-  /// app only once it is presented again.
+  /// app only once it is presented again, and the flow can start over then, for example if your app
+  /// has created 8 or more other flow views since.
   Future<void> dismissFlowView(
     AdaptyUIFlowView view, {
     bool destroy = true,
@@ -313,10 +331,11 @@ class AdaptyUI {
   /// Completes once the message is passed to the flow, not once the script has handled it. Await
   /// each call when the order matters. Fails with [AdaptyErrorCode.wrongParam] if `json.encode`
   /// can't encode [payload], or once [dismissFlowView] or [destroyFlowView] has released [view].
-  /// Send to a view from [createFlowView] once [AdaptyUIFlowsEventsObserver.flowViewDidAppear] is
-  /// called: on Android it silently drops a message sent before its script starts, even right
-  /// after [presentFlowView] returns. On iOS, such a view loses what its script sends back before
-  /// it is first presented.
+  /// A view from [createFlowView] takes messages before it is presented too. What its script sends
+  /// back before the first [presentFlowView] is lost on iOS; on Android it reaches your app once
+  /// the view is presented. Android can restart the script of a view that isn't on screen, for
+  /// example if your app has created 8 or more other flow views since; what earlier messages
+  /// changed in it is then lost. For a script that isn't running it keeps the last 16 messages.
   Future<void> sendAppMessage(AdaptyUIFlowView view, Map<String, dynamic> payload) async {
     // Encoded up front, so a value that cannot be sent fails with an AdaptyError naming the payload.
     try {

@@ -50,8 +50,8 @@ String _repo(Map<String, Object> files) {
 /// against before a resync moved the record, which it keeps (AGENTS.md, "To resync", step 4). Each is a version tag of
 /// its native, so it can be checked out, and each is named by a fixture of this repository. `android@4.4.0` is the
 /// crossplatform library 4.4.0, read in AdaptySDK-Android at the tag 4.4.1, and `android@4.4.1` the crossplatform
-/// library 4.4.1, read at the tag 4.4.2.
-const _earlierRefs = {'ios@4.4.1', 'android@4.4.0', 'android@4.4.1'};
+/// library 4.4.1, read at the tag 4.4.2. The refs of 4.6 have the number of their tag.
+const _earlierRefs = {'ios@4.4.1', 'ios@4.6.1', 'android@4.4.0', 'android@4.4.1', 'android@4.6.0'};
 
 const _item = {'id': 'item-1', 'shared': true};
 const _androidItem = {'id': 'item-1', 'plan': 'base'};

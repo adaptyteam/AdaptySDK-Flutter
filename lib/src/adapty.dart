@@ -24,6 +24,7 @@ import 'models/adapty_sdk_native.dart';
 import 'models/adapty_configuration.dart';
 import 'models/adapty_error_code.dart';
 import 'models/adapty_refund_preference.dart';
+import 'models/adapty_refund_saver_settings.dart';
 import 'models/adapty_installation_details.dart';
 import 'models/adapty_customer_identity.dart';
 import 'models/adapty_web_presentation.dart';
@@ -687,7 +688,7 @@ class Adapty {
   /// - the types of the pending messages on iOS, or `null` on Android.
   Future<List<AdaptyStoreMessageType>?> getPendingStoreMessageTypes() {
     if (!AdaptySDKNative.isIOS) return Future.value(null);
-    return _invokeMethod<List<AdaptyStoreMessageType>>(
+    return _invokeMethod<List<AdaptyStoreMessageType>?>(
       NativeMethod.getPendingStoreMessageTypes,
       (data) {
         final types = data as List<dynamic>;
@@ -725,6 +726,12 @@ class Adapty {
 
   // ––––––– IOS ONLY METHODS –––––––
 
+  /// Sets whether the current user consents to sharing their data for Refund Saver when they ask for a refund.
+  ///
+  /// The SDK sends it to the server later, with its other events. On Android it does nothing.
+  ///
+  /// **Parameters:**
+  /// - [consent]: `true` if the user gave the consent, `false` if they refused.
   Future<void> updateCollectingRefundDataConsent(bool consent) {
     if (!AdaptySDKNative.isIOS) return Future.value();
     return _invokeMethod<void>(
@@ -736,12 +743,40 @@ class Adapty {
     );
   }
 
+  /// Sets the refund preference of the current user for Refund Saver.
+  ///
+  /// The SDK sends [refundPreference] as it is, without checking it, to the server later, with its other events. On
+  /// Android it does nothing.
+  ///
+  /// **Parameters:**
+  /// - [refundPreference]: the preference to set.
   Future<void> updateRefundPreference(AdaptyRefundPreference refundPreference) {
     if (!AdaptySDKNative.isIOS) return Future.value();
     return _invokeMethod<void>(
       NativeMethod.updateRefundPreference,
       (data) => null,
       {Argument.refundPreference: refundPreference.jsonValue},
+    );
+  }
+
+  /// Returns the [Refund Saver](https://adapty.io/docs/refund-saver) settings of the current user as they are stored
+  /// on the Adapty server.
+  ///
+  /// Each call asks the server, so it needs a connection, and fails with an [AdaptyError] when the request doesn't
+  /// succeed. If the SDK hasn't created the user's profile yet, as on the first launch, the call waits until it has.
+  /// Values set with [updateCollectingRefundDataConsent] and [updateRefundPreference] are stored on the server only
+  /// after 15 minutes, so for at least 15 minutes after them a call returns the earlier values.
+  ///
+  /// On Android it returns `null` without asking: Refund Saver is an App Store feature.
+  ///
+  /// **Returns:**
+  /// - the settings on iOS, or `null` on Android.
+  Future<AdaptyRefundSaverSettings?> getServerRefundSaverSettings() {
+    if (!AdaptySDKNative.isIOS) return Future.value(null);
+    return _invokeMethod<AdaptyRefundSaverSettings?>(
+      NativeMethod.getServerRefundSaverSettings,
+      (data) => AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue(data as Map<String, dynamic>),
+      null,
     );
   }
 

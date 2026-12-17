@@ -8,6 +8,7 @@ This app mirrors the iOS `AdaptyRecipes-SwiftUI` example:
 - premium access check through the `premium` access level;
 - modal and embedded Adapty Flow presentation, with the flow locales and the localization strategy editable on the profile screen;
 - profile, login, logout, update, and restore actions;
+- the virtual currency balances of the profile on the profile screen;
 - an external attribution demo (`Send External Attribution` on the profile screen).
 
 Before running, replace the placeholders in `lib/app/app_constants.dart`:

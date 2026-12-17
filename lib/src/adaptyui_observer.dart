@@ -169,8 +169,8 @@ abstract class AdaptyUIFlowsEventsObserver {
   ///
   /// **Parameters**
   /// - [view]: an [AdaptyUIFlowView] within which the event occurred.
-  /// - [product]: an [AdaptyPaywallProduct] object containing the information about the product.
-  /// - [error]: an [AdaptyError] object representing the error.
+  /// - [product]: the [AdaptyPaywallProduct] of the web payment. On Android it is `null` when [error] is set.
+  /// - [error]: an [AdaptyError] object representing the error, or `null` when the page was opened.
   void flowViewDidFinishWebPaymentNavigation(
     AdaptyUIFlowView view,
     AdaptyPaywallProduct? product,

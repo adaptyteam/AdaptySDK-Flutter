@@ -83,19 +83,31 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// safe-area insets (e.g. a `SafeArea`), so native paddings would double up.
   final bool androidEnableSafeArea;
 
+  /// The text for each custom tag of the flow, by tag name. A tag whose name starts with `VC_` shows the balance
+  /// of a virtual currency of the user, and the text you pass for it is not used.
   final Map<String, String>? customTags;
   final Map<String, DateTime>? customTimers;
 
   /// The asset for each custom asset of the flow, by asset id. On iOS, a Flutter asset that isn't
   /// found leaves the widget empty and reports [AdaptyErrorCode.wrongParam] to [onDidReceiveError].
   final Map<String, AdaptyCustomAsset>? customAssets;
+
+  /// Data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow starts. It holds JSON
+  /// values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of these. A payload that
+  /// can't be encoded fails the build of this widget, and a rebuild with such a payload replaces the view with an error
+  /// widget; a later rebuild with a payload that can be encoded creates a new view, which starts the flow again.
+  ///
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing it
+  /// to another payload that can be encoded has no effect on a mounted widget; rebuild the widget under a different
+  /// [Key] to pass another payload.
+  final Map<String, dynamic>? startPayload;
+
   final Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams;
 
-  /// Called when the flow has loaded into the widget, whether or not the widget is on screen at
-  /// that moment. On iOS it is called once. On Android it is called again each time the widget's
-  /// native view is detached from the window and attached again while the widget stays, for
-  /// example when the app's Flutter view is recreated in the same activity; [onDidDisappear] is
-  /// called before that.
+  /// Called when the flow has loaded into the widget, whether or not the widget is on screen at that moment. On iOS it
+  /// is called once for each native view the widget creates (see [startPayload]). On Android it is called again each
+  /// time the widget's native view is detached from the window and attached again while the widget stays, for example
+  /// when the app's Flutter view is recreated in the same activity; [onDidDisappear] is called before that.
   final void Function(AdaptyUIFlowView)? onDidAppear;
 
   /// Not called when the widget is removed, so do not rely on it for that. On iOS a flow shown by
@@ -144,7 +156,11 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// 2 seconds apart. On iOS, there is no timed retry, but the flow loads the products again each
   /// time its view appears while they are missing.
   final void Function(AdaptyUIFlowView, AdaptyError)? onDidFailLoadingProducts;
+
+  /// Called when the web payment navigation is finished, with the product, and an error if the page
+  /// couldn't be opened. On Android the product is `null` when there is an error.
   final void Function(AdaptyUIFlowView, AdaptyPaywallProduct?, AdaptyError?)? onDidFinishWebPaymentNavigation;
+
   /// Called when the flow emits an analytic event, with the event's name and parameters. Read
   /// numeric parameters as `num`: a whole number can arrive as `int`.
   final void Function(AdaptyUIFlowView, String, Map<String, dynamic>)? onDidReceiveAnalyticEvent;
@@ -160,6 +176,7 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
     this.customTimers,
     this.customAssets,
     this.productPurchaseParams,
+    this.startPayload,
     this.onDidAppear,
     this.onDidDisappear,
     this.onDidPerformAction,
@@ -196,6 +213,7 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
   Map<String, DateTime>? customTimers,
   Map<String, AdaptyCustomAsset>? customAssets,
   Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? productPurchaseParams,
+  Map<String, dynamic>? startPayload,
 }) {
   return {
     Argument.flow: flow.jsonValue,
@@ -219,6 +237,7 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
                 ...entry.value.jsonValue,
               })
           .toList(),
+    if (startPayload != null) Argument.startPayload: startPayload,
     if (productPurchaseParams != null)
       Argument.productPurchaseParameters: AdaptyProductIdentifier.convertProductPurchaseParamsToJson(
         productPurchaseParams,
@@ -256,6 +275,12 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
   void _onPlatformViewCreated(int id) {
     final viewId = '$adaptyEmbeddedViewIdPrefix$id';
     final runtime = AdaptyRuntime.current;
+    // A build that failed replaced the earlier native view with an error widget, and a later build created this one:
+    // the earlier view is gone, so stop listening under its id where it was registered.
+    final previousViewId = _viewId;
+    if (previousViewId != null && previousViewId != viewId) {
+      _runtime?.ui.eventsProxy.unregisterFlowEventsListener(previousViewId);
+    }
     _viewId = viewId;
     _runtime = runtime;
     runtime.ui.eventsProxy.registerFlowEventsListener(this, viewId);
@@ -288,21 +313,25 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
       customTimers: widget.customTimers,
       customAssets: widget.customAssets,
       productPurchaseParams: widget.productPurchaseParams,
+      startPayload: widget.startPayload,
     );
+    // Encoded once, before the kind of view is chosen, so that creation params that can't be encoded as JSON fail the
+    // build on every platform, the host included.
+    final encodedCreationParams = json.encode(creationParams);
 
     final viewKind = AdaptyRuntime.current.environment.platform.viewKind;
     if (viewKind == AdaptyPlatformViewKind.uiKit) {
       return UiKitView(
         viewType: 'adaptyui_flow_platform_view',
         onPlatformViewCreated: _onPlatformViewCreated,
-        creationParams: json.encode(creationParams),
+        creationParams: encodedCreationParams,
         creationParamsCodec: const StandardMessageCodec(),
       );
     } else if (viewKind == AdaptyPlatformViewKind.android) {
       return AndroidView(
         viewType: 'adaptyui_flow_platform_view',
         onPlatformViewCreated: _onPlatformViewCreated,
-        creationParams: json.encode(creationParams),
+        creationParams: encodedCreationParams,
         creationParamsCodec: const StandardMessageCodec(),
       );
     } else {

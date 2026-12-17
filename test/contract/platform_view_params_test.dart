@@ -28,12 +28,12 @@ const _cross = 'crossplatform/src/main/java/com/adapty/internal/crossplatform';
 /// The native side reads the creation parameters of a flow view as the request that creates one.
 final _flowViewDecoders =
     '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:23-25 as '
-    'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no '
+    'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no '
     'product_purchase_parameters), localization_strategy: '
     'Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; ${repositoryRefs.android} '
-    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-20, '
-    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, preferred_locales and localization_strategy: '
-    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, $_cross/ui/CreateFlowViewArgs.kt:22-32; $flowDecoders; '
+    '$_cross/ui/FlowUiManager.kt:214-217 as $_cross/ui/CreateFlowViewArgs.kt:8-21, '
+    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:23-40, preferred_locales, start_payload and localization_strategy: '
+    '$_cross/CreateFlowViewArgsTypeAdapterFactory.kt:42-64, $_cross/ui/CreateFlowViewArgs.kt:23-33; $flowDecoders; '
     'the Flutter host on iOS also reads '
     'flow.placement.developer_id and flow.variation_id for the error of a view that is not shown: '
     'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:273-282';
@@ -45,7 +45,7 @@ final _customAssetDecoders =
 
 /// The native side reads the creation parameters of an onboarding view as the request that creates one.
 final _onboardingViewDecoders =
-    '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:65-67 as '
+    '${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:66-68 as '
     'Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateOnboardingView.swift:20-23; ${repositoryRefs.android} '
     '$_cross/ui/OnboardingUiManager.kt:77 as $_cross/ui/CreateOnboardingViewArgs.kt:6-9; $onboardingDecoders';
 
@@ -54,7 +54,7 @@ const _neverSent = {
   'flow_platform_view': {
     'preload_products':
         'the widget does not preload products; without the key Android reads false '
-        '($_cross/CreateFlowViewArgsTypeAdapterFactory.kt:32-33) and iOS builds the view without a preload',
+        '($_cross/CreateFlowViewArgsTypeAdapterFactory.kt:34-35) and iOS builds the view without a preload',
     'load_timeout':
         'the widget has no load timeout; without the key both natives use their default '
         '($_cross/ui/FlowUiManager.kt:240; ios Request.AdaptyUICreateFlowView.swift loadTimeout is optional)',
@@ -107,6 +107,17 @@ AdaptyFlow _flowOf(String caseName, ContractPlatform platform) {
 
 const _safeAreaIgnored = {
   '/enable_safe_area_paddings': {ContractPlatform.ios},
+};
+
+/// The start payload of the full flow view case: every kind of member JSON carries, a `null` one included.
+const _payload = <String, dynamic>{
+  'source': 'onboarding',
+  'step': 3,
+  'ratio': 0.5,
+  'trial': true,
+  'coupon': null,
+  'tags': ['new', 'promo'],
+  'user': {'tier': 'gold', 'visits': 12},
 };
 
 final _cases = [
@@ -173,6 +184,7 @@ final _cases = [
           ),
         ),
       },
+      startPayload: _payload,
     ),
     (platform) => {
       'flow': flowSentBack(platform),
@@ -203,9 +215,12 @@ final _cases = [
           'points': {'x0': 0.5, 'y0': 0.0, 'x1': 0.5, 'y1': 1.0},
         },
       ],
+      'start_payload': _payload,
     },
     ignoredBy: _safeAreaIgnored,
-    moreDecoders: _customAssetDecoders,
+    moreDecoders:
+        '$_customAssetDecoders; start_payload: ${repositoryRefs.ios} Sources.Codable/KeyedDecodingContainer+Any.swift:34-87, '
+        '${repositoryRefs.android} $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:49-52',
   ),
   _ViewCase(
     'flow_platform_view',

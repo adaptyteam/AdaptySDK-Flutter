@@ -27,6 +27,7 @@ import 'package:adapty_flutter/src/models/adapty_paywall_product.dart';
 import 'package:adapty_flutter/src/models/adapty_profile.dart';
 import 'package:adapty_flutter/src/models/adapty_promoted_product.dart';
 import 'package:adapty_flutter/src/models/adapty_purchase_result.dart';
+import 'package:adapty_flutter/src/models/adapty_refund_saver_settings.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_action.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_dialog.dart';
 import 'package:adapty_flutter/src/models/adaptyui/adaptyui_flow_view.dart';
@@ -93,6 +94,7 @@ final Map<String, _Read> _responseReaders = {
   'get_paywall_products': (v) => [for (final p in v as List<dynamic>) AdaptyPaywallProductJSONBuilder.fromJsonValue(p)],
   'get_pending_store_message_types': (v) => [for (final t in v as List<dynamic>) t as String],
   'get_profile': (v) => AdaptyProfileJSONBuilder.fromJsonValue(v),
+  'get_server_refund_saver_settings': (v) => AdaptyRefundSaverSettingsJSONBuilder.fromJsonValue(v),
   'identify': _nothing,
   'is_activated': (v) => v as bool,
   'log_show_flow': _nothing,
@@ -402,6 +404,7 @@ final _profileIos = {
   'nonSubscriptions': {
     'com.app.coins': [_coins(store: 'app_store')],
   },
+  'virtualCurrencies': <String, Object?>{},
   'appliedExternalAttributionProviders': ['apple_search_ads'],
   'isTestUser': false,
 };
@@ -415,6 +418,20 @@ final _profileAndroid = {
   'nonSubscriptions': {
     'com.app.coins': [_coins(store: 'play_store')],
   },
+  'virtualCurrencies': <String, Object?>{},
+  'appliedExternalAttributionProviders': <Object?>[],
+  'isTestUser': false,
+};
+
+/// What an app gets from the smallest profile the native side writes, with [virtualCurrencies] as its balances.
+Map<String, Object?> _minimalProfile({required Map<String, int> virtualCurrencies}) => {
+  'profileId': 'profile-1',
+  'customerUserId': null,
+  'customAttributes': <String, Object?>{},
+  'accessLevels': <String, Object?>{},
+  'subscriptions': <String, Object?>{},
+  'nonSubscriptions': <String, Object?>{},
+  'virtualCurrencies': virtualCurrencies,
   'appliedExternalAttributionProviders': <Object?>[],
   'isTestUser': false,
 };
@@ -875,6 +892,61 @@ _projected = [
     expected: {'status': 'not determined'},
   ),
   (
+    method: 'get_server_refund_saver_settings',
+    caseName: 'default',
+    platform: ios,
+    project: _refundSaverSettingsOf,
+    expected: {
+      'collectingRefundDataConsent': true,
+      'appDefaultCollectingRefundDataConsent': false,
+      'refundPreference': 'grant_prorated',
+    },
+  ),
+  (
+    method: 'get_server_refund_saver_settings',
+    caseName: 'without_consent',
+    platform: ios,
+    project: _refundSaverSettingsOf,
+    expected: {
+      'collectingRefundDataConsent': null,
+      'appDefaultCollectingRefundDataConsent': true,
+      'refundPreference': 'no_preference',
+    },
+  ),
+  (
+    method: 'get_server_refund_saver_settings',
+    caseName: 'declined',
+    platform: ios,
+    project: _refundSaverSettingsOf,
+    expected: {
+      'collectingRefundDataConsent': false,
+      'appDefaultCollectingRefundDataConsent': true,
+      'refundPreference': 'decline',
+    },
+  ),
+  (
+    method: 'get_server_refund_saver_settings',
+    caseName: 'granted',
+    platform: ios,
+    project: _refundSaverSettingsOf,
+    expected: {
+      'collectingRefundDataConsent': true,
+      'appDefaultCollectingRefundDataConsent': true,
+      'refundPreference': 'grant',
+    },
+  ),
+  (
+    method: 'get_server_refund_saver_settings',
+    caseName: 'unknown_preference',
+    platform: ios,
+    project: _refundSaverSettingsOf,
+    expected: {
+      'collectingRefundDataConsent': false,
+      'appDefaultCollectingRefundDataConsent': false,
+      'refundPreference': 'future_preference',
+    },
+  ),
+  (
     method: 'get_profile',
     caseName: 'error',
     platform: ios,
@@ -910,6 +982,29 @@ _projected = [
         },
       },
     },
+  ),
+  (
+    method: 'get_profile',
+    caseName: 'virtual_currencies',
+    platform: ios,
+    project: _profileOf,
+    // Ids are case-sensitive, and a zero balance is a balance.
+    expected: _minimalProfile(virtualCurrencies: {'COINS': 120, 'coins': 0}),
+  ),
+  (
+    method: 'get_profile',
+    caseName: 'virtual_currencies',
+    platform: android,
+    project: _profileOf,
+    expected: _minimalProfile(virtualCurrencies: {'COINS': 120, 'coins': 0}),
+  ),
+  (
+    method: 'get_profile',
+    caseName: 'balance_above_int64',
+    platform: ios,
+    project: _profileOf,
+    // The native writes a balance as a UInt; one above the largest int reads as the largest int.
+    expected: _minimalProfile(virtualCurrencies: {'BIG': 9223372036854775807}),
   ),
   (
     method: 'get_flow',
@@ -998,6 +1093,7 @@ Object? _offerValuesOf(Object? model) => [
 Object? _flowOf(Object? model) => projectFlow(model! as AdaptyFlow);
 Object? _purchaseOf(Object? model) => projectPurchaseResult(model! as AdaptyPurchaseResult);
 Object? _installationOf(Object? model) => projectInstallationStatus(model! as AdaptyInstallationStatus);
+Object? _refundSaverSettingsOf(Object? model) => projectRefundSaverSettings(model! as AdaptyRefundSaverSettings);
 Object? _errorOf(Object? model) => projectError(model! as AdaptyError);
 Object? _itself(Object? model) => model;
 Object? _flowViewOf(Object? model) => projectFlowView(model! as AdaptyUIFlowView);
@@ -1188,6 +1284,11 @@ final Map<String, _PublicCall> _publicCalls = {
     projectRead: _itself,
   ),
   'get_profile': (call: () => Adapty().getProfile(), project: _profileOf, projectRead: null),
+  'get_server_refund_saver_settings': (
+    call: () => Adapty().getServerRefundSaverSettings(),
+    project: _refundSaverSettingsOf,
+    projectRead: null,
+  ),
   'is_activated': (call: () => Adapty().isActivated(), project: _itself, projectRead: null),
   'make_promoted_purchase': (
     call: () => Adapty().makePromotedPurchase(product: _promotedProduct()),

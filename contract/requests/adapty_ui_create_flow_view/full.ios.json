@@ -1,10 +1,10 @@
 {
   "provenance": {
     "source": "golden",
-    "native": "ios@4.6.1"
+    "native": "ios@4.8.0"
   },
   "expect": null,
-  "notes": "ios@4.6.1 Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no product_purchase_parameters), localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CreateFlowViewArgs.kt:8-20, crossplatform/src/main/java/com/adapty/internal/crossplatform/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, preferred_locales and localization_strategy: crossplatform/src/main/java/com/adapty/internal/crossplatform/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CreateFlowViewArgs.kt:22-32, custom_assets: ios@4.6.1 Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.AdaptyCustomAssets.Identifiable.swift:29-93; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, crossplatform/src/main/java/com/adapty/internal/crossplatform/FileLocationArgsDeserializer.kt:16-28; flow: ios@4.6.1 Sources/Placements/Entities/AdaptyFlow.swift:46-83, Sources/Placements/Entities/AdaptyFlowPaywall.swift:55-79; android@4.6.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:30-62, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51",
+  "notes": "ios@4.8.0 Sources.AdaptyPlugin/Requests/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no product_purchase_parameters), localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCallHandler.kt:476-487, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CreateFlowViewArgs.kt:8-21, crossplatform/src/main/java/com/adapty/internal/crossplatform/CreateFlowViewArgsTypeAdapterFactory.kt:23-40, preferred_locales, start_payload and localization_strategy: crossplatform/src/main/java/com/adapty/internal/crossplatform/CreateFlowViewArgsTypeAdapterFactory.kt:42-64, crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/CreateFlowViewArgs.kt:23-33, custom_assets: ios@4.8.0 Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.AdaptyCustomAssets.Identifiable.swift:29-93; android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, crossplatform/src/main/java/com/adapty/internal/crossplatform/FileLocationArgsDeserializer.kt:16-28; start_payload: ios@4.8.0 Sources.Codable/KeyedDecodingContainer+Any.swift:34-87, android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/CreateFlowViewArgsTypeAdapterFactory.kt:49-52; flow: ios@4.8.0 Sources/Placements/Entities/AdaptyFlow.swift:46-83, Sources/Placements/Entities/AdaptyFlowPaywall.swift:55-79; android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowTypeAdapterFactory.kt:30-62, crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyFlowPaywallTypeAdapterFactory.kt:24-51",
   "payload": {
     "flow": {
       "placement": {
@@ -149,6 +149,21 @@
           "y1": 1.0
         }
       }
-    ]
+    ],
+    "start_payload": {
+      "source": "onboarding",
+      "step": 3,
+      "ratio": 0.5,
+      "trial": true,
+      "coupon": null,
+      "tags": [
+        "new",
+        "promo"
+      ],
+      "user": {
+        "tier": "gold",
+        "visits": 12
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 /// A value the native side sends that this SDK version doesn't know, and reads anyway — a purchase result type as
-/// pending, an installation status as not determined — is one warning in the log sink of the runtime the answer or the
-/// event belongs to: never printed past that sink, never written to another runtime, never an error record.
+/// pending, an installation status as not determined, a virtual currency balance it can't read as left out — is one
+/// warning in the log sink of the runtime the answer or the event belongs to: never printed past that sink, never
+/// written to another runtime, never an error record.
 import 'dart:async';
 
 import 'package:adapty_flutter/adapty_flutter.dart';
@@ -133,6 +134,38 @@ void main() {
 
     expect(observer.purchases, [isA<AdaptyPurchaseResultPending>()]);
     expect(_warnings(sinkA), [(AdaptyLogLevel.warn, _purchaseWarning('future_result'))]);
+    expect(_warnings(sinkB), isEmpty);
+    expect(printed, isEmpty);
+  });
+
+  test('a balance it can\'t read in a profile update is one warning in the log of the runtime of the event', () async {
+    final fake = FakeTransport();
+    final (a, sinkA, sinkB) = twoRuntimes(fake);
+    final next = a.runBound(() => Adapty().didUpdateProfileStream).first;
+
+    final printed = await printedBy(() async {
+      await fake.deliver('did_load_latest_profile', {
+        'profile': {
+          'profile_id': 'profile-1',
+          'segment_hash': 'segment-hash',
+          'timestamp': 1,
+          'is_test_user': false,
+          'virtual_currencies': {
+            'COINS': {'available': 5},
+            'NEG': {'available': -1},
+          },
+        },
+      });
+    });
+
+    expect((await next).virtualCurrencies.keys, ['COINS']);
+    expect(_warnings(sinkA), [
+      (
+        AdaptyLogLevel.warn,
+        'Adapty received a virtual currency balance it can\'t read, "NEG": {"available":-1}, and leaves that currency '
+            'out of the profile.',
+      ),
+    ]);
     expect(_warnings(sinkB), isEmpty);
     expect(printed, isEmpty);
   });

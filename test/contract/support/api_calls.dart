@@ -334,6 +334,17 @@ const _purchaseParametersSent = {
   'is_offer_personalized': true,
 };
 
+/// The start payload of the full flow view cases: every kind of member JSON carries, a `null` one included.
+const _payload = <String, dynamic>{
+  'source': 'onboarding',
+  'step': 3,
+  'ratio': 0.5,
+  'trial': true,
+  'coupon': null,
+  'tags': ['new', 'promo'],
+  'user': {'tier': 'gold', 'visits': 12},
+};
+
 const _configurationIgnored = {
   // iOS: Sources/Configuration/AdaptyConfiguration.Builder+Decodable.swift:13-31 has no such keys.
   '/configuration/google_adid_collection_disabled': {ios},
@@ -359,11 +370,11 @@ final _profileParametersDecoders =
     '$_androidRef $_handler:370-379, $_cross/entities.kt:105-107, adapty/src/main/java/com/adapty/models/AdaptyProfileParameters.kt:6-14';
 
 final _createFlowViewDecoders =
-    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:53-73 (no enable_safe_area_paddings, no product_purchase_parameters), '
+    '$_iosRef $_plugin/Request.AdaptyUICreateFlowView.swift:54-90 (no enable_safe_area_paddings, no product_purchase_parameters), '
     'localization_strategy: Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUILocalizationStrategy+Decodable.swift:17-31; '
-    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-20, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:22-38, '
-    'preferred_locales and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:40-57, '
-    '$_cross/ui/CreateFlowViewArgs.kt:22-32';
+    '$_androidRef $_handler:476-487, $_cross/ui/CreateFlowViewArgs.kt:8-21, $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:23-40, '
+    'preferred_locales, start_payload and localization_strategy: $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:42-64, '
+    '$_cross/ui/CreateFlowViewArgs.kt:23-33';
 
 final _webPaywallDecoders =
     '$_iosRef $_plugin/Request.CreateWebPaywallUrl.swift:17-26, $_plugin/Request.OpenWebPaywall.swift:18-29, '
@@ -752,7 +763,7 @@ final List<ApiCall> apiCalls = [
     ),
   ),
   // The codes of the other two genders, as both natives write theirs: Sources/Profile/Entities/AdaptyProfile.Gender.swift:30-32,
-  // adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:397-402 (Android reads the parameter as the code itself).
+  // adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:402-407 (Android reads the parameter as the code itself).
   ApiCall(
     'update_profile',
     'gender_female',
@@ -1447,9 +1458,7 @@ final List<ApiCall> apiCalls = [
     'default',
     (rt) => Adapty().updateRefundPreference(AdaptyRefundPreference.grant),
     {
-      ios: SentRequest(const {
-        'refund_preference': 'grant',
-      }, source: _decoders('Request.UpdateRefundPreference.swift:17-19', null)),
+      ios: SentRequest(const {'refund_preference': 'grant'}, source: _refundPreferenceDecoders),
       android: null,
     },
   ),
@@ -1471,6 +1480,29 @@ final List<ApiCall> apiCalls = [
       android: null,
     },
   ),
+  ApiCall(
+    'update_refund_preference',
+    'grant_prorated',
+    (rt) => Adapty().updateRefundPreference(AdaptyRefundPreference.grantProrated),
+    {
+      ios: SentRequest(const {'refund_preference': 'grant_prorated'}, source: _refundPreferenceDecoders),
+      android: null,
+    },
+  ),
+  // A preference this version doesn't know goes out as it is: the iOS decoder takes any string.
+  ApiCall(
+    'update_refund_preference',
+    'custom_value',
+    (rt) => Adapty().updateRefundPreference(const AdaptyRefundPreference('future_preference')),
+    {
+      ios: SentRequest(const {'refund_preference': 'future_preference'}, source: _refundPreferenceDecoders),
+      android: null,
+    },
+  ),
+  ApiCall('get_server_refund_saver_settings', 'default', (rt) => Adapty().getServerRefundSaverSettings(), {
+    ios: SentRequest(const {}, source: _decoders('Request.GetServerRefundSaverSettings.swift:12-17', null)),
+    android: null,
+  }),
   ApiCall('present_code_redemption_sheet', 'default', (rt) => Adapty().presentCodeRedemptionSheet(), {
     ios: SentRequest(const {}, source: _decoders('Request.PresentCodeRedemptionSheet.swift:12', null)),
     android: null,
@@ -1523,6 +1555,7 @@ final List<ApiCall> apiCalls = [
           ),
         ),
       },
+      startPayload: _payload,
     ),
     {
       for (final platform in ContractPlatform.values)
@@ -1559,10 +1592,13 @@ final List<ApiCall> apiCalls = [
                 'points': {'x0': 0.5, 'y0': 0.0, 'x1': 0.5, 'y1': 1.0},
               },
             ],
+            'start_payload': _payload,
           },
           source:
               '$_createFlowViewDecoders, custom_assets: $_iosRef Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyUI.AdaptyCustomAssets.Identifiable.swift:29-93; '
-              '$_androidRef $_cross/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, $_cross/FileLocationArgsDeserializer.kt:16-28; $_flowDecoders',
+              '$_androidRef $_cross/AdaptyCustomAssetTypeAdapterFactory.kt:31-115, $_cross/FileLocationArgsDeserializer.kt:16-28; '
+              'start_payload: $_iosRef Sources.Codable/KeyedDecodingContainer+Any.swift:34-87, '
+              '$_androidRef $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:49-52; $_flowDecoders',
           ignoredBy: const {
             '/enable_safe_area_paddings': {ios},
           },
@@ -1876,7 +1912,7 @@ final _logLevelDecoders = _decoders(
   '$_handler:191-199, $_cross/entities.kt:64-66, $_cross/AdaptyLogLevelDeserializer.kt:19-28',
 );
 final _refundPreferenceDecoders = _decoders(
-  'Request.UpdateRefundPreference.swift:17-19, Sources/Events/Entities.Public/AdaptyRefundPreference.swift:10-16',
+  'Request.UpdateRefundPreference.swift:17-19, Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:26-39',
   null,
 );
 final _offerIdentifierDecoders =

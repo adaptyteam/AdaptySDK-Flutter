@@ -1,5 +1,6 @@
 /// The arguments a request declares hidden: the `-->` line of the call shows `<redacted>` in their place, the native
-/// side gets them as they are, and a call without them is logged as it is sent.
+/// side gets them as they are, and a call without them is logged as it is sent. The start payload of a flow is app data
+/// that may hold user data, so it is hidden like the API key.
 ///
 /// `AdaptyLogger.logLevel` is static and outlives a test, so every test restores it.
 import 'dart:convert';
@@ -168,7 +169,20 @@ void main() {
     );
   });
 
-  test('NativeMethod.activate hides exactly the API key of the configuration, and every other request nothing', () {
+  test('createFlowView logs the start payload as <redacted>, and the native side gets the payload', () async {
+    final line = await callLine(NativeMethod.createFlowView, {
+      'flow': 'f',
+      'start_payload': {'email': 'user@example.com', 'step': 3},
+    });
+
+    expect(line, '[0001] --> Adapty.adapty_ui_create_flow_view(), Args: {"flow":"f","start_payload":"<redacted>"}');
+    expect(fake.calls.single.$2, {
+      'flow': 'f',
+      'start_payload': {'email': 'user@example.com', 'step': 3},
+    });
+  });
+
+  test('only activate and createFlowView hide arguments: the API key and the start payload', () {
     expect(
       {
         for (final request in <NativeRequest>[...NativeMethod.values, ...NativeEventResponse.values])
@@ -176,6 +190,7 @@ void main() {
       },
       {
         'activate': ['configuration.api_key'],
+        'adapty_ui_create_flow_view': ['start_payload'],
       },
     );
   });

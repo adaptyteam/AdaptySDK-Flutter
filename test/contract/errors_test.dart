@@ -131,6 +131,9 @@ const _readAnyway = {
   'get_flow/without_variations': 'a flow without variations has no paywalls',
   'get_flow_for_default_audience/without_variations': 'a flow without variations has no paywalls',
   'get_current_installation_status/unknown_status': 'an installation status it does not know is not determined',
+  'get_profile/negative_balance': 'a balance below 0 is left out of the profile, with a warning',
+  'get_profile/balance_not_an_integer':
+      'a balance that is not a whole number is left out of the profile, with a warning',
   'make_promoted_purchase/unknown_type': 'a purchase result type it does not know is a pending purchase',
 };
 
@@ -297,6 +300,22 @@ void main() {
         expect(_warnings(rt), [
           'Adapty received an installation status this SDK version doesn\'t know, "future_status", and reads it as not '
               'determined.',
+        ]);
+      });
+    }
+
+    for (final (caseName, kept, id, balance) in [
+      ('negative_balance', ['COINS'], 'NEG', '{"available":-1}'),
+      ('balance_not_an_integer', <String>[], 'FRAC', '{"available":2.5}'),
+    ]) {
+      test('a balance it can\'t read in get_profile/$caseName is left out of the profile, with one warning', () async {
+        final rt = installContractRuntime(platform: ios);
+        rt.native.respond('get_profile', caseName);
+
+        expect((await Adapty().getProfile()).virtualCurrencies.keys, kept);
+        expect(_warnings(rt), [
+          'Adapty received a virtual currency balance it can\'t read, "$id": $balance, and leaves that currency out of '
+              'the profile.',
         ]);
       });
     }
