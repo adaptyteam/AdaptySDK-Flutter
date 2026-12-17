@@ -79,7 +79,8 @@ void main() {
             throwsA(
               isA<AdaptyError>()
                   .having((error) => error.code, 'code', AdaptyErrorCode.wrongParam)
-                  .having((error) => error.message, 'message', 'Failed to encode start payload'),
+                  .having((error) => error.message, 'message', 'Failed to encode start payload')
+                  .having((error) => error.detail, 'detail', startsWith('Converting object')),
             ),
           );
 
@@ -159,6 +160,12 @@ void main() {
       androidEnableSafeArea: false,
       startPayload: _payload,
     );
+    final withEmptyPayload = buildFlowPlatformViewCreationParams(
+      flow: _flow(),
+      preferredLocales: const [],
+      androidEnableSafeArea: false,
+      startPayload: const {},
+    );
     final withoutPayload = buildFlowPlatformViewCreationParams(
       flow: _flow(),
       preferredLocales: const [],
@@ -169,6 +176,7 @@ void main() {
     final widgetSends = jsonDecode(json.encode(withPayload)) as Map<String, dynamic>;
     expect(widgetSends['start_payload'], sent['start_payload']);
     expect(widgetSends['start_payload'], _payload);
+    expect(withEmptyPayload, containsPair('start_payload', <String, dynamic>{}));
     expect(withoutPayload, isNot(contains('start_payload')));
   });
 

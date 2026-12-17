@@ -141,6 +141,7 @@ void main() {
   test('a balance it can\'t read is left out with one warning each, and the other balances stay', () async {
     final bad = <String, Object?>{
       'NEG': {'available': -1},
+      'NEG_WHOLE': {'available': -5.0},
       'FRAC': {'available': 2.5},
       'STR': {'available': '5'},
       'NULL': {'available': null},

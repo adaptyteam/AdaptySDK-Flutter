@@ -75,8 +75,8 @@ String _code(String source) {
 
 /// The integer literals of [source] that a web int can't hold exactly, as written. Doubles are fine.
 List<String> _unsafeLiterals(String source) => [
-  for (final match in RegExp(r'(?<![\w.$])(0[xX][0-9a-fA-F]+|\d+)(?!\w|\.\d|[eE][+-]?\d)').allMatches(_code(source)))
-    if (BigInt.parse(match.group(1)!.replaceFirst(RegExp('^0[xX]'), '0x')) > _limit) match.group(1)!,
+  for (final match in RegExp(r'(?<![\w.$])(0[xX][0-9a-fA-F][0-9a-fA-F_]*|\d[\d_]*)(?!\w|\.\d|[eE][+-]?\d)').allMatches(_code(source)))
+    if (BigInt.parse(match.group(1)!.replaceAll('_', '').replaceFirst('0X', '0x')) > _limit) match.group(1)!,
 ];
 
 void main() {
@@ -89,6 +89,13 @@ void main() {
       expect(_unsafeLiterals('final a = 0xFFFFFFFFFFFFFFFF; final b = -9007199254740993;'), [
         '0xFFFFFFFFFFFFFFFF',
         '9007199254740993',
+      ]);
+    });
+
+    test('finds a literal with digit separators', () {
+      expect(_unsafeLiterals('final a = 9_223_372_036_854_775_807; final b = 0x7FFF_FFFF_FFFF_FFFF;'), [
+        '9_223_372_036_854_775_807',
+        '0x7FFF_FFFF_FFFF_FFFF',
       ]);
     });
 
