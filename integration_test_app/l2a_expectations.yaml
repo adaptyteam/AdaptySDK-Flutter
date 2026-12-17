@@ -21,7 +21,7 @@ probed:
   ios_runtime: '27.0'
   xcode: '27.0'
   android: 4.8.0
-  android_bom: '4.8.0'
+  android_bom: '4.8.1'
 defaults:
   not_activated:
     ios:

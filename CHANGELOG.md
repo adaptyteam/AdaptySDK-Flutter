@@ -31,8 +31,9 @@
 - [Android] In a flow, an image that loads but can't be decoded no longer replaces the one already shown.
 - [Android] Onboarding events that come in quick succession, such as actions and analytics events, all reach your app. Before, some could be lost.
 - [Android] When the media cache of AdaptyUI grows over `diskStorageSizeLimit` of `AdaptyUIMediaCacheConfiguration`, files older than 7 days are removed. Before, they never were.
+- [Android] On Android 6 and lower, closing a flow that uses a blend mode, such as text with the `multiply` blend mode, no longer crashes the app.
 
-Native dependencies in this release: iOS **4.8.0**, Android **4.8.0** (crossplatform **4.8.0**).
+Native dependencies in this release: iOS **4.8.0**, Android **4.8.1** (crossplatform **4.8.0**).
 
 # 4.6.1
 
