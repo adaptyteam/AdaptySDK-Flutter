@@ -132,7 +132,8 @@ class AdaptyUI {
   /// - [startPayload]: data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow
   /// starts. It holds JSON values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of
   /// these. A payload that can't be encoded fails the call with an [AdaptyError] with
-  /// [AdaptyErrorCode.wrongParam] before anything is sent.
+  /// [AdaptyErrorCode.wrongParam] before anything is sent. The script normally starts when the view is created, not
+  /// when it is presented: send later changes with [sendAppMessage].
   ///
   /// **Returns**
   /// - an [AdaptyUIFlowView] object, representing the requested flow screen.
