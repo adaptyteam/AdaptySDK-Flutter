@@ -1,4 +1,4 @@
-# 4.8.0-dev.1
+# 4.8.0
 
 ### ⚠️ Breaking
 
@@ -31,6 +31,10 @@
 - [Android] Closing a flow with a blend mode no longer crashes the app on Android 6 and lower.
 
 Native dependencies in this release: iOS **4.8.0**, Android **4.8.1** (crossplatform **4.8.0**).
+
+❗️ Don't forget to update your [local fallback file](https://adapty.io/docs/flutter-use-fallback-paywalls) if needed.
+
+**Full Changelog**: https://github.com/adaptyteam/AdaptySDK-Flutter/compare/4.6.1...4.8.0
 
 # 4.6.1
 
