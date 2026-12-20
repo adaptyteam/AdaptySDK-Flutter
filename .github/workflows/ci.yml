@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [dev, master]
+    branches: [dev, master, 'release/**', 'hotfix/**']
   push:
-    branches: [dev, master]
+    branches: [dev, master, 'release/**', 'hotfix/**']
 
 permissions:
   contents: read
@@ -127,8 +127,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # master carries released versions: compare with the release before the one in pubspec.yaml
-      ADAPTY_RELEASE_LINE: ${{ github.ref == 'refs/heads/master' || github.base_ref == 'master' }}
+      # master carries released versions, and release/hotfix branches the version being released: compare with the
+      # release before the one in pubspec.yaml.
+      ADAPTY_RELEASE_LINE: ${{ github.ref == 'refs/heads/master' || github.base_ref == 'master'
+        || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.base_ref, 'release/')
+        || startsWith(github.ref, 'refs/heads/hotfix/') || startsWith(github.base_ref, 'hotfix/') }}
     steps:
       - uses: actions/checkout@v5
         with:
