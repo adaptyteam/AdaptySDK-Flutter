@@ -167,10 +167,15 @@ void main() {
     });
 
     test('the Flutter version comes from .fvmrc, never from a literal', () {
-      expect(
-        File(_workflowPath).readAsStringSync(),
-        isNot(matches(RegExp(r'flutter.*\d+\.\d+\.\d+', caseSensitive: false))),
-      );
+      // The release tag next to the commit of subosito/flutter-action is the version of the action, not of Flutter.
+      final lines = [
+        for (final line in File(_workflowPath).readAsLinesSync())
+          if (!fixedToCommit.hasMatch(line.trim())) line,
+      ];
+      expect(lines, isNotEmpty);
+      for (final line in lines) {
+        expect(line, isNot(matches(RegExp(r'flutter.*\d+\.\d+\.\d+', caseSensitive: false))));
+      }
       var found = 0;
       for (final MapEntry(key: job, value: _) in _jobs().entries) {
         final steps = _steps(job as String);
