@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "ios@4.8.0"
+  },
+  "expect": null,
+  "notes": "ios@4.8.0 Sources/Profile/Entities/AdaptyRefundSaverSettings.swift:26-39 (any preference string is passed through). The server returns a stored grant_prorated as grant (default.ios.json); this case only shows that the iOS native would pass grant_prorated through if it came back",
+  "payload": {
+    "success": {
+      "collecting_refund_data_consent": true,
+      "collecting_refund_data_default": false,
+      "refund_preference": "grant_prorated"
+    }
+  }
+}
