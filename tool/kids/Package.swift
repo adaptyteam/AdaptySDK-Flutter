@@ -11,6 +11,10 @@ let package = Package(
     products: [
         .library(name: "adapty-flutter-kids", targets: ["adapty_flutter_kids"]),
     ],
+    // No dependency on the FlutterFramework package that Flutter 3.41+ generates: the plugin supports Flutter 3.32,
+    // where ../FlutterFramework does not exist and SwiftPM would fail to resolve. Add .package(name: "FlutterFramework",
+    // path: "../FlutterFramework") and its product once the floor in pubspec.yaml is 3.41 or higher
+    // (test/tool/swiftpm_flutter_framework_test.dart).
     dependencies: [
         // Pinned exactly to the iOS 4.8.0 stable release; the Flutter bridge (AdaptyPlugin) targets this
         // exact native version, so we must not resolve to newer 4.x releases it wasn't built against.

@@ -1,7 +1,7 @@
 // What ci.yml lets its jobs do. Without a permissions block the token of every job gets the default permissions of
 // the repository settings, which may include writing to it; and a third-party action named by a tag runs whatever
-// commit the tag is moved to. The jobs that check the public API and run the JVM tests of the Android plugin name
-// their third-party actions by commit, as the native probe workflow does.
+// commit the tag is moved to. Every job names its third-party actions by commit and keeps no token after the
+// checkout, as the native probe workflow does.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +11,10 @@ import 'workflow_actions.dart';
 
 const _workflowPath = '.github/workflows/ci.yml';
 
-/// The jobs whose third-party actions are named by commit.
-const _fixedJobs = ['api', 'android-unit'];
+/// The names of the jobs of the workflow [text].
+List<String> _jobNames(String text) => [
+  for (final name in ((loadYaml(text) as YamlMap)['jobs'] as YamlMap).keys) name as String,
+];
 
 /// The lines of [job] in the workflow [text]: from its key to the key of the next job, or to the end of the file.
 List<String> _jobLines(String text, String job) {
@@ -46,8 +48,9 @@ List<String> _permissionProblems(String text) {
 void main() {
   final text = File(_workflowPath).readAsStringSync();
 
-  test('the jobs that check the public API and run the Android unit tests name third-party actions by commit', () {
-    for (final job in _fixedJobs) {
+  test('every job names third-party actions by commit', () {
+    expect(_jobNames(text), isNotEmpty);
+    for (final job in _jobNames(text)) {
       final lines = _jobLines(text, job);
       expect(lines, isNotEmpty, reason: 'no job $job');
       final thirdParty = thirdPartyUses(lines);
@@ -58,11 +61,12 @@ void main() {
     }
   });
 
-  // Both jobs run third-party code (dart_apitool, Gradle plugins and dependencies) and need no token after the
-  // checkout, which otherwise leaves it in .git/config for that code to read.
-  test('the jobs that check the public API and run the Android unit tests keep no credentials after the checkout', () {
+  // Every job runs third-party code (pub packages, dart_apitool, Gradle plugins and dependencies) and needs no token
+  // after the checkout, which otherwise leaves it in .git/config for that code to read.
+  test('every job keeps no credentials after the checkout', () {
     final jobs = (loadYaml(text) as YamlMap)['jobs'] as YamlMap;
-    for (final job in _fixedJobs) {
+    expect(jobs, isNotEmpty);
+    for (final job in _jobNames(text)) {
       final checkouts = [
         for (final step in (jobs[job] as YamlMap)['steps'] as YamlList)
           if ('${(step as YamlMap)['uses']}'.startsWith('actions/checkout@')) step,

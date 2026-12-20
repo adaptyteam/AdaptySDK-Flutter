@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [dev, master]
+    branches: [dev, master, 'release/**', 'hotfix/**']
   push:
-    branches: [dev, master]
+    branches: [dev, master, 'release/**', 'hotfix/**']
 
 permissions:
   contents: read
@@ -27,8 +27,10 @@ jobs:
       DART_FLOOR: 3.8.0
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_FLOOR }}
           channel: stable
@@ -70,8 +72,10 @@ jobs:
             channel: stable   # latest stable (SwiftPM default-on)
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: ${{ matrix.channel }}
           cache: true
@@ -127,14 +131,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # master carries released versions: compare with the release before the one in pubspec.yaml
-      ADAPTY_RELEASE_LINE: ${{ github.ref == 'refs/heads/master' || github.base_ref == 'master' }}
+      # master carries released versions, and release/hotfix branches the version being released: compare with the
+      # release before the one in pubspec.yaml.
+      ADAPTY_RELEASE_LINE: ${{ github.ref == 'refs/heads/master' || github.base_ref == 'master'
+        || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.base_ref, 'release/')
+        || startsWith(github.ref, 'refs/heads/hotfix/') || startsWith(github.base_ref, 'hotfix/') }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.50.1 # keep in sync with .fvmrc
           cache: true
@@ -168,7 +175,7 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.50.1 # keep in sync with .fvmrc
           cache: true

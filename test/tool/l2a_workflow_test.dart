@@ -4,6 +4,7 @@
 @TestOn('mac-os || linux')
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -35,10 +36,18 @@ List<String> _jobsRunning(String script) => [
     if ('${(value as YamlMap)['steps']}'.contains(script)) key as String,
 ];
 
-/// The paths of the change filter that decides whether the devices run.
-Set<Object?> _nativeFilter() {
+/// The paths of the change filter [name]: `native` decides whether the devices run, `xctest` whether the XCTests of
+/// the example run.
+Set<Object?> _filter(String name) {
   final filter = (_steps('changes').singleWhere((s) => s['id'] == 'filter')['with'] as YamlMap)['filters'];
-  return ((loadYaml(filter as String) as YamlMap)['native'] as YamlList).toSet();
+  return ((loadYaml(filter as String) as YamlMap)[name] as YamlList).toSet();
+}
+
+/// The expression that picks the newest available iOS runtime in `ios.sh`, with its whitespace collapsed.
+String _iosRuntimeQuery(String text) {
+  final match = RegExp(r"simctl list runtimes -j \| jq -r '([^']*)'").firstMatch(text);
+  expect(match, isNotNull, reason: 'no query of the iOS runtimes');
+  return match![1]!.replaceAll(RegExp(r'\s+'), ' ');
 }
 
 /// Whether the change filter [paths] covers [path]: one of them names it or ends with `/**` under a folder above it.
@@ -167,10 +176,15 @@ void main() {
     });
 
     test('the Flutter version comes from .fvmrc, never from a literal', () {
-      expect(
-        File(_workflowPath).readAsStringSync(),
-        isNot(matches(RegExp(r'flutter.*\d+\.\d+\.\d+', caseSensitive: false))),
-      );
+      // The release tag next to the commit of subosito/flutter-action is the version of the action, not of Flutter.
+      final lines = [
+        for (final line in File(_workflowPath).readAsLinesSync())
+          if (!fixedToCommit.hasMatch(line.trim())) line,
+      ];
+      expect(lines, isNotEmpty);
+      for (final line in lines) {
+        expect(line, isNot(matches(RegExp(r'flutter.*\d+\.\d+\.\d+', caseSensitive: false))));
+      }
       var found = 0;
       for (final MapEntry(key: job, value: _) in _jobs().entries) {
         final steps = _steps(job as String);
@@ -266,22 +280,35 @@ void main() {
     });
 
     test('the change filter covers every input of the native probe', () {
-      expect(_nativeFilter(), {
+      expect(_filter('native'), {
         'ios/**',
         'android/**',
         'contract/**',
         'integration_test_app/**',
         'tool/l2a/**',
         'tool/contract/**',
-        'lib/src/models/**',
-        'lib/src/platform_views/**',
-        'lib/src/runtime/adapty_native_transport.dart',
-        'lib/src/constants/method.dart',
-        'lib/src/adaptyui_events_proxy.dart',
+        'lib/**',
         'pubspec.yaml',
         '.fvmrc',
         '.github/workflows/l2a.yml',
       });
+    });
+
+    // Nearly every file of the plugin builds a request or routes a native event, and a list of single files has
+    // already missed the two that build every request (adapty.dart, adaptyui.dart).
+    test('the change filter covers every Dart file of the plugin', () {
+      final listed = Process.runSync('git', ['ls-files', 'lib']);
+      if (listed.exitCode != 0) fail('git ls-files lib failed: ${listed.stderr}');
+      final files = [
+        for (final path in '${listed.stdout}'.split('\n'))
+          if (path.endsWith('.dart')) path,
+      ];
+      if (files.isEmpty) fail('git ls-files lib lists no Dart file');
+      final filter = _filter('native');
+      expect([
+        for (final file in files)
+          if (!_filterCovers(filter, file)) file,
+      ], isEmpty);
     });
 
     test('the change filter covers every file of the plugin that the integration test app imports', () {
@@ -292,7 +319,7 @@ void main() {
           if (path.endsWith('.dart')) path,
       ];
       if (files.isEmpty) fail('git ls-files integration_test_app lists no Dart file');
-      final filter = _nativeFilter();
+      final filter = _filter('native');
       final uncovered = [
         for (final file in files)
           if (File(file).existsSync())
@@ -312,6 +339,109 @@ void main() {
       expect(_filterCovers(filter, 'lib/src/constants/method.dart.bak'), isFalse);
       expect(_filterCovers(filter, 'lib/src/models_extra.dart'), isFalse);
       expect(_filterCovers(filter, 'lib/src/adaptyui_events_proxy.dart'), isFalse);
+    });
+
+    group('the XCTests of the example', () {
+      const job = 'ios-unit';
+
+      test('run on a simulator, and the run fails when none ran', () {
+        final steps = _steps(job);
+        final run = [for (final step in steps) '${step['run']}'];
+        expect(run.where((r) => r.contains('flutter build ios --config-only')), hasLength(1));
+        final test = run.indexWhere((r) => r.contains('xcodebuild test'));
+        expect(test, isNot(-1));
+        for (final flag in ['-only-testing:RunnerTests', '-parallel-testing-enabled NO', '-resultBundlePath']) {
+          expect(run[test], contains(flag));
+        }
+        final guard = run.indexWhere((r) => r.contains('xcresulttool'));
+        expect(guard, greaterThan(test));
+        for (final key in ['passedTests', 'failedTests', 'skippedTests']) {
+          expect(run[guard], contains(key));
+        }
+        final upload = steps.singleWhere((s) => '${s['uses']}'.startsWith('actions/upload-artifact'));
+        expect(upload['if'], 'failure() || cancelled()');
+        expect((upload['with'] as YamlMap)['path'], r'${{ runner.temp }}/RunnerTests.xcresult');
+      });
+
+      group('the check that the tests ran', () {
+        // The step, run where the job runs it, with an xcrun that prints [summary] as the result of the tests.
+        Future<int> check(Map<String, Object> summary) async {
+          final step = _steps(job).singleWhere((s) => '${s['run']}'.contains('xcresulttool'));
+          final bin = Directory.systemTemp.createTempSync('l2a_xcrun_');
+          addTearDown(() => bin.deleteSync(recursive: true));
+          final xcrun = File('${bin.path}/xcrun')
+            ..writeAsStringSync("#!/bin/bash\ncat <<'JSON'\n${jsonEncode(summary)}\nJSON\n");
+          Process.runSync('chmod', ['+x', xcrun.path]);
+          final result = await Process.run(
+            'bash',
+            ['-eo', 'pipefail', '-c', step['run'] as String],
+            environment: {'PATH': '${bin.path}:${Platform.environment['PATH']}', 'RUNNER_TEMP': bin.path},
+          );
+          return result.exitCode;
+        }
+
+        Map<String, Object> summary({int passed = 2, int failed = 0, int skipped = 0}) => {
+          'totalTestCount': passed + failed + skipped,
+          'passedTests': passed,
+          'failedTests': failed,
+          'skippedTests': skipped,
+        };
+
+        test('passes when every test of RunnerTests.swift passed', () async {
+          expect(await check(summary()), 0);
+        });
+
+        test('fails when no test ran, a test failed or was skipped, or fewer passed than the file has', () async {
+          expect(await check(summary(passed: 0)), isNot(0));
+          expect(await check(summary(passed: 1, failed: 1)), isNot(0));
+          expect(await check(summary(skipped: 1)), isNot(0));
+          expect(await check(summary(passed: 1)), isNot(0));
+        });
+      });
+
+      test('run on the runner and Xcode of the iOS probe, on a simulator made by its rule', () {
+        final probe = _jobsRunning(_iosScript).single;
+        expect((_jobs()[job] as YamlMap)['runs-on'], (_jobs()[probe] as YamlMap)['runs-on']);
+        String xcode(String job) =>
+            '${(_steps(job).singleWhere((s) => '${s['uses']}'.startsWith('maxim-lobanov/setup-xcode'))['with'] as YamlMap)['xcode-version']}';
+        expect(xcode(job), xcode(probe));
+        final run = [for (final step in _steps(job)) '${step['run']}'];
+        final simulator = run.singleWhere((r) => r.contains('simctl create'));
+        expect(_iosRuntimeQuery(simulator), _iosRuntimeQuery(File(_iosScript).readAsStringSync()));
+        // A simulator created a moment ago failed to launch the app under test until it had booted once.
+        expect(simulator, contains('simctl boot "\$udid"'));
+        expect(simulator, contains('simctl bootstatus "\$udid" -b'));
+        final test = run.singleWhere((r) => r.contains('xcodebuild test'));
+        expect(test, contains('platform=iOS Simulator,id='));
+        expect(test, isNot(contains('OS=latest')));
+        expect(run.where((r) => r.contains('simctl delete')), hasLength(1));
+      });
+
+      test('cache the Swift packages of the folder they build in', () {
+        final cache = _steps(job).singleWhere((s) => '${s['uses']}'.startsWith('actions/cache@'));
+        final paths = _cachePaths(job, cache);
+        expect(paths, hasLength(1));
+        expect(paths.single, endsWith('/SourcePackages'));
+        final folder = paths.single.substring(0, paths.single.length - '/SourcePackages'.length);
+        expect(folder, startsWith('~/'));
+        final test = _steps(job).singleWhere((s) => '${s['run']}'.contains('xcodebuild test'))['run'] as String;
+        expect(test, contains('-derivedDataPath "\$HOME/${folder.substring(2)}"'));
+      });
+
+      test('run when the iOS plugin or the iOS project of the example changes', () {
+        expect(_filter('xctest'), {
+          'ios/**',
+          'example/ios/**',
+          'example/pubspec.yaml',
+          'pubspec.yaml',
+          '.fvmrc',
+          '.github/workflows/l2a.yml',
+        });
+        final outputs = (_jobs()['changes'] as YamlMap)['outputs'] as YamlMap;
+        expect(outputs['xctest'], '${outputs['native']}'.replaceAll('outputs.native', 'outputs.xctest'));
+        expect((_jobs()[job] as YamlMap)['needs'], 'changes');
+        expect((_jobs()[job] as YamlMap)['if'], "needs.changes.outputs.xctest == 'true'");
+      });
     });
 
     test('checkouts keep no credentials and third-party actions are fixed to a commit', () {
