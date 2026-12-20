@@ -105,13 +105,14 @@ class AdaptyUIFlowView {
   /// never completes.
   ///
   /// **Parameters**
-  /// - [title]: The title of the dialog.
-  /// - [content]: Descriptive text that provides additional details about the reason for the dialog.
-  /// - [primaryActionTitle]: The action title to display as part of the dialog. If you provide two actions, be sure the `defaultAction` cancels the operation and leaves things unchanged.
+  /// - [title]: The title of the dialog; leave it out for a dialog without a title.
+  /// - [content]: The text of the dialog; leave it out for a dialog without text.
+  /// - [primaryActionTitle]: The action title to display as part of the dialog. If you provide two actions, be sure
+  /// [primaryActionTitle] cancels the operation and leaves things unchanged.
   /// - [secondaryActionTitle]: The secondary action title to display as part of the dialog.
   Future<AdaptyUIDialogActionType> showDialog({
-    required String title,
-    required String content,
+    String? title,
+    String? content,
     required String primaryActionTitle,
     String? secondaryActionTitle,
   }) =>

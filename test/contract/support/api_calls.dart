@@ -1857,6 +1857,17 @@ final List<ApiCall> apiCalls = [
     ),
   ),
   ApiCall(
+    'adapty_ui_show_dialog',
+    'action_only',
+    (rt) => AdaptyUI().showDialog('view-1', primaryActionTitle: 'OK'),
+    _both(
+      SentRequest(const {
+        'id': 'view-1',
+        'configuration': {'default_action_title': 'OK'},
+      }, source: _showDialogDecoders),
+    ),
+  ),
+  ApiCall(
     'adapty_ui_open_url',
     'default',
     (rt) => AdaptyUI().openUrl('https://example.com/terms'),

@@ -186,4 +186,43 @@ void main() {
       expect([fromAdaptyUI, fromView], [AdaptyUIDialogActionType.primary, AdaptyUIDialogActionType.primary]);
     });
   });
+
+  test('showDialog without a title or content sends only the action titles', () async {
+    transport
+      ..reply('adapty_ui_create_flow_view', {
+        'id': 'view-1',
+        'placement_id': 'placement-id',
+        'variation_id': 'variation-id',
+      })
+      ..reply('adapty_ui_create_onboarding_view', {
+        'id': 'onboarding-view-1',
+        'placement_id': 'placement-id',
+        'variation_id': 'variation-id',
+      })
+      ..reply('adapty_ui_show_dialog', 'primary');
+    final flowView = await AdaptyUI().createFlowView(flow: _flow(), preferredLocales: const []);
+    final onboardingView = await AdaptyUI().createOnboardingView(onboarding: _onboarding());
+
+    final actions = [
+      await AdaptyUI().showDialog('view-1', primaryActionTitle: 'OK'),
+      await flowView.showDialog(primaryActionTitle: 'OK'),
+      await onboardingView.showDialog(primaryActionTitle: 'OK'),
+    ];
+
+    expect(sent('adapty_ui_show_dialog'), [
+      {
+        'id': 'view-1',
+        'configuration': {'default_action_title': 'OK'},
+      },
+      {
+        'id': 'view-1',
+        'configuration': {'default_action_title': 'OK'},
+      },
+      {
+        'id': 'onboarding-view-1',
+        'configuration': {'default_action_title': 'OK'},
+      },
+    ]);
+    expect(actions, everyElement(AdaptyUIDialogActionType.primary));
+  });
 }

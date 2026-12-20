@@ -5493,17 +5493,17 @@
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "title",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "content",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
@@ -5759,17 +5759,17 @@
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "title",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "content",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
@@ -7180,17 +7180,17 @@
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "title",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "content",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
