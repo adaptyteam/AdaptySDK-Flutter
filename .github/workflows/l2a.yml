@@ -170,7 +170,8 @@ jobs:
         working-directory: example
         run: flutter pub get && flutter build ios --config-only --simulator --debug
 
-      # Created on the newest available iOS runtime, as the probe creates its own, so that both run on the same one.
+      # Created on the newest available iOS runtime, as the probe creates its own, so that both run on the same one, and
+      # booted as the probe boots it: a simulator created a moment ago failed to launch the app under test.
       - name: Create the simulator
         id: simulator
         run: |
@@ -178,6 +179,8 @@ jobs:
             | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
           udid=$(xcrun simctl create XCT-iPhone-ci "iPhone 17 Pro" "$runtime")
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
 
       # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it.
       - name: Run the XCTests

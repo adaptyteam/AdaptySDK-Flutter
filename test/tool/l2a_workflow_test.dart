@@ -408,6 +408,9 @@ void main() {
         final run = [for (final step in _steps(job)) '${step['run']}'];
         final simulator = run.singleWhere((r) => r.contains('simctl create'));
         expect(_iosRuntimeQuery(simulator), _iosRuntimeQuery(File(_iosScript).readAsStringSync()));
+        // A simulator created a moment ago failed to launch the app under test until it had booted once.
+        expect(simulator, contains('simctl boot "\$udid"'));
+        expect(simulator, contains('simctl bootstatus "\$udid" -b'));
         final test = run.singleWhere((r) => r.contains('xcodebuild test'));
         expect(test, contains('platform=iOS Simulator,id='));
         expect(test, isNot(contains('OS=latest')));
