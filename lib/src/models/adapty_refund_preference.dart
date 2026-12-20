@@ -26,7 +26,10 @@ class AdaptyRefundPreference {
   /// Prefer that the refund is declined.
   static const decline = AdaptyRefundPreference('decline');
 
-  /// Prefer that a prorated refund is granted.
+  /// Prefer that a prorated refund is granted: only the part of the purchase the user hasn't used is refunded.
+  ///
+  /// The server stores it but returns it as [grant] from [Adapty.getServerRefundSaverSettings]. To tell the two
+  /// apart, keep your own record of the preference you set.
   static const grantProrated = AdaptyRefundPreference('grant_prorated');
 
   @override

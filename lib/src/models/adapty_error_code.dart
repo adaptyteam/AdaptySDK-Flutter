@@ -62,11 +62,11 @@ class AdaptyErrorCode {
   static const int adaptyNotInitialized = 20;
   static const int productNotFound = 22;
 
-  /// Neither native SDK of this version returns this code.
+  /// The SDK doesn't return this code to Flutter.
   static const int invalidJson = 23;
   static const int currentSubscriptionToUpdateNotFoundInHistory = 24;
 
-  /// Neither native SDK of this version returns this code.
+  /// The SDK doesn't return this code to Flutter.
   static const int pendingPurchase = 25;
   static const int billingServiceTimeout = 97;
   static const int featureNotSupported = 98;
@@ -77,6 +77,10 @@ class AdaptyErrorCode {
   static const int billingError = 106;
   static const int itemAlreadyOwned = 107;
   static const int itemNotOwned = 108;
+
+  /// Android only. A network error while talking to Google Play billing. The SDK may retry the call before it
+  /// returns it.
+  static const int billingNetworkError = 112;
 
   //////////////////////////////
   /// Custom StoreKit codes. ///
@@ -91,8 +95,8 @@ class AdaptyErrorCode {
   /// In-App Purchases are not allowed on this device.
   static const int cantMakePayments = 1003;
 
-  /// No purchases to restore. Neither native SDK of this version returns this code: check the
-  /// access levels of the profile that `Adapty().restorePurchases()` returns instead.
+  /// No purchases to restore. The SDK doesn't return this code to Flutter: check the access levels of the profile that
+  /// `Adapty().restorePurchases()` returns instead.
   static const int noPurchasesToRestore = 1004;
 
   /// Can't find a valid receipt.
@@ -104,9 +108,20 @@ class AdaptyErrorCode {
   /// Receipt refresh operation has been failed.
   static const int refreshReceiptFailed = 1010;
 
-  /// Error occurred in the process of restoring purchases. Neither native SDK of this version
-  /// returns this code.
+  /// Error occurred in the process of restoring purchases.
+  /// The SDK doesn't return this code to Flutter.
   static const int receiveRestoredTransactionsFailed = 1011;
+
+  /// iOS only. StoreKit couldn't return the subscription status needed to check whether the user can take a
+  /// win-back offer of a product.
+  static const int fetchSubscriptionStatusFailed = 1020;
+
+  /// iOS only. A transaction had no identifier. The SDK doesn't return this code to Flutter.
+  static const int unknownTransactionId = 1030;
+
+  /// iOS only. The payment is deferred, for example while it waits for Ask to Buy approval. The SDK doesn't return
+  /// this code to Flutter: `Adapty().makePurchase()` reports such a purchase as `AdaptyPurchaseResultPending`.
+  static const int paymentPendingError = 1050;
 
   /// iOS only. The billing plan of the product can't be bought on this device or in this
   /// storefront.
@@ -146,6 +161,10 @@ class AdaptyErrorCode {
 
   static const int unsupportedData = 3007;
 
+  /// `Adapty().logout()` was called while no customer user id is set: the user was never identified or has already
+  /// logged out.
+  static const int unidentifiedUserLogout = 3020;
+
   static const int fetchTimeoutError = 3101;
 
   /// iOS only. Another operation of the same kind, such as showing store messages, is already in
@@ -174,6 +193,10 @@ class AdaptyErrorCode {
   /// [Adapty.activate] completed, or after activating with `withActivateUI(false)`.
   static const int adaptyUINotActivated = 4003;
 
+  /// iOS only. AdaptyUI was activated a second time. The SDK doesn't return this code to Flutter: a second
+  /// `Adapty().activate()` fails with [activateOnceError] first.
+  static const int activateOnce = 4005;
+
   /// iOS only. The flow has an element of an unexpected type.
   static const int wrongComponentType = 4103;
 
@@ -195,6 +218,10 @@ class AdaptyErrorCode {
 
   /// iOS only. The web view of an onboarding failed.
   static const int webKit = 4200;
+
+  /// iOS only. An embedded view couldn't be created because it got no configuration. The SDK always passes one, so
+  /// this code points to an error in the SDK.
+  static const int platformView = 4300;
 
   /// This operation was interrupted by the system.
   static const int operationInterrupted = 9000;

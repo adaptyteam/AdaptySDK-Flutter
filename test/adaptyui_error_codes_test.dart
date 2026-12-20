@@ -38,6 +38,7 @@ void main() {
     expect(AdaptyErrorCode.platformNotSupported, 4001);
     expect(AdaptyErrorCode.adaptyNotActivated, 4002);
     expect(AdaptyErrorCode.adaptyUINotActivated, 4003);
+    expect(AdaptyErrorCode.activateOnce, 4005);
     expect(AdaptyErrorCode.wrongComponentType, 4103);
     expect(AdaptyErrorCode.wrongAssetType, 4104);
     expect(AdaptyErrorCode.jsException, 4105);
@@ -45,6 +46,7 @@ void main() {
     expect(AdaptyErrorCode.invalidActionURL, 4107);
     expect(AdaptyErrorCode.unsupportedURLScheme, 4108);
     expect(AdaptyErrorCode.webKit, 4200);
+    expect(AdaptyErrorCode.platformView, 4300);
   });
 
   test('an AdaptyUI failure of a request keeps its native code and message', () async {

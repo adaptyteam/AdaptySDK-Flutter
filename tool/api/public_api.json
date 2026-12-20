@@ -8149,6 +8149,16 @@
             "isReadable": true,
             "isStatic": true,
             "isWriteable": false,
+            "name": "billingNetworkError",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
             "name": "noProductIDsFound",
             "typeName": "int"
           },
@@ -8220,6 +8230,36 @@
             "isStatic": true,
             "isWriteable": false,
             "name": "receiveRestoredTransactionsFailed",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "fetchSubscriptionStatusFailed",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "unknownTransactionId",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "paymentPendingError",
             "typeName": "int"
           },
           {
@@ -8349,6 +8389,16 @@
             "isReadable": true,
             "isStatic": true,
             "isWriteable": false,
+            "name": "unidentifiedUserLogout",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
             "name": "fetchTimeoutError",
             "typeName": "int"
           },
@@ -8400,6 +8450,16 @@
             "isStatic": true,
             "isWriteable": false,
             "name": "adaptyUINotActivated",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "activateOnce",
             "typeName": "int"
           },
           {
@@ -8470,6 +8530,16 @@
             "isStatic": true,
             "isWriteable": false,
             "name": "webKit",
+            "typeName": "int"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": true,
+            "isWriteable": false,
+            "name": "platformView",
             "typeName": "int"
           },
           {

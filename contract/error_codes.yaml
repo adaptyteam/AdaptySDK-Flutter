@@ -155,6 +155,11 @@ codes:
     platforms: [android]
     native: {android: ITEM_NOT_OWNED}
     source: 'android@4.8.0 adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:19'
+  - name: billingNetworkError
+    code: 112
+    platforms: [android]
+    native: {android: BILLING_NETWORK_ERROR}
+    source: 'android@4.8.0 adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:20'
   - name: noProductIDsFound
     code: 1000
     platforms: [ios, android]
@@ -195,7 +200,22 @@ codes:
     code: 1011
     platforms: []
     reason: no native at the fixed refs returns it; kept as public API
-    source: 'lib/src/models/adapty_error_code.dart:109'
+    source: 'lib/src/models/adapty_error_code.dart:113'
+  - name: fetchSubscriptionStatusFailed
+    code: 1020
+    platforms: [ios]
+    native: {ios: fetchSubscriptionStatusFailed}
+    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:78'
+  - name: unknownTransactionId
+    code: 1030
+    platforms: [ios]
+    native: {ios: unknownTransactionId}
+    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:80'
+  - name: paymentPendingError
+    code: 1050
+    platforms: [ios]
+    native: {ios: paymentPendingError}
+    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:79'
   - name: billingPlanUnavailable
     code: 1060
     platforms: [ios]
@@ -256,6 +276,11 @@ codes:
     platforms: [ios]
     native: {ios: unsupportedData}
     source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:101'
+  - name: unidentifiedUserLogout
+    code: 3020
+    platforms: [ios, android]
+    native: {ios: unidentifiedUserLogout, android: LOGGING_OUT_UNIDENTIFIED_USER}
+    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:103; android@4.8.0 adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:32'
   - name: fetchTimeoutError
     code: 3101
     platforms: [ios]
@@ -287,6 +312,11 @@ codes:
     platforms: [ios]
     native: {ios: adaptyUINotActivated}
     source: 'ios@4.8.0 Sources.AdaptyUI/Error/AdaptyUIError.swift:36'
+  - name: activateOnce
+    code: 4005
+    platforms: [ios]
+    native: {ios: activateOnce}
+    source: 'ios@4.8.0 Sources.AdaptyUI/Error/AdaptyUIError.swift:37'
   - name: wrongComponentType
     code: 4103
     platforms: [ios]
@@ -322,6 +352,11 @@ codes:
     platforms: [ios]
     native: {ios: webKit}
     source: 'ios@4.8.0 Sources.AdaptyUI/Error/AdaptyUIError.swift:39'
+  - name: platformView
+    code: 4300
+    platforms: [ios]
+    native: {ios: platformView}
+    source: 'ios@4.8.0 Sources.AdaptyUI/Error/AdaptyUIError.swift:48'
   - name: operationInterrupted
     code: 9000
     platforms: [ios]
@@ -337,39 +372,4 @@ codes:
     platforms: []
     reason: the Flutter SDK raises it when it cannot read what the native returns
     source: 'lib/src/runtime/bridge.dart:58-63'
-not_in_sdk:
-  - code: 112
-    platforms: [android]
-    native: {android: BILLING_NETWORK_ERROR}
-    reason: the Flutter SDK has no constant for it
-    source: 'android@4.8.0 adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:20'
-  - code: 1020
-    platforms: [ios]
-    native: {ios: fetchSubscriptionStatusFailed}
-    reason: the Flutter SDK has no constant for it
-    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:78'
-  - code: 1030
-    platforms: [ios]
-    native: {ios: unknownTransactionId}
-    reason: the Flutter SDK has no constant for it
-    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:80'
-  - code: 1050
-    platforms: [ios]
-    native: {ios: paymentPendingError}
-    reason: the Flutter SDK has no constant for it
-    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:79'
-  - code: 3020
-    platforms: [ios, android]
-    native: {ios: unidentifiedUserLogout, android: LOGGING_OUT_UNIDENTIFIED_USER}
-    reason: the Flutter SDK has no constant for it
-    source: 'ios@4.8.0 Sources/Errors/AdaptyError.swift:103; android@4.8.0 adapty/src/main/java/com/adapty/errors/AdaptyErrorCode.kt:32'
-  - code: 4005
-    platforms: [ios]
-    native: {ios: activateOnce}
-    reason: the Flutter SDK has no constant for it
-    source: 'ios@4.8.0 Sources.AdaptyUI/Error/AdaptyUIError.swift:37'
-  - code: 4300
-    platforms: [ios]
-    native: {ios: platformView}
-    reason: the Flutter SDK has no constant for it
-    source: 'ios@4.8.0 Sources.AdaptyUI/Error/AdaptyUIError.swift:48'
+not_in_sdk: []
