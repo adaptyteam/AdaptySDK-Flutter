@@ -77,6 +77,22 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// — rebuild the widget under a different [Key] to render another grid.
   final String? customLayoutId;
 
+  /// How long the SDK waits for the view configuration of the flow before it loads it another way, 5 seconds by
+  /// default; less than 1 second counts as 1. It isn't a limit on the whole load: after that time the flow can still
+  /// appear. Except for test users, a configuration cached on the device is used without waiting.
+  ///
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
+  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to use another value.
+  final Duration? loadTimeout;
+
+  /// Android only. If `true`, the flow appears only after its products have loaded or failed to load, so prices show
+  /// as soon as it does. A failure doesn't keep the flow from appearing. On iOS the products load while the flow does,
+  /// and the flow appears without waiting for them. [loadTimeout] doesn't cover this wait. Defaults to `false`.
+  ///
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
+  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to use another value.
+  final bool preloadProducts;
+
   /// Android only. If `true`, the flow view applies the safe-area insets as
   /// paddings. Has no effect on iOS. Defaults to `false` for the embedded view,
   /// which is usually hosted inside a widget tree that already manages
@@ -171,6 +187,8 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
     required this.preferredLocales,
     this.localizationStrategy = AdaptyUILocalizationStrategy.auto,
     this.customLayoutId,
+    this.loadTimeout,
+    this.preloadProducts = false,
     this.androidEnableSafeArea = false,
     this.customTags,
     this.customTimers,
@@ -208,6 +226,8 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
   AdaptyUILocalizationStrategy localizationStrategy = AdaptyUILocalizationStrategy.auto,
   String? localizationResolverId,
   String? customLayoutId,
+  Duration? loadTimeout,
+  bool preloadProducts = false,
   required bool androidEnableSafeArea,
   Map<String, String>? customTags,
   Map<String, DateTime>? customTimers,
@@ -223,6 +243,8 @@ Map<String, dynamic> buildFlowPlatformViewCreationParams({
       resolverId: localizationResolverId,
     ),
     if (customLayoutId != null) Argument.customLayoutId: customLayoutId,
+    if (preloadProducts) Argument.preloadProducts: true,
+    if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
     Argument.enableSafeAreaPaddings: androidEnableSafeArea,
     if (customTags != null) Argument.customTags: customTags,
     if (customTimers != null)
@@ -308,6 +330,8 @@ class _AdaptyUIFlowPlatformViewState extends State<AdaptyUIFlowPlatformView>
       localizationStrategy: widget.localizationStrategy,
       localizationResolverId: _localizationResolverId,
       customLayoutId: widget.customLayoutId,
+      loadTimeout: widget.loadTimeout,
+      preloadProducts: widget.preloadProducts,
       androidEnableSafeArea: widget.androidEnableSafeArea,
       customTags: widget.customTags,
       customTimers: widget.customTimers,

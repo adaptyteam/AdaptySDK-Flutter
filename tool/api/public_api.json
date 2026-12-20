@@ -5493,17 +5493,17 @@
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "title",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "content",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
@@ -5759,17 +5759,17 @@
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "title",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "content",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
@@ -7180,17 +7180,17 @@
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "title",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
                 "isExperimental": false,
                 "isNamed": true,
-                "isRequired": true,
+                "isRequired": false,
                 "name": "content",
-                "typeName": "String"
+                "typeName": "String?"
               },
               {
                 "isDeprecated": false,
@@ -9687,6 +9687,22 @@
                 "isExperimental": false,
                 "isNamed": true,
                 "isRequired": false,
+                "name": "loadTimeout",
+                "typeName": "Duration?"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
+                "name": "preloadProducts",
+                "typeName": "bool"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
                 "name": "androidEnableSafeArea",
                 "typeName": "bool"
               },
@@ -9888,6 +9904,26 @@
             "isWriteable": false,
             "name": "customLayoutId",
             "typeName": "String?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "loadTimeout",
+            "typeName": "Duration?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "preloadProducts",
+            "typeName": "bool"
           },
           {
             "entryPoints": [],
