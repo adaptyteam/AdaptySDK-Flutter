@@ -81,14 +81,16 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
   /// default; less than 1 second counts as 1. It isn't a limit on the whole load: after that time the flow can still
   /// appear. Except for test users, a configuration cached on the device is used without waiting.
   ///
-  /// Like every other creation parameter of this widget, it is read once when the native view is created.
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
+  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to use another value.
   final Duration? loadTimeout;
 
   /// Android only. If `true`, the flow appears only after its products have loaded or failed to load, so prices show
   /// as soon as it does. A failure doesn't keep the flow from appearing. On iOS the products load while the flow does,
   /// and the flow appears without waiting for them. [loadTimeout] doesn't cover this wait. Defaults to `false`.
   ///
-  /// Like every other creation parameter of this widget, it is read once when the native view is created.
+  /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
+  /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to use another value.
   final bool preloadProducts;
 
   /// Android only. If `true`, the flow view applies the safe-area insets as
