@@ -118,7 +118,8 @@ class AdaptyUI {
   /// loaded or failed to load, so prices show as soon as the view is presented. A failure does
   /// not fail the call; the view loads them again when it appears. With `false` the call does not
   /// wait for them.
-  /// - [loadTimeout]: the longest the SDK waits for the view configuration of the flow to load, sent in seconds.
+  /// - [loadTimeout]: how long the SDK waits for the view configuration of the flow before it loads it another way,
+  /// 5 seconds by default; less than 1 second counts as 1.
   /// - [androidEnableSafeArea]: Android only. If `true`, the flow view applies the safe-area insets as paddings. Has no effect on iOS. Defaults to `true`.
   /// - [customTags]: the text for each custom tag of the flow, by tag name.
   /// A tag whose name starts with `VC_` shows the balance of a virtual currency of the user, and the text you pass for

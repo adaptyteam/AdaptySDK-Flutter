@@ -50,17 +50,7 @@ final _onboardingViewDecoders =
     '$_cross/ui/OnboardingUiManager.kt:77 as $_cross/ui/CreateOnboardingViewArgs.kt:6-9; $onboardingDecoders';
 
 /// The properties of the request that creates a view that its creation parameters never carry, with the reason.
-const _neverSent = {
-  'flow_platform_view': {
-    'preload_products':
-        'the widget does not preload products; without the key Android reads false '
-        '($_cross/CreateFlowViewArgsTypeAdapterFactory.kt:34-35) and iOS builds the view without a preload',
-    'load_timeout':
-        'the widget has no load timeout; without the key both natives use their default '
-        '($_cross/ui/FlowUiManager.kt:240; ios Request.AdaptyUICreateFlowView.swift loadTimeout is optional)',
-  },
-  'onboarding_platform_view': <String, String>{},
-};
+const _neverSent = {'flow_platform_view': <String, String>{}, 'onboarding_platform_view': <String, String>{}};
 
 /// The view type each embedded view registers on the native side.
 const _viewTypes = {
@@ -185,6 +175,8 @@ final _cases = [
         ),
       },
       startPayload: _payload,
+      loadTimeout: const Duration(milliseconds: 2500),
+      preloadProducts: true,
     ),
     (platform) => {
       'flow': flowSentBack(platform),
@@ -216,11 +208,15 @@ final _cases = [
         },
       ],
       'start_payload': _payload,
+      'load_timeout': 2.5,
+      'preload_products': true,
     },
     ignoredBy: _safeAreaIgnored,
     moreDecoders:
         '$_customAssetDecoders; start_payload: ${repositoryRefs.ios} Sources.Codable/KeyedDecodingContainer+Any.swift:34-87, '
-        '${repositoryRefs.android} $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:49-52',
+        '${repositoryRefs.android} $_cross/CreateFlowViewArgsTypeAdapterFactory.kt:49-52; load_timeout and '
+        'preload_products: ${repositoryRefs.ios} Sources.AdaptyPlugin/PlatformViewSupport/AdaptyPlugin+NativeViewRequest.swift:38-50 '
+        '(passes load_timeout on, never reads preload_products), ${repositoryRefs.android} $_cross/ui/FlowUiManager.kt:240,249',
   ),
   _ViewCase(
     'flow_platform_view',

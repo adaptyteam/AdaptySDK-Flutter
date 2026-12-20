@@ -9687,6 +9687,22 @@
                 "isExperimental": false,
                 "isNamed": true,
                 "isRequired": false,
+                "name": "loadTimeout",
+                "typeName": "Duration?"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
+                "name": "preloadProducts",
+                "typeName": "bool"
+              },
+              {
+                "isDeprecated": false,
+                "isExperimental": false,
+                "isNamed": true,
+                "isRequired": false,
                 "name": "androidEnableSafeArea",
                 "typeName": "bool"
               },
@@ -9888,6 +9904,26 @@
             "isWriteable": false,
             "name": "customLayoutId",
             "typeName": "String?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "loadTimeout",
+            "typeName": "Duration?"
+          },
+          {
+            "entryPoints": [],
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isReadable": true,
+            "isStatic": false,
+            "isWriteable": false,
+            "name": "preloadProducts",
+            "typeName": "bool"
           },
           {
             "entryPoints": [],

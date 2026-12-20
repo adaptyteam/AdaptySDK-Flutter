@@ -4,6 +4,7 @@
 
 - `AdaptyErrorCode.unidentifiedUserLogout`: the code `Adapty().logout()` fails with when no customer user id is set, that is, the user was never identified or has already logged out.
 - New `AdaptyErrorCode` constants for the other codes of the native SDKs: `billingNetworkError` (Android) and `fetchSubscriptionStatusFailed` (iOS), and `unknownTransactionId`, `paymentPendingError`, `activateOnce` and `platformView`, which you aren't expected to get from this version.
+- `loadTimeout` and `preloadProducts` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`. In this widget `preloadProducts` has an effect on Android only.
 
 # 4.8.0
 
