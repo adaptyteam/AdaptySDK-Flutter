@@ -62,11 +62,11 @@ class AdaptyErrorCode {
   static const int adaptyNotInitialized = 20;
   static const int productNotFound = 22;
 
-  /// Neither native SDK of this version returns this code.
+  /// The SDK doesn't return this code to Flutter.
   static const int invalidJson = 23;
   static const int currentSubscriptionToUpdateNotFoundInHistory = 24;
 
-  /// Neither native SDK of this version returns this code.
+  /// The SDK doesn't return this code to Flutter.
   static const int pendingPurchase = 25;
   static const int billingServiceTimeout = 97;
   static const int featureNotSupported = 98;
@@ -95,8 +95,8 @@ class AdaptyErrorCode {
   /// In-App Purchases are not allowed on this device.
   static const int cantMakePayments = 1003;
 
-  /// No purchases to restore. Neither native SDK of this version returns this code: check the
-  /// access levels of the profile that `Adapty().restorePurchases()` returns instead.
+  /// No purchases to restore. The SDK doesn't return this code to Flutter: check the access levels of the profile that
+  /// `Adapty().restorePurchases()` returns instead.
   static const int noPurchasesToRestore = 1004;
 
   /// Can't find a valid receipt.
@@ -108,15 +108,15 @@ class AdaptyErrorCode {
   /// Receipt refresh operation has been failed.
   static const int refreshReceiptFailed = 1010;
 
-  /// Error occurred in the process of restoring purchases. Neither native SDK of this version
-  /// returns this code.
+  /// Error occurred in the process of restoring purchases.
+  /// The SDK doesn't return this code to Flutter.
   static const int receiveRestoredTransactionsFailed = 1011;
 
   /// iOS only. StoreKit couldn't return the subscription status needed to check whether the user can take a
   /// win-back offer of a product.
   static const int fetchSubscriptionStatusFailed = 1020;
 
-  /// iOS only. A transaction had no identifier. This package doesn't return this code.
+  /// iOS only. A transaction had no identifier. The SDK doesn't return this code to Flutter.
   static const int unknownTransactionId = 1030;
 
   /// iOS only. The payment is deferred, for example while it waits for Ask to Buy approval. The SDK doesn't return
