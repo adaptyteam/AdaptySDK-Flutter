@@ -1,5 +1,10 @@
 # 4.8.1-dev.1
 
+### ✨ Added
+
+- `AdaptyErrorCode.unidentifiedUserLogout`: the code `Adapty().logout()` fails with when no customer user id is set, that is, the user was never identified or has already logged out.
+- New `AdaptyErrorCode` constants for the other codes of the native SDKs: `billingNetworkError` (Android) and `fetchSubscriptionStatusFailed` (iOS), and `unknownTransactionId`, `paymentPendingError`, `activateOnce` and `platformView`, which you aren't expected to get from this version.
+
 # 4.8.0
 
 ### ⚠️ Breaking

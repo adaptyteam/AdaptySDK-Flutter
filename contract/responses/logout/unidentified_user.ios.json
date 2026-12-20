@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "ios@4.8.0"
+  },
+  "expect": null,
+  "notes": "ios@4.8.0 Sources/Adapty.swift:267-274 (logout() of an anonymous user throws unidentifiedUserLogout), Sources/Errors/AdaptyError.swift:103 (code 3020), Sources/Errors/AdaptyError+Description.swift:16 (the message); the envelope as in get_profile/error.ios.json (detail is the SDK error encoded as a JSON string)",
+  "payload": {
+    "error": {
+      "adapty_code": 3020,
+      "message": "Logout cannot be called for an unidentified user",
+      "detail": "{\"adapty_code\":3020,\"message\":\"Logout cannot be called for an unidentified user\",\"detail\":\"AdaptyError.unidentifiedUserLogout\"}"
+    }
+  }
+}
