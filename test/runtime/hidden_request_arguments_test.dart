@@ -1,6 +1,6 @@
 /// The arguments a request declares hidden: the `-->` line of the call shows `<redacted>` in their place, the native
-/// side gets them as they are, and a call without them is logged as it is sent. The start payload of a flow and the
-/// payload of an app message are app data that may hold user data, so they are hidden like the API key.
+/// side gets them as they are, and a call without them is logged as it is sent. The custom tags and start payload of a
+/// flow and the payload of an app message are app data that may hold user data, so they are hidden like the API key.
 ///
 /// `AdaptyLogger.logLevel` is static and outlives a test, so every test restores it.
 import 'dart:convert';
@@ -182,6 +182,25 @@ void main() {
     });
   });
 
+  test('createFlowView logs the custom tags as <redacted>, and the native side gets them', () async {
+    final line = await callLine(NativeMethod.createFlowView, {
+      'flow': 'f',
+      'custom_tags': {'USERNAME': 'John'},
+      'custom_timers': {'t': '2026-01-01T00:00:00.000Z'},
+    });
+
+    expect(
+      line,
+      '[0001] --> Adapty.adapty_ui_create_flow_view(), '
+      'Args: {"flow":"f","custom_tags":"<redacted>","custom_timers":{"t":"2026-01-01T00:00:00.000Z"}}',
+    );
+    expect(fake.calls.single.$2, {
+      'flow': 'f',
+      'custom_tags': {'USERNAME': 'John'},
+      'custom_timers': {'t': '2026-01-01T00:00:00.000Z'},
+    });
+  });
+
   test('sendAppMessage logs the payload as <redacted>, and the native side gets the payload', () async {
     final line = await callLine(NativeMethod.sendAppMessage, {
       'id': 'view-1',
@@ -200,19 +219,22 @@ void main() {
     });
   });
 
-  test('the hidden arguments: the API key, the start payload of a flow and the payload of an app message', () {
-    expect(
-      {
-        for (final request in <NativeRequest>[...NativeMethod.values, ...NativeEventResponse.values])
-          if (request.hiddenArguments.isNotEmpty) request.wireName: request.hiddenArguments,
-      },
-      {
-        'activate': ['configuration.api_key'],
-        'adapty_ui_create_flow_view': ['start_payload'],
-        'adapty_ui_send_app_message': ['payload'],
-      },
-    );
-  });
+  test(
+    'the hidden arguments: the API key, the custom tags and start payload of a flow, and the payload of an app message',
+    () {
+      expect(
+        {
+          for (final request in <NativeRequest>[...NativeMethod.values, ...NativeEventResponse.values])
+            if (request.hiddenArguments.isNotEmpty) request.wireName: request.hiddenArguments,
+        },
+        {
+          'activate': ['configuration.api_key'],
+          'adapty_ui_create_flow_view': ['custom_tags', 'start_payload'],
+          'adapty_ui_send_app_message': ['payload'],
+        },
+      );
+    },
+  );
 
   test('no answer to an event hides anything', () {
     expect(
