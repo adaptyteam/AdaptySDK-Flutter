@@ -555,6 +555,6 @@ class _MaterialTextDialogState extends State<_MaterialTextDialog> {
 
 String _virtualCurrencies(AdaptyProfile profile) {
   final ids = profile.virtualCurrencies.keys.toList()..sort();
-  if (ids.isEmpty) return 'None';
+  if (ids.isEmpty) return 'None in the profile';
   return ids.map((id) => '$id: ${profile.virtualCurrencies[id]!.available}').join(', ');
 }
