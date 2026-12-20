@@ -72,8 +72,10 @@ enum NativeMethod implements NativeRequest {
   @override
   List<String> get hiddenArguments => switch (this) {
     activate => const ['configuration.api_key'],
-    // App data for the script of the flow, which may hold user data.
+    // Data the app hands to a flow, which may hold user data: the native SDKs log only ids of it.
+    // What goes to Adapty's server stays visible: the native SDKs log the request at verbose anyway.
     createFlowView => const ['start_payload'],
+    sendAppMessage => const ['payload'],
     _ => const [],
   };
 }

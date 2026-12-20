@@ -1,6 +1,6 @@
 /// The arguments a request declares hidden: the `-->` line of the call shows `<redacted>` in their place, the native
-/// side gets them as they are, and a call without them is logged as it is sent. The start payload of a flow is app data
-/// that may hold user data, so it is hidden like the API key.
+/// side gets them as they are, and a call without them is logged as it is sent. The start payload of a flow and the
+/// payload of an app message are app data that may hold user data, so they are hidden like the API key.
 ///
 /// `AdaptyLogger.logLevel` is static and outlives a test, so every test restores it.
 import 'dart:convert';
@@ -182,7 +182,25 @@ void main() {
     });
   });
 
-  test('only activate and createFlowView hide arguments: the API key and the start payload', () {
+  test('sendAppMessage logs the payload as <redacted>, and the native side gets the payload', () async {
+    final line = await callLine(NativeMethod.sendAppMessage, {
+      'id': 'view-1',
+      'message_id': 'm-1',
+      'payload': {'email': 'user@example.com', 'step': 3},
+    });
+
+    expect(
+      line,
+      '[0001] --> Adapty.adapty_ui_send_app_message(), Args: {"id":"view-1","message_id":"m-1","payload":"<redacted>"}',
+    );
+    expect(fake.calls.single.$2, {
+      'id': 'view-1',
+      'message_id': 'm-1',
+      'payload': {'email': 'user@example.com', 'step': 3},
+    });
+  });
+
+  test('the hidden arguments: the API key, the start payload of a flow and the payload of an app message', () {
     expect(
       {
         for (final request in <NativeRequest>[...NativeMethod.values, ...NativeEventResponse.values])
@@ -191,6 +209,7 @@ void main() {
       {
         'activate': ['configuration.api_key'],
         'adapty_ui_create_flow_view': ['start_payload'],
+        'adapty_ui_send_app_message': ['payload'],
       },
     );
   });
