@@ -273,15 +273,28 @@ void main() {
         'integration_test_app/**',
         'tool/l2a/**',
         'tool/contract/**',
-        'lib/src/models/**',
-        'lib/src/platform_views/**',
-        'lib/src/runtime/adapty_native_transport.dart',
-        'lib/src/constants/method.dart',
-        'lib/src/adaptyui_events_proxy.dart',
+        'lib/**',
         'pubspec.yaml',
         '.fvmrc',
         '.github/workflows/l2a.yml',
       });
+    });
+
+    // Nearly every file of the plugin builds a request or routes a native event, and a list of single files has
+    // already missed the two that build every request (adapty.dart, adaptyui.dart).
+    test('the change filter covers every Dart file of the plugin', () {
+      final listed = Process.runSync('git', ['ls-files', 'lib']);
+      if (listed.exitCode != 0) fail('git ls-files lib failed: ${listed.stderr}');
+      final files = [
+        for (final path in '${listed.stdout}'.split('\n'))
+          if (path.endsWith('.dart')) path,
+      ];
+      if (files.isEmpty) fail('git ls-files lib lists no Dart file');
+      final filter = _nativeFilter();
+      expect([
+        for (final file in files)
+          if (!_filterCovers(filter, file)) file,
+      ], isEmpty);
     });
 
     test('the change filter covers every file of the plugin that the integration test app imports', () {
