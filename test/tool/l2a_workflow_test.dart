@@ -1211,27 +1211,30 @@ void main() {
     /// The timeout of [job], in seconds.
     int jobTimeout(String job) => ((_jobs()[job] as YamlMap)['timeout-minutes'] as int) * 60;
 
-    test('is about three times the longest green run of the test seen on CI, and at least 5 minutes', () {
-      // Longest green runs on CI from 12-09 to 12-20 (steps.tsv of the runs): iOS probe 644 s and views 196 s, with
-      // the build of the app for the test; Android probe 327 s, views 44 s and flutter_activity 22 s.
-      expect(limit(_iosScript, 'probe'), 1800);
-      expect(limit(_iosScript, 'views'), 600);
-      expect(limit(_androidScript, 'probe'), 1000);
+    test('pins the limit of each test, which the scripts derive from the green runs they cite', () {
+      // The rule and the runs it is taken from are in the comments of test_limit in ios.sh and android.sh.
+      expect(limit(_iosScript, 'probe'), 1500);
+      expect(limit(_iosScript, 'views'), 690);
+      expect(limit(_androidScript, 'probe'), 900);
       expect(limit(_androidScript, 'views'), 300);
       expect(limit(_androidScript, 'flutter_activity'), 300);
     });
 
-    test('of the tests of a run together leave the job time for the rest of the run', () {
-      // The rest of a job on CI from 12-09 to 12-20, at most: iOS about 800 s before the tests (setup, device,
-      // pub-get, bundle, packages, build) and 90 s after; Android about 200 s before and after.
+    test('of a run that hangs in every test leave the job 5 minutes for its summary and artifacts', () {
+      // The longest time of a job outside its tests on CI from 12-09 to 12-21 (job logs): iOS 1013 s (setup, device,
+      // pub-get, bundle, packages, build, the steps after the tests), Android 260 s; and the grace of each stop.
+      const outside = {'ios': 1013, 'android': 260, 'android-flutter-activity': 260};
+      const grace = 10, spare = 300;
       expect(_jobsRunning(_iosScript), ['ios']);
       expect(_jobsRunning(_androidScript), ['android', 'android-flutter-activity']);
-      expect(limit(_iosScript, 'probe') + limit(_iosScript, 'views'), lessThan(jobTimeout('ios') - 900));
-      expect(limit(_androidScript, 'probe') + limit(_androidScript, 'views'), lessThan(jobTimeout('android') - 300));
-      expect(
-        limit(_androidScript, 'probe') + limit(_androidScript, 'flutter_activity'),
-        lessThan(jobTimeout('android-flutter-activity') - 300),
-      );
+      for (final (job, script, tests) in [
+        ('ios', _iosScript, ['probe', 'views']),
+        ('android', _androidScript, ['probe', 'views']),
+        ('android-flutter-activity', _androidScript, ['probe', 'flutter_activity']),
+      ]) {
+        final hang = outside[job]! + [for (final test in tests) limit(script, test) + grace].reduce((a, b) => a + b);
+        expect(hang + spare, lessThanOrEqualTo(jobTimeout(job)), reason: job);
+      }
     });
 
     test('applies to every flutter test a script runs', () {
@@ -1243,10 +1246,11 @@ void main() {
         ];
         expect(tests, isNotEmpty, reason: script);
         for (final i in tests) {
+          expect(lines[i].trimLeft(), startsWith('bash -c '), reason: '$script:${i + 1}');
           expect(
-            lines[i].trimLeft(),
-            startsWith(r'L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 bash -c '),
-            reason: '$script:${i + 1}',
+            lines[i - 1].trimLeft(),
+            r'L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 \',
+            reason: '$script:$i',
           );
         }
       }

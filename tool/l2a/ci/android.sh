@@ -108,12 +108,13 @@ flow_views=$(l2a_flow_views android "$L2A_OUT/bundle.log") || {
 tests=(probe views)
 [ "$variant" = flutter-activity ] && tests=(probe flutter_activity)
 
-# The time limit of each test in seconds: about three times its longest green run on CI (probe 327 s, views 44 s,
-# flutter_activity 22 s; views and flutter_activity at least 5 minutes, for a build after a change of the app), so that
-# a hang fails with the end of its log, well before the job timeout.
+# The time limit of each test in seconds, so that a hang fails with the end of its log before the job timeout: about
+# three times its longest green run on CI (probe 327 s, views 44 s, flutter_activity 22 s), and at least 5 minutes,
+# for a build after a change of the app. With up to about 260 s of the job outside the tests, a hang of both still
+# leaves the job about 5 minutes of its 30 for the summary and the artifacts.
 test_limit() {
   case $1 in
-    probe) echo 1000 ;;
+    probe) echo 900 ;;
     *) echo 300 ;;
   esac
 }
@@ -124,7 +125,8 @@ run_test() {
   "$ADB" -s "$serial" logcat -c
   l2a_start_guard "$serial" "$package" "$L2A_OUT/$test.egress.log"
   l2a_step "$test-guard-ready" infra 1 l2a_guard_ready "$L2A_OUT/$test.egress.log" || l2a_finish
-  L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart -d $serial"
+  L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 \
+    bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart -d $serial"
   l2a_stop_guard
   l2a_step "$test-egress" probe 1 l2a_guard_passed "$L2A_OUT/$test.egress.log"
   native_log "$test"

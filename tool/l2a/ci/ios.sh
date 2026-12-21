@@ -109,19 +109,21 @@ resolved=integration_test_app/ios/Runner.xcworkspace/xcshareddata/swiftpm/Packag
 ios_sha=$(cd "$L2A_ROOT" && jq -r '.pins[] | select(.identity == "adaptysdk-ios") | .state.revision' "$resolved")
 l2a_info resolved_ios_sha "${ios_sha:-unknown}"
 
-# The time limit of each test in seconds: about three times its longest green run on CI (probe 644 s, views 196 s,
-# each with the build of the app for the test), so that a hang fails with the end of its log, well before the job
-# timeout.
+# The time limit of each test in seconds, so that a hang fails with the end of its log before the job timeout: about
+# three times its longest green run on CI (views 228 s, with the build of the app for the test), but the probe only
+# 1500 s, 2.3 times its 644 s: with up to about 1013 s of the job outside the tests, a hang of both still leaves the
+# job about 6 minutes of its 60 for the summary and the artifacts.
 test_limit() {
   case $1 in
-    probe) echo 1800 ;;
-    *) echo 600 ;;
+    probe) echo 1500 ;;
+    *) echo 690 ;;
   esac
 }
 
 for test in probe views; do
   start=$(date '+%Y-%m-%d %H:%M:%S')
-  L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart \
+  L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 \
+    bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart \
     -d $udid --dart-define=L2A_IOS_SHA=$ios_sha"
   native_log "$test" "$start"
 done
