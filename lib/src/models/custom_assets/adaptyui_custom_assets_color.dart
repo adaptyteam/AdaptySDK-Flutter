@@ -13,15 +13,10 @@ extension on Color {
 final class AdaptyCustomAssetColor extends AdaptyCustomAsset {
   final Color color;
 
-  const AdaptyCustomAssetColor({
-    required this.color,
-  });
+  const AdaptyCustomAssetColor({required this.color});
 
   @override
   Map<String, dynamic> get jsonValue {
-    return {
-      'type': 'color',
-      'value': color.stringHexValue,
-    };
+    return {'type': 'color', 'value': color.stringHexValue};
   }
 }

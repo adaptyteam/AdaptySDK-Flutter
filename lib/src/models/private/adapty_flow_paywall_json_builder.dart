@@ -9,13 +9,13 @@ part of '../adapty_flow_paywall.dart';
 
 extension AdaptyFlowPaywallJSONBuilder on AdaptyFlowPaywall {
   dynamic get jsonValue => {
-        _Keys.placement: placement.jsonValue,
-        _Keys.paywallId: instanceIdentity,
-        _Keys.paywallName: name,
-        _Keys.variationId: variationId,
-        _Keys.products: _products.map((e) => e.jsonValue).toList(growable: false),
-        if (_webPurchaseUrl != null) _Keys.webPurchaseUrl: _webPurchaseUrl,
-      };
+    _Keys.placement: placement.jsonValue,
+    _Keys.paywallId: instanceIdentity,
+    _Keys.paywallName: name,
+    _Keys.variationId: variationId,
+    _Keys.products: _products.map((e) => e.jsonValue).toList(growable: false),
+    if (_webPurchaseUrl != null) _Keys.webPurchaseUrl: _webPurchaseUrl,
+  };
 
   /// The variation JSON does not carry its own `placement`: it is a property of
   /// the parent `AdaptyFlow` and is injected here, mirroring the iOS SDK where

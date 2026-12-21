@@ -32,8 +32,7 @@ class _Observer extends AdaptyUIFlowsEventsObserver {
     AdaptyUIFlowView view,
     AdaptyPaywallProduct product,
     AdaptyPurchaseResult purchaseResult,
-  ) =>
-      _record('finish purchase');
+  ) => _record('finish purchase');
 
   @override
   void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) => _record('finish restore');
@@ -115,31 +114,33 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
   });
 
-  test('a widget that throws on appear, an action and a finished purchase does not keep the events from the observer',
-      () async {
-    final widget = _Observer(throws: true);
-    final observer = _Observer();
-    AdaptyUI().setFlowsEventsObserver(observer);
-    register(widget, 'flutter_native_60');
+  test(
+    'a widget that throws on appear, an action and a finished purchase does not keep the events from the observer',
+    () async {
+      final widget = _Observer(throws: true);
+      final observer = _Observer();
+      AdaptyUI().setFlowsEventsObserver(observer);
+      register(widget, 'flutter_native_60');
 
-    final caught = [
-      ...await sendEvent('flow_view_did_appear', {'view': viewJson('flutter_native_60')}),
-      ...await sendEvent('flow_view_did_perform_action', {
-        'view': viewJson('flutter_native_60'),
-        'action': {'type': 'custom', 'value': 'next'},
-      }),
-      ...await sendEvent('flow_view_did_finish_purchase', {
-        'view': viewJson('flutter_native_60'),
-        'product': product,
-        'purchased_result': {'type': 'user_cancelled'},
-      }),
-    ];
+      final caught = [
+        ...await sendEvent('flow_view_did_appear', {'view': viewJson('flutter_native_60')}),
+        ...await sendEvent('flow_view_did_perform_action', {
+          'view': viewJson('flutter_native_60'),
+          'action': {'type': 'custom', 'value': 'next'},
+        }),
+        ...await sendEvent('flow_view_did_finish_purchase', {
+          'view': viewJson('flutter_native_60'),
+          'product': product,
+          'purchased_result': {'type': 'user_cancelled'},
+        }),
+      ];
 
-    expect(widget.events, ['appear', 'action', 'finish purchase']);
-    expect(observer.events, ['appear', 'action', 'finish purchase']);
-    expect(errorLines(), hasLength(3));
-    expect(caught, isEmpty);
-  });
+      expect(widget.events, ['appear', 'action', 'finish purchase']);
+      expect(observer.events, ['appear', 'action', 'finish purchase']);
+      expect(errorLines(), hasLength(3));
+      expect(caught, isEmpty);
+    },
+  );
 
   test('an observer that throws is logged once and nothing escapes uncaught', () async {
     final observer = _Observer(throws: true);
@@ -153,22 +154,24 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  test('an observer that throws on an early embedded error is logged once, and the widget still gets the error',
-      () async {
-    final observer = _Observer(throws: true);
-    final widget = _Observer();
-    AdaptyUI().setFlowsEventsObserver(observer);
+  test(
+    'an observer that throws on an early embedded error is logged once, and the widget still gets the error',
+    () async {
+      final observer = _Observer(throws: true);
+      final widget = _Observer();
+      AdaptyUI().setFlowsEventsObserver(observer);
 
-    final caught = await sendEvent('flow_view_did_receive_error', {
-      'view': viewJson('flutter_native_61'),
-      'error': {'adapty_code': 20, 'message': 'Adapty was not initialized'},
-      'id': 'flow_view_did_receive_error',
-    });
-    register(widget, 'flutter_native_61');
+      final caught = await sendEvent('flow_view_did_receive_error', {
+        'view': viewJson('flutter_native_61'),
+        'error': {'adapty_code': 20, 'message': 'Adapty was not initialized'},
+        'id': 'flow_view_did_receive_error',
+      });
+      register(widget, 'flutter_native_61');
 
-    expect(observer.events, ['error']);
-    expect(errorLines(), hasLength(1));
-    expect(caught, isEmpty);
-    expect(widget.events, ['error']);
-  });
+      expect(observer.events, ['error']);
+      expect(errorLines(), hasLength(1));
+      expect(caught, isEmpty);
+      expect(widget.events, ['error']);
+    },
+  );
 }

@@ -9,16 +9,14 @@ class AdaptyPurchaseParameters {
   /// Specifies whether the offer is personalized to the buyer (use for Android).
   bool? isOfferPersonalized;
 
-  AdaptyPurchaseParameters({
-    this.subscriptionUpdateParams = null,
-    this.isOfferPersonalized = null,
-  });
+  AdaptyPurchaseParameters({this.subscriptionUpdateParams = null, this.isOfferPersonalized = null});
 }
 
 class AdaptyPurchaseParametersBuilder {
   var _parameters = AdaptyPurchaseParameters();
 
-  void setSubscriptionUpdateParams(AdaptyAndroidSubscriptionUpdateParameters? value) => _parameters.subscriptionUpdateParams = value;
+  void setSubscriptionUpdateParams(AdaptyAndroidSubscriptionUpdateParameters? value) =>
+      _parameters.subscriptionUpdateParams = value;
 
   void setIsOfferPersonalized(bool? value) => _parameters.isOfferPersonalized = value;
 

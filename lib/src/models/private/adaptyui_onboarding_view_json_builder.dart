@@ -2,11 +2,7 @@
 part of '../adaptyui/adaptyui_onboarding_view.dart';
 
 extension AdaptyUIOnboardingViewJSONBuilder on AdaptyUIOnboardingView {
-  dynamic get jsonValue => {
-        _Keys.id: id,
-        _Keys.placementId: placementId,
-        _Keys.variationId: variationId,
-      };
+  dynamic get jsonValue => {_Keys.id: id, _Keys.placementId: placementId, _Keys.variationId: variationId};
 
   static AdaptyUIOnboardingView fromJsonValue(Map<String, dynamic> json) {
     return AdaptyUIOnboardingView._(

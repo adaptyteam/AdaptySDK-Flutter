@@ -2,13 +2,13 @@ part of '../adapty_placement.dart';
 
 extension AdaptyPlacementJSONBuilder on AdaptyPlacement {
   dynamic get jsonValue => {
-        _Keys.developerId: id,
-        _Keys.audienceName: audienceName,
-        _Keys.revision: revision,
-        _Keys.abTestName: abTestName,
-        _Keys.placementAudienceVersionId: placementAudienceVersionId,
-        if (_isTrackingPurchases != null) _Keys.isTrackingPurchases: _isTrackingPurchases,
-      };
+    _Keys.developerId: id,
+    _Keys.audienceName: audienceName,
+    _Keys.revision: revision,
+    _Keys.abTestName: abTestName,
+    _Keys.placementAudienceVersionId: placementAudienceVersionId,
+    if (_isTrackingPurchases != null) _Keys.isTrackingPurchases: _isTrackingPurchases,
+  };
 
   static AdaptyPlacement fromJsonValue(Map<String, dynamic> json) {
     return AdaptyPlacement._(

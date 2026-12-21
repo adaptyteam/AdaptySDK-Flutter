@@ -21,9 +21,5 @@ class AdaptyPurchaseResultSuccess extends AdaptyPurchaseResult {
   final String? appleJwsTransaction;
   final String? googlePurchaseToken;
 
-  AdaptyPurchaseResultSuccess._(
-    this.profile,
-    this.appleJwsTransaction,
-    this.googlePurchaseToken,
-  );
+  AdaptyPurchaseResultSuccess._(this.profile, this.appleJwsTransaction, this.googlePurchaseToken);
 }

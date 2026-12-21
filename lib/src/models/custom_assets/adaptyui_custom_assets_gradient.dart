@@ -23,23 +23,14 @@ extension on Gradient {
       throw ArgumentError('Stops must contain only finite numbers, got $stops');
     }
 
-    return _impliedStops
-        .asMap()
-        .entries
-        .map((e) => {
-              'color': colors[e.key].stringHexValue,
-              'p': e.value,
-            })
-        .toList();
+    return _impliedStops.asMap().entries.map((e) => {'color': colors[e.key].stringHexValue, 'p': e.value}).toList();
   }
 }
 
 final class AdaptyCustomAssetLinearGradient extends AdaptyCustomAsset {
   final LinearGradient gradient;
 
-  const AdaptyCustomAssetLinearGradient({
-    required this.gradient,
-  });
+  const AdaptyCustomAssetLinearGradient({required this.gradient});
 
   @override
   Map<String, dynamic> get jsonValue {
@@ -59,12 +50,7 @@ final class AdaptyCustomAssetLinearGradient extends AdaptyCustomAsset {
     return {
       'type': 'linear-gradient',
       'values': values,
-      'points': {
-        'x0': (begin.x + 1) / 2,
-        'y0': (begin.y + 1) / 2,
-        'x1': (end.x + 1) / 2,
-        'y1': (end.y + 1) / 2,
-      },
+      'points': {'x0': (begin.x + 1) / 2, 'y0': (begin.y + 1) / 2, 'x1': (end.x + 1) / 2, 'y1': (end.y + 1) / 2},
     };
   }
 

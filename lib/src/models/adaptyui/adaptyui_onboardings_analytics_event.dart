@@ -21,10 +21,7 @@ class AdaptyOnboardingsAnalyticsEventScreenCompleted extends AdaptyOnboardingsAn
   final String? elementId;
   final String? reply;
 
-  const AdaptyOnboardingsAnalyticsEventScreenCompleted({
-    this.elementId,
-    this.reply,
-  });
+  const AdaptyOnboardingsAnalyticsEventScreenCompleted({this.elementId, this.reply});
 }
 
 @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
@@ -56,7 +53,5 @@ class AdaptyOnboardingsAnalyticsEventOnboardingCompleted extends AdaptyOnboardin
 class AdaptyOnboardingsAnalyticsEventUnknown extends AdaptyOnboardingsAnalyticsEvent {
   final String name;
 
-  const AdaptyOnboardingsAnalyticsEventUnknown({
-    required this.name,
-  });
+  const AdaptyOnboardingsAnalyticsEventUnknown({required this.name});
 }

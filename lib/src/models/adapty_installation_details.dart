@@ -13,15 +13,11 @@ class AdaptyInstallationDetails {
   final int appLaunchCount;
   final String? payload;
 
-  const AdaptyInstallationDetails._(
-    this.installId,
-    this.installTime,
-    this.appLaunchCount,
-    this.payload,
-  );
+  const AdaptyInstallationDetails._(this.installId, this.installTime, this.appLaunchCount, this.payload);
 
   @override
-  String toString() => '(installId: $installId, '
+  String toString() =>
+      '(installId: $installId, '
       'installTime: $installTime, '
       'appLaunchCount: $appLaunchCount, '
       'payload: $payload)';

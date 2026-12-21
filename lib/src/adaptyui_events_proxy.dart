@@ -54,13 +54,15 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
       try {
         observer.flowViewDidReceiveError(view, error);
       } catch (e, s) {
-        _diagnostics.errorSink.report(AdaptyInternalErrorRecord(
-          AdaptyInternalErrorKind.observerThrew,
-          e,
-          stack: s,
-          context: NativeEvent.flowViewDidReceiveError.wireName,
-          where: 'flowViewDidReceiveError',
-        ));
+        _diagnostics.errorSink.report(
+          AdaptyInternalErrorRecord(
+            AdaptyInternalErrorKind.observerThrew,
+            e,
+            stack: s,
+            context: NativeEvent.flowViewDidReceiveError.wireName,
+            where: 'flowViewDidReceiveError',
+          ),
+        );
       }
     }
   }
@@ -83,7 +85,10 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
 
     return [
       if (platformViewObserver != null) platformViewObserver,
-      if (flowsEventsObserver != null) flowsEventsObserver! else if (platformViewObserver == null) defaultFlowsEventsObserver,
+      if (flowsEventsObserver != null)
+        flowsEventsObserver!
+      else if (platformViewObserver == null)
+        defaultFlowsEventsObserver,
     ];
   }
 
@@ -92,7 +97,10 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
 
     return [
       if (platformViewObserver != null) platformViewObserver,
-      if (onboardingsEventsObserver != null) onboardingsEventsObserver! else if (platformViewObserver == null) defaultOnboardingsEventsObserver,
+      if (onboardingsEventsObserver != null)
+        onboardingsEventsObserver!
+      else if (platformViewObserver == null)
+        defaultOnboardingsEventsObserver,
     ];
   }
 
@@ -104,12 +112,9 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
       try {
         call(observer);
       } catch (e, s) {
-        _diagnostics.errorSink.report(AdaptyInternalErrorRecord(
-          AdaptyInternalErrorKind.observerThrew,
-          e,
-          stack: s,
-          context: event.wireName,
-        ));
+        _diagnostics.errorSink.report(
+          AdaptyInternalErrorRecord(AdaptyInternalErrorKind.observerThrew, e, stack: s, context: event.wireName),
+        );
       }
     }
   }
@@ -134,10 +139,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
     );
   }
 
-  void flowViewDidPerformAction(
-    AdaptyUIFlowView view,
-    AdaptyUIAction action,
-  ) {
+  void flowViewDidPerformAction(AdaptyUIFlowView view, AdaptyUIAction action) {
     // A widget without onDidPerformAction leaves the actions to whoever would get them without the widget.
     final observers = switch (_platformViewFlowsEventsObservers[view.id]) {
       AdaptyEmbeddedFlowActions(handlesActions: false) => [flowsEventsObserver ?? defaultFlowsEventsObserver],
@@ -151,10 +153,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidSelectProduct(
-    AdaptyUIFlowView view,
-    String productId,
-  ) {
+  void flowViewDidSelectProduct(AdaptyUIFlowView view, String productId) {
     _notify(
       NativeEvent.flowViewDidSelectProduct,
       _getFlowViewEventsObservers(view),
@@ -172,11 +171,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidFinishPurchase(
-    AdaptyUIFlowView view,
-    AdaptyPaywallProduct product,
-    AdaptyPurchaseResult result,
-  ) {
+  void flowViewDidFinishPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product, AdaptyPurchaseResult result) {
     _notify(
       NativeEvent.flowViewDidFinishPurchase,
       _getFlowViewEventsObservers(view),
@@ -185,11 +180,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidFailPurchase(
-    AdaptyUIFlowView view,
-    AdaptyPaywallProduct product,
-    AdaptyError error,
-  ) {
+  void flowViewDidFailPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product, AdaptyError error) {
     _notify(
       NativeEvent.flowViewDidFailPurchase,
       _getFlowViewEventsObservers(view),
@@ -207,10 +198,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidFinishRestore(
-    AdaptyUIFlowView view,
-    AdaptyProfile profile,
-  ) {
+  void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) {
     _notify(
       NativeEvent.flowViewDidFinishRestore,
       _getFlowViewEventsObservers(view),
@@ -219,10 +207,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidFailRestore(
-    AdaptyUIFlowView view,
-    AdaptyError error,
-  ) {
+  void flowViewDidFailRestore(AdaptyUIFlowView view, AdaptyError error) {
     _notify(
       NativeEvent.flowViewDidFailRestore,
       _getFlowViewEventsObservers(view),
@@ -231,27 +216,24 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidReceiveError(
-    AdaptyUIFlowView view,
-    AdaptyError error,
-  ) {
+  void flowViewDidReceiveError(AdaptyUIFlowView view, AdaptyError error) {
     if (view.id.startsWith(adaptyEmbeddedViewIdPrefix) && !_platformViewFlowsEventsObservers.containsKey(view.id)) {
       if (_pendingPlatformViewFlowErrors.length >= maxPendingEmbeddedFlowViewErrors &&
           !_pendingPlatformViewFlowErrors.containsKey(view.id)) {
         final droppedViewId = _pendingPlatformViewFlowErrors.keys.first;
         _pendingPlatformViewFlowErrors.remove(droppedViewId);
-        _diagnostics.errorSink.report(AdaptyInternalErrorRecord(
-          AdaptyInternalErrorKind.pendingErrorDropped,
-          droppedViewId,
-          context: NativeEvent.flowViewDidReceiveError.wireName,
-        ));
+        _diagnostics.errorSink.report(
+          AdaptyInternalErrorRecord(
+            AdaptyInternalErrorKind.pendingErrorDropped,
+            droppedViewId,
+            context: NativeEvent.flowViewDidReceiveError.wireName,
+          ),
+        );
       }
       _pendingPlatformViewFlowErrors[view.id] = (view, error);
-      _notify(
-        NativeEvent.flowViewDidReceiveError,
-        [if (flowsEventsObserver != null) flowsEventsObserver!],
-        (observer) => observer.flowViewDidReceiveError(view, error),
-      );
+      _notify(NativeEvent.flowViewDidReceiveError, [
+        if (flowsEventsObserver != null) flowsEventsObserver!,
+      ], (observer) => observer.flowViewDidReceiveError(view, error));
       return;
     }
     _notify(
@@ -262,10 +244,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidFailLoadingProducts(
-    AdaptyUIFlowView view,
-    AdaptyError error,
-  ) {
+  void flowViewDidFailLoadingProducts(AdaptyUIFlowView view, AdaptyError error) {
     _notify(
       NativeEvent.flowViewDidFailLoadingProducts,
       _getFlowViewEventsObservers(view),
@@ -274,11 +253,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidFinishWebPaymentNavigation(
-    AdaptyUIFlowView view,
-    AdaptyPaywallProduct? product,
-    AdaptyError? error,
-  ) {
+  void flowViewDidFinishWebPaymentNavigation(AdaptyUIFlowView view, AdaptyPaywallProduct? product, AdaptyError? error) {
     _notify(
       NativeEvent.flowViewDidFinishWebPaymentNavigation,
       _getFlowViewEventsObservers(view),
@@ -287,11 +262,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void flowViewDidReceiveAnalyticEvent(
-    AdaptyUIFlowView view,
-    String name,
-    Map<String, dynamic> params,
-  ) {
+  void flowViewDidReceiveAnalyticEvent(AdaptyUIFlowView view, String name, Map<String, dynamic> params) {
     _notify(
       NativeEvent.flowViewDidReceiveAnalyticEvent,
       _getFlowViewEventsObservers(view),
@@ -302,10 +273,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   // MARK: - AdaptyUIOnboardingsEventsObserver
 
   @override
-  void onboardingViewDidFinishLoading(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-  ) {
+  void onboardingViewDidFinishLoading(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta) {
     _notify(
       NativeEvent.onboardingDidFinishLoading,
       _getOnboardingViewEventsObservers(view),
@@ -314,10 +282,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void onboardingViewDidFailWithError(
-    AdaptyUIOnboardingView view,
-    AdaptyError error,
-  ) {
+  void onboardingViewDidFailWithError(AdaptyUIOnboardingView view, AdaptyError error) {
     _notify(
       NativeEvent.onboardingDidFailWithError,
       _getOnboardingViewEventsObservers(view),
@@ -326,11 +291,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void onboardingViewOnCloseAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {
+  void onboardingViewOnCloseAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {
     _notify(
       NativeEvent.onboardingOnCloseActionEvent,
       _getOnboardingViewEventsObservers(view),
@@ -339,11 +300,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void onboardingViewOnPaywallAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {
+  void onboardingViewOnPaywallAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {
     _notify(
       NativeEvent.onboardingOnPaywallActionEvent,
       _getOnboardingViewEventsObservers(view),
@@ -352,11 +309,7 @@ class AdaptyUIEventsProxy implements AdaptyUIFlowsEventsObserver, AdaptyUIOnboar
   }
 
   @override
-  void onboardingViewOnCustomAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {
+  void onboardingViewOnCustomAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {
     _notify(
       NativeEvent.onboardingOnCustomActionEvent,
       _getOnboardingViewEventsObservers(view),

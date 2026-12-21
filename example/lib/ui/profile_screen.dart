@@ -30,10 +30,7 @@ class ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             if (controller.errorMessage != null)
-              AppErrorBanner(
-                message: controller.errorMessage!,
-                onDismiss: controller.clearError,
-              ),
+              AppErrorBanner(message: controller.errorMessage!, onDismiss: controller.clearError),
             const SectionHeader('Customer User Id'),
             GroupedSection(
               children: [
@@ -41,9 +38,7 @@ class ProfileScreen extends StatelessWidget {
                   InfoRow(
                     title: 'Log In',
                     trailing: controller.canUseSdk ? _chevron(context) : null,
-                    onTap: controller.canUseSdk
-                        ? () => _showLoginDialog(context)
-                        : null,
+                    onTap: controller.canUseSdk ? () => _showLoginDialog(context) : null,
                   )
                 else ...[
                   InfoRow(title: 'User Id', subtitle: controller.userId),
@@ -51,9 +46,7 @@ class ProfileScreen extends StatelessWidget {
                     title: 'Logout',
                     onTap: controller.canUseSdk ? controller.logout : null,
                     trailing: Icon(
-                      usesCupertino
-                          ? CupertinoIcons.square_arrow_right
-                          : Icons.logout,
+                      usesCupertino ? CupertinoIcons.square_arrow_right : Icons.logout,
                       color: usesCupertino
                           ? CupertinoColors.systemRed.resolveFrom(context)
                           : Theme.of(context).colorScheme.error,
@@ -69,9 +62,7 @@ class ProfileScreen extends StatelessWidget {
                   title: 'Profile Id',
                   subtitle: hasProfileId ? profileId : 'Not Set',
                   trailing: hasProfileId ? _copyIcon(context) : null,
-                  onTap: hasProfileId
-                      ? () => Clipboard.setData(ClipboardData(text: profileId!))
-                      : null,
+                  onTap: hasProfileId ? () => Clipboard.setData(ClipboardData(text: profileId!)) : null,
                 ),
               ],
             ),
@@ -80,48 +71,23 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _PremiumStatusRow(controller: controller),
                 if (profile != null && accessLevel == null)
-                  InfoRow(
-                    title: 'Access Levels',
-                    subtitle: '${profile.accessLevels.length}',
-                  )
+                  InfoRow(title: 'Access Levels', subtitle: '${profile.accessLevels.length}')
                 else
                   ..._accessLevelRows(accessLevel),
                 if (profile != null) ...[
-                  InfoRow(
-                    title: 'Subscriptions',
-                    subtitle: '${profile.subscriptions.length}',
-                  ),
-                  InfoRow(
-                    title: 'NonSubscriptions',
-                    subtitle: '${profile.nonSubscriptions.length}',
-                  ),
-                  InfoRow(
-                    title: 'Virtual Currencies',
-                    subtitle: _virtualCurrencies(profile),
-                  ),
+                  InfoRow(title: 'Subscriptions', subtitle: '${profile.subscriptions.length}'),
+                  InfoRow(title: 'NonSubscriptions', subtitle: '${profile.nonSubscriptions.length}'),
+                  InfoRow(title: 'Virtual Currencies', subtitle: _virtualCurrencies(profile)),
                 ],
                 InfoRow(
-                  title: controller.isReloadingProfile
-                      ? 'Updating...'
-                      : 'Update',
-                  onTap: controller.canUseSdk && !controller.isReloadingProfile
-                      ? controller.reloadProfile
-                      : null,
-                  trailing: controller.isReloadingProfile
-                      ? adaptiveActivityIndicator()
-                      : _chevron(context),
+                  title: controller.isReloadingProfile ? 'Updating...' : 'Update',
+                  onTap: controller.canUseSdk && !controller.isReloadingProfile ? controller.reloadProfile : null,
+                  trailing: controller.isReloadingProfile ? adaptiveActivityIndicator() : _chevron(context),
                 ),
                 InfoRow(
-                  title: controller.isRestoringPurchases
-                      ? 'Restoring...'
-                      : 'Restore Purchases',
-                  onTap:
-                      controller.canUseSdk && !controller.isRestoringPurchases
-                      ? controller.restorePurchases
-                      : null,
-                  trailing: controller.isRestoringPurchases
-                      ? adaptiveActivityIndicator()
-                      : _chevron(context),
+                  title: controller.isRestoringPurchases ? 'Restoring...' : 'Restore Purchases',
+                  onTap: controller.canUseSdk && !controller.isRestoringPurchases ? controller.restorePurchases : null,
+                  trailing: controller.isRestoringPurchases ? adaptiveActivityIndicator() : _chevron(context),
                 ),
               ],
             ),
@@ -134,21 +100,14 @@ class ProfileScreen extends StatelessWidget {
                       ? 'Not Set'
                       : profile.appliedExternalAttributionProviders.isEmpty
                       ? 'None'
-                      : profile.appliedExternalAttributionProviders
-                            .map((provider) => provider.rawValue)
-                            .join(', '),
+                      : profile.appliedExternalAttributionProviders.map((provider) => provider.rawValue).join(', '),
                 ),
                 InfoRow(
-                  title: controller.isSendingAttribution
-                      ? 'Sending...'
-                      : 'Send External Attribution',
-                  onTap:
-                      controller.canUseSdk && !controller.isSendingAttribution
+                  title: controller.isSendingAttribution ? 'Sending...' : 'Send External Attribution',
+                  onTap: controller.canUseSdk && !controller.isSendingAttribution
                       ? controller.sendExternalAttribution
                       : null,
-                  trailing: controller.isSendingAttribution
-                      ? adaptiveActivityIndicator()
-                      : _chevron(context),
+                  trailing: controller.isSendingAttribution ? adaptiveActivityIndicator() : _chevron(context),
                 ),
               ],
             ),
@@ -167,10 +126,7 @@ class ProfileScreen extends StatelessWidget {
                   trailing: _chevron(context),
                   onTap: () => _showStrategyDialog(context),
                 ),
-                InfoRow(
-                  title: 'View Locale',
-                  subtitle: controller.flowViewLocale ?? 'Not built yet',
-                ),
+                InfoRow(title: 'View Locale', subtitle: controller.flowViewLocale ?? 'Not built yet'),
               ],
             ),
           ],
@@ -186,36 +142,15 @@ class ProfileScreen extends StatelessWidget {
 
     return [
       InfoRow(title: 'Is Lifetime', subtitle: '${level.isLifetime}'),
-      InfoRow(
-        title: 'Activated At',
-        subtitle: _dateTimeFormattedString(level.activatedAt),
-      ),
-      if (level.renewedAt != null)
-        InfoRow(
-          title: 'Renewed At',
-          subtitle: _dateTimeFormattedString(level.renewedAt!),
-        ),
-      if (level.expiresAt != null)
-        InfoRow(
-          title: 'Expires At',
-          subtitle: _dateTimeFormattedString(level.expiresAt!),
-        ),
+      InfoRow(title: 'Activated At', subtitle: _dateTimeFormattedString(level.activatedAt)),
+      if (level.renewedAt != null) InfoRow(title: 'Renewed At', subtitle: _dateTimeFormattedString(level.renewedAt!)),
+      if (level.expiresAt != null) InfoRow(title: 'Expires At', subtitle: _dateTimeFormattedString(level.expiresAt!)),
       InfoRow(title: 'Will Renew', subtitle: '${level.willRenew}'),
       if (level.unsubscribedAt != null)
-        InfoRow(
-          title: 'Unsubscribed At',
-          subtitle: _dateTimeFormattedString(level.unsubscribedAt!),
-        ),
+        InfoRow(title: 'Unsubscribed At', subtitle: _dateTimeFormattedString(level.unsubscribedAt!)),
       if (level.billingIssueDetectedAt != null)
-        InfoRow(
-          title: 'Billing Issue At',
-          subtitle: _dateTimeFormattedString(level.billingIssueDetectedAt!),
-        ),
-      if (level.cancellationReason != null)
-        InfoRow(
-          title: 'Cancellation Reason',
-          subtitle: level.cancellationReason,
-        ),
+        InfoRow(title: 'Billing Issue At', subtitle: _dateTimeFormattedString(level.billingIssueDetectedAt!)),
+      if (level.cancellationReason != null) InfoRow(title: 'Cancellation Reason', subtitle: level.cancellationReason),
     ];
   }
 
@@ -296,38 +231,23 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _chevron(BuildContext context) {
     if (usesCupertino) {
-      return Icon(
-        CupertinoIcons.chevron_forward,
-        size: 18,
-        color: CupertinoColors.tertiaryLabel.resolveFrom(context),
-      );
+      return Icon(CupertinoIcons.chevron_forward, size: 18, color: CupertinoColors.tertiaryLabel.resolveFrom(context));
     }
 
-    return Icon(
-      Icons.chevron_right,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
+    return Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant);
   }
 
   Widget _copyIcon(BuildContext context) {
     if (usesCupertino) {
       return Padding(
         padding: const EdgeInsets.only(left: 8),
-        child: Icon(
-          CupertinoIcons.doc_on_doc,
-          size: 18,
-          color: CupertinoColors.tertiaryLabel.resolveFrom(context),
-        ),
+        child: Icon(CupertinoIcons.doc_on_doc, size: 18, color: CupertinoColors.tertiaryLabel.resolveFrom(context)),
       );
     }
 
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Icon(
-        Icons.copy,
-        size: 18,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      child: Icon(Icons.copy, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
   }
 }
@@ -342,24 +262,16 @@ class _PremiumStatusRow extends StatelessWidget {
     final hasProfile = controller.profile != null;
     final isLoading =
         controller.isReloadingProfile ||
-        (!hasProfile &&
-            (controller.isUpdatingIdentity ||
-                controller.isRestoringPurchases));
+        (!hasProfile && (controller.isUpdatingIdentity || controller.isRestoringPurchases));
     final stateColor = controller.isPremiumUser
-        ? (usesCupertino
-              ? CupertinoColors.systemGreen.resolveFrom(context)
-              : Colors.green)
-        : (usesCupertino
-              ? CupertinoColors.systemRed.resolveFrom(context)
-              : Theme.of(context).colorScheme.error);
+        ? (usesCupertino ? CupertinoColors.systemGreen.resolveFrom(context) : Colors.green)
+        : (usesCupertino ? CupertinoColors.systemRed.resolveFrom(context) : Theme.of(context).colorScheme.error);
 
     return InfoRow(
       title: 'Premium',
       subtitle: isLoading
           ? 'Loading'
-          : (hasProfile
-                ? (controller.isPremiumUser ? 'Active' : 'Inactive')
-                : 'Unavailable'),
+          : (hasProfile ? (controller.isPremiumUser ? 'Active' : 'Inactive') : 'Unavailable'),
       trailing: !hasProfile && !isLoading
           ? null
           : Padding(
@@ -368,12 +280,8 @@ class _PremiumStatusRow extends StatelessWidget {
                   ? adaptiveActivityIndicator()
                   : Icon(
                       controller.isPremiumUser
-                          ? (usesCupertino
-                                ? CupertinoIcons.check_mark_circled_solid
-                                : Icons.check_circle)
-                          : (usesCupertino
-                                ? CupertinoIcons.xmark_circle_fill
-                                : Icons.cancel),
+                          ? (usesCupertino ? CupertinoIcons.check_mark_circled_solid : Icons.check_circle)
+                          : (usesCupertino ? CupertinoIcons.xmark_circle_fill : Icons.cancel),
                       color: stateColor,
                       size: 20,
                     ),
@@ -420,11 +328,7 @@ Future<T?> showAdaptiveChoiceDialog<T>(
 }
 
 Future<String?> showAdaptiveLoginDialog(BuildContext context) {
-  return showAdaptiveTextDialog(
-    context,
-    title: 'Log In',
-    placeholder: 'Enter user id',
-  );
+  return showAdaptiveTextDialog(context, title: 'Log In', placeholder: 'Enter user id');
 }
 
 /// Shows a platform-styled dialog with a single text field and returns the
@@ -438,30 +342,18 @@ Future<String?> showAdaptiveTextDialog(
   if (usesCupertino) {
     return showCupertinoDialog<String>(
       context: context,
-      builder: (context) => _CupertinoTextDialog(
-        title: title,
-        placeholder: placeholder,
-        initialValue: initialValue,
-      ),
+      builder: (context) => _CupertinoTextDialog(title: title, placeholder: placeholder, initialValue: initialValue),
     );
   }
 
   return showDialog<String>(
     context: context,
-    builder: (context) => _MaterialTextDialog(
-      title: title,
-      placeholder: placeholder,
-      initialValue: initialValue,
-    ),
+    builder: (context) => _MaterialTextDialog(title: title, placeholder: placeholder, initialValue: initialValue),
   );
 }
 
 class _CupertinoTextDialog extends StatefulWidget {
-  const _CupertinoTextDialog({
-    required this.title,
-    required this.placeholder,
-    this.initialValue,
-  });
+  const _CupertinoTextDialog({required this.title, required this.placeholder, this.initialValue});
 
   final String title;
   final String placeholder;
@@ -486,32 +378,18 @@ class _CupertinoTextDialogState extends State<_CupertinoTextDialog> {
       title: Text(widget.title),
       content: Padding(
         padding: const EdgeInsets.only(top: 12),
-        child: CupertinoTextField(
-          controller: _controller,
-          placeholder: widget.placeholder,
-          autofocus: true,
-        ),
+        child: CupertinoTextField(controller: _controller, placeholder: widget.placeholder, autofocus: true),
       ),
       actions: [
-        CupertinoDialogAction(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        CupertinoDialogAction(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('OK'),
-        ),
+        CupertinoDialogAction(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        CupertinoDialogAction(onPressed: () => Navigator.of(context).pop(_controller.text), child: const Text('OK')),
       ],
     );
   }
 }
 
 class _MaterialTextDialog extends StatefulWidget {
-  const _MaterialTextDialog({
-    required this.title,
-    required this.placeholder,
-    this.initialValue,
-  });
+  const _MaterialTextDialog({required this.title, required this.placeholder, this.initialValue});
 
   final String title;
   final String placeholder;
@@ -540,14 +418,8 @@ class _MaterialTextDialogState extends State<_MaterialTextDialog> {
         autofocus: true,
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('OK'),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.of(context).pop(_controller.text), child: const Text('OK')),
       ],
     );
   }

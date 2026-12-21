@@ -75,7 +75,9 @@ String _code(String source) {
 
 /// The integer literals of [source] that a web int can't hold exactly, as written. Doubles are fine.
 List<String> _unsafeLiterals(String source) => [
-  for (final match in RegExp(r'(?<![\w.$])(0[xX][0-9a-fA-F][0-9a-fA-F_]*|\d[\d_]*)(?!\w|\.\d|[eE][+-]?\d)').allMatches(_code(source)))
+  for (final match in RegExp(
+    r'(?<![\w.$])(0[xX][0-9a-fA-F][0-9a-fA-F_]*|\d[\d_]*)(?!\w|\.\d|[eE][+-]?\d)',
+  ).allMatches(_code(source)))
     if (BigInt.parse(match.group(1)!.replaceAll('_', '').replaceFirst('0X', '0x')) > _limit) match.group(1)!,
 ];
 

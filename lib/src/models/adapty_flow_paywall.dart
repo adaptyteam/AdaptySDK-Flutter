@@ -34,9 +34,7 @@ class AdaptyFlowPaywall {
 
   /// Array of related product identifiers.
   List<AdaptyProductIdentifier> get productIdentifiers {
-    return _products
-        .map((e) => e.toAdaptyProductIdentifier())
-        .toList(growable: false);
+    return _products.map((e) => e.toAdaptyProductIdentifier()).toList(growable: false);
   }
 
   const AdaptyFlowPaywall._(
@@ -49,7 +47,8 @@ class AdaptyFlowPaywall {
   );
 
   @override
-  String toString() => '(placement: $placement, '
+  String toString() =>
+      '(placement: $placement, '
       'instanceIdentity: $instanceIdentity, '
       'name: $name, '
       'variationId: $variationId, '

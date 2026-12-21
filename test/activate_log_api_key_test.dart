@@ -37,9 +37,7 @@ void main() {
   Future<List<String>> activate(String apiKey) async {
     final logs = <String>[];
     await runZoned(
-      () => Adapty().activate(
-        configuration: AdaptyConfiguration(apiKey: apiKey)..withLogLevel(AdaptyLogLevel.verbose),
-      ),
+      () => Adapty().activate(configuration: AdaptyConfiguration(apiKey: apiKey)..withLogLevel(AdaptyLogLevel.verbose)),
       zoneSpecification: ZoneSpecification(print: (_, _, _, line) => logs.add(line)),
     );
     return logs;

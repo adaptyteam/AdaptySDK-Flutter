@@ -28,11 +28,7 @@ extension AdaptyOnboardingsStateUpdatedParamsJSONBuilder on AdaptyOnboardingsSta
         final month = value[_StateUpdatedParamsKeys.elementTypeDatePickerValueMonth];
         final year = value[_StateUpdatedParamsKeys.elementTypeDatePickerValueYear];
 
-        return AdaptyOnboardingsDatePickerParams(
-          day: day,
-          month: month,
-          year: year,
-        );
+        return AdaptyOnboardingsDatePickerParams(day: day, month: month, year: year);
       default:
         throw AdaptyUnknownOnboardingValue('element type', elementType);
     }

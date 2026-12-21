@@ -176,7 +176,8 @@ class AdaptySubscription {
   );
 
   @override
-  String toString() => '(store: $store, '
+  String toString() =>
+      '(store: $store, '
       'vendorProductId: $vendorProductId, '
       'vendorTransactionId: $vendorTransactionId, '
       'vendorOriginalTransactionId: $vendorOriginalTransactionId, '

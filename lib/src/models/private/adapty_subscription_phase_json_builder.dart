@@ -9,11 +9,11 @@ part of '../adapty_subscription_phase.dart';
 
 extension AdaptySubscriptionPhaseJSONBuilder on AdaptySubscriptionPhase {
   dynamic get jsonValue => {
-        _Keys.price: price.jsonValue,
-        _Keys.numberOfPeriods: numberOfPeriods,
-        _Keys.paymentMode: paymentMode.jsonValue,
-        _Keys.subscriptionPeriod: subscriptionPeriod.jsonValue,
-      };
+    _Keys.price: price.jsonValue,
+    _Keys.numberOfPeriods: numberOfPeriods,
+    _Keys.paymentMode: paymentMode.jsonValue,
+    _Keys.subscriptionPeriod: subscriptionPeriod.jsonValue,
+  };
 
   static AdaptySubscriptionPhase fromJsonValue(Map<String, dynamic> json) {
     return AdaptySubscriptionPhase._(
@@ -47,6 +47,8 @@ extension MapExtension on Map<String, dynamic> {
 
   List<AdaptySubscriptionPhase> subscriptionPhaseList(String key) {
     var value = this[key];
-    return (value as List<dynamic>).map((e) => AdaptySubscriptionPhaseJSONBuilder.fromJsonValue(e)).toList(growable: false);
+    return (value as List<dynamic>)
+        .map((e) => AdaptySubscriptionPhaseJSONBuilder.fromJsonValue(e))
+        .toList(growable: false);
   }
 }

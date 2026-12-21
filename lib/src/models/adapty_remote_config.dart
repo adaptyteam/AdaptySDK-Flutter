@@ -9,10 +9,7 @@ class AdaptyRemoteConfig {
   final String locale;
   final String data;
 
-  const AdaptyRemoteConfig._(
-    this.locale,
-    this.data,
-  );
+  const AdaptyRemoteConfig._(this.locale, this.data);
 
   /// A custom dictionary configured in Adapty Dashboard for this paywall (same as `data`)
   Map<String, dynamic>? get dictionary {

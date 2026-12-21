@@ -80,10 +80,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.strategyChoice, FlowStrategyChoice.customResolver);
-    expect(
-      controller.localizationStrategy,
-      const AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow),
-    );
+    expect(controller.localizationStrategy, const AdaptyUILocalizationStrategy.custom(firstPreferredLanguageOfTheFlow));
     expect(find.text('Custom resolver'), findsOneWidget);
 
     await tester.tap(find.text('Flow locales'));

@@ -7,10 +7,4 @@
 
 part 'private/adapty_log_level_json_builder.dart';
 
-enum AdaptyLogLevel {
-  error,
-  warn,
-  info,
-  verbose,
-  debug,
-}
+enum AdaptyLogLevel { error, warn, info, verbose, debug }

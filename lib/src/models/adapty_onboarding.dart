@@ -44,7 +44,8 @@ class AdaptyOnboarding {
   );
 
   @override
-  String toString() => '(placement: $placement, '
+  String toString() =>
+      '(placement: $placement, '
       'id: $id, '
       'name: $name, '
       'variationId: $variationId, '

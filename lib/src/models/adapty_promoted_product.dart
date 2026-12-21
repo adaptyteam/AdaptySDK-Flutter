@@ -52,7 +52,8 @@ class AdaptyPromotedProduct {
   );
 
   @override
-  String toString() => '(vendorProductId: $vendorProductId, '
+  String toString() =>
+      '(vendorProductId: $vendorProductId, '
       'localizedDescription: $localizedDescription, '
       'localizedTitle: $localizedTitle, '
       'isFamilyShareable: $isFamilyShareable, '

@@ -162,7 +162,8 @@ class AdaptyAccessLevel {
   );
 
   @override
-  String toString() => '(id: $id, '
+  String toString() =>
+      '(id: $id, '
       'isActive: $isActive, '
       'vendorProductId: $vendorProductId, '
       'store: $store, '

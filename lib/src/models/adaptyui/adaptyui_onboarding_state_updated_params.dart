@@ -15,11 +15,7 @@ class AdaptyOnboardingsSelectParams extends AdaptyOnboardingsStateUpdatedParams 
   final String value;
   final String label;
 
-  const AdaptyOnboardingsSelectParams({
-    required this.id,
-    required this.value,
-    required this.label,
-  });
+  const AdaptyOnboardingsSelectParams({required this.id, required this.value, required this.label});
 
   @override
   String toString() {
@@ -31,9 +27,7 @@ class AdaptyOnboardingsSelectParams extends AdaptyOnboardingsStateUpdatedParams 
 class AdaptyOnboardingsMultiSelectParams extends AdaptyOnboardingsStateUpdatedParams {
   final List<AdaptyOnboardingsSelectParams> params;
 
-  const AdaptyOnboardingsMultiSelectParams({
-    required this.params,
-  });
+  const AdaptyOnboardingsMultiSelectParams({required this.params});
 
   @override
   String toString() {
@@ -45,9 +39,7 @@ class AdaptyOnboardingsMultiSelectParams extends AdaptyOnboardingsStateUpdatedPa
 class AdaptyOnboardingsInputParams extends AdaptyOnboardingsStateUpdatedParams {
   final AdaptyOnboardingsInput input;
 
-  const AdaptyOnboardingsInputParams({
-    required this.input,
-  });
+  const AdaptyOnboardingsInputParams({required this.input});
 
   @override
   String toString() {
@@ -61,11 +53,7 @@ class AdaptyOnboardingsDatePickerParams extends AdaptyOnboardingsStateUpdatedPar
   final int? month;
   final int? year;
 
-  const AdaptyOnboardingsDatePickerParams({
-    this.day,
-    this.month,
-    this.year,
-  });
+  const AdaptyOnboardingsDatePickerParams({this.day, this.month, this.year});
 
   @override
   String toString() {

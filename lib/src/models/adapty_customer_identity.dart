@@ -12,10 +12,7 @@ class AdaptyCustomerIdentity {
   /// The obfuscated account identifier (use for Android), [read more](https://developer.android.com/google/play/billing/developer-payload#attribute).
   final String? obfuscatedAccountId;
 
-  AdaptyCustomerIdentity(
-    this.appAccountToken,
-    this.obfuscatedAccountId,
-  );
+  AdaptyCustomerIdentity(this.appAccountToken, this.obfuscatedAccountId);
 
   bool get isEmpty => appAccountToken == null && obfuscatedAccountId == null;
 }

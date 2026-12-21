@@ -9,11 +9,7 @@ part of '../adapty_error.dart';
 
 extension AdaptyErrorJSONBuilder on AdaptyError {
   static AdaptyError fromJsonValue(Map<String, dynamic> json) {
-    return AdaptyError(
-      json.string(_Keys.message),
-      json.integer(_Keys.code),
-      json.stringIfPresent(_Keys.detail),
-    );
+    return AdaptyError(json.string(_Keys.message), json.integer(_Keys.code), json.stringIfPresent(_Keys.detail));
   }
 }
 

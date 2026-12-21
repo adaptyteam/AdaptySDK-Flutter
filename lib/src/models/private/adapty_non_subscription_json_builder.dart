@@ -38,6 +38,11 @@ extension MapExtension on Map<String, dynamic> {
     var value = this[key];
     if (value == null) return null;
 
-    return (value as Map).map((key, list) => MapEntry(key, (list as List).map((value) => AdaptyNonSubscriptionJSONBuilder.fromJsonValue(value)).toList(growable: false)));
+    return (value as Map).map(
+      (key, list) => MapEntry(
+        key,
+        (list as List).map((value) => AdaptyNonSubscriptionJSONBuilder.fromJsonValue(value)).toList(growable: false),
+      ),
+    );
   }
 }

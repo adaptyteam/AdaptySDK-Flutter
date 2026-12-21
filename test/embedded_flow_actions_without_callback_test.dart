@@ -70,25 +70,22 @@ void main() {
   const openUrl = {'type': 'open_url', 'value': 'https://example.com/terms', 'open_in': 'browser_out_app'};
 
   Future<void> sendAction(String viewId, Map<String, dynamic> action) async {
-    await runZoned(
-      () async {
-        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
-          _channel.name,
-          const StandardMethodCodec().encodeMethodCall(
-            MethodCall(
-              'flow_view_did_perform_action',
-              jsonEncode({
-                'view': {'id': viewId, 'placement_id': 'placement-id', 'variation_id': 'variation-id'},
-                'action': action,
-              }),
-            ),
+    await runZoned(() async {
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+        _channel.name,
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall(
+            'flow_view_did_perform_action',
+            jsonEncode({
+              'view': {'id': viewId, 'placement_id': 'placement-id', 'variation_id': 'variation-id'},
+              'action': action,
+            }),
           ),
-          (_) {},
-        );
-        await pumpEventQueue();
-      },
-      zoneSpecification: ZoneSpecification(print: (_, _, _, _) {}),
-    );
+        ),
+        (_) {},
+      );
+      await pumpEventQueue();
+    }, zoneSpecification: ZoneSpecification(print: (_, _, _, _) {}));
   }
 
   void register(AdaptyUIFlowsEventsObserver widget, String viewId) {

@@ -1,10 +1,7 @@
 part of '../adapty_subscription_offer_identifier.dart';
 
 extension AdaptySubscriptionOfferIdentifierJSONBuilder on AdaptySubscriptionOfferIdentifier {
-  dynamic get jsonValue => {
-        _Keys.id: id,
-        _Keys.type: _wireType,
-      };
+  dynamic get jsonValue => {_Keys.id: id, _Keys.type: _wireType};
 
   static AdaptySubscriptionOfferIdentifier fromJsonValue(Map<String, dynamic> json) {
     final type = json.string(_Keys.type);

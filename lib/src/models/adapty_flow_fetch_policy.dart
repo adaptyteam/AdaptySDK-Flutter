@@ -10,7 +10,8 @@ part 'private/adapty_flow_fetch_policy_json_builder.dart';
 sealed class AdaptyFlowFetchPolicy {
   static AdaptyFlowFetchPolicy reloadRevalidatingCacheData = ReloadRevalidatingCacheData();
   static AdaptyFlowFetchPolicy returnCacheDataElseLoad = ReturnCacheDataElseLoad();
-  static AdaptyFlowFetchPolicy returnCacheDataIfNotExpiredElseLoad(Duration maxAge) => ReturnCacheDataIfNotExpiredElseLoad(maxAge);
+  static AdaptyFlowFetchPolicy returnCacheDataIfNotExpiredElseLoad(Duration maxAge) =>
+      ReturnCacheDataIfNotExpiredElseLoad(maxAge);
 }
 
 final class ReloadRevalidatingCacheData extends AdaptyFlowFetchPolicy {}

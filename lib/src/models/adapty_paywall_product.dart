@@ -90,7 +90,8 @@ class AdaptyPaywallProduct {
   );
 
   @override
-  String toString() => '(vendorProductId: $vendorProductId, '
+  String toString() =>
+      '(vendorProductId: $vendorProductId, '
       'flowProductId: $flowProductId, '
       '_adaptyProductId: $_adaptyProductId, '
       'accessLevelId: $accessLevelId, '

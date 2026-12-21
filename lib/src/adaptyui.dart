@@ -155,16 +155,9 @@ class AdaptyUI {
     // Encoded one by one, so an asset that cannot be sent fails with an AdaptyError naming it.
     final encodedCustomAssets = customAssets?.entries.map((entry) {
       try {
-        return {
-          Argument.id: entry.key,
-          ...entry.value.jsonValue,
-        };
+        return {Argument.id: entry.key, ...entry.value.jsonValue};
       } catch (error) {
-        throw AdaptyError(
-          'Failed to encode custom asset "${entry.key}"',
-          AdaptyErrorCode.wrongParam,
-          error.toString(),
-        );
+        throw AdaptyError('Failed to encode custom asset "${entry.key}"', AdaptyErrorCode.wrongParam, error.toString());
       }
     }).toList();
 
@@ -202,10 +195,7 @@ class AdaptyUI {
           if (loadTimeout != null) Argument.loadTimeout: loadTimeout.inMilliseconds.toDouble() / 1000.0,
           if (customTags != null) Argument.customTags: customTags,
           if (customTimers != null)
-            Argument.customTimers: customTimers.map((key, value) => MapEntry(
-                  key,
-                  value.toAdaptyValidString(),
-                )),
+            Argument.customTimers: customTimers.map((key, value) => MapEntry(key, value.toAdaptyValidString())),
           if (encodedCustomAssets != null) Argument.customAssets: encodedCustomAssets,
           if (startPayload != null) Argument.startPayload: startPayload,
           if (productPurchaseParams != null)
@@ -254,14 +244,10 @@ class AdaptyUI {
     AdaptyUIFlowView view, {
     AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen,
   }) async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.presentFlowView,
-      (data) => null,
-      {
-        Argument.id: view.id,
-        Argument.iosPresentationStyle: iosPresentationStyle.jsonValue,
-      },
-    );
+    return Adapty()._invokeMethod<void>(NativeMethod.presentFlowView, (data) => null, {
+      Argument.id: view.id,
+      Argument.iosPresentationStyle: iosPresentationStyle.jsonValue,
+    });
   }
 
   /// Call this function if you wish to present the view.
@@ -273,14 +259,10 @@ class AdaptyUI {
     AdaptyUIOnboardingView view, {
     AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen,
   }) async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.presentOnboardingView,
-      (data) => null,
-      {
-        Argument.id: view.id,
-        Argument.iosPresentationStyle: iosPresentationStyle.jsonValue,
-      },
-    );
+    return Adapty()._invokeMethod<void>(NativeMethod.presentOnboardingView, (data) => null, {
+      Argument.id: view.id,
+      Argument.iosPresentationStyle: iosPresentationStyle.jsonValue,
+    });
   }
 
   /// Dismisses [view]. Works only with a view created by [createFlowView]: for a view shown by
@@ -295,15 +277,11 @@ class AdaptyUI {
   /// Android, what its script sends while it is dismissed, such as a custom action, reaches your
   /// app only once it is presented again, and the flow can start over then, for example if your app
   /// has created 8 or more other flow views since.
-  Future<void> dismissFlowView(
-    AdaptyUIFlowView view, {
-    bool destroy = true,
-  }) async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.dismissFlowView,
-      (data) => null,
-      {Argument.id: view.id, Argument.destroy: destroy},
-    );
+  Future<void> dismissFlowView(AdaptyUIFlowView view, {bool destroy = true}) async {
+    return Adapty()._invokeMethod<void>(NativeMethod.dismissFlowView, (data) => null, {
+      Argument.id: view.id,
+      Argument.destroy: destroy,
+    });
   }
 
   /// Releases [view] when you won't present it again: one never presented, or one kept alive by
@@ -320,11 +298,7 @@ class AdaptyUI {
   /// **Parameters**
   /// - [view]: the [AdaptyUIFlowView] to release.
   Future<void> destroyFlowView(AdaptyUIFlowView view) async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.destroyFlowView,
-      (data) => null,
-      {Argument.id: view.id},
-    );
+    return Adapty()._invokeMethod<void>(NativeMethod.destroyFlowView, (data) => null, {Argument.id: view.id});
   }
 
   /// Sends [payload] to the script of the flow shown in [view] as the `applicationMsg` SDK event.
@@ -342,31 +316,22 @@ class AdaptyUI {
     try {
       json.encode(payload);
     } catch (error) {
-      throw AdaptyError(
-        'Failed to encode the app message payload',
-        AdaptyErrorCode.wrongParam,
-        error.toString(),
-      );
+      throw AdaptyError('Failed to encode the app message payload', AdaptyErrorCode.wrongParam, error.toString());
     }
 
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.sendAppMessage,
-      (data) => null,
-      {
-        Argument.id: view.id,
-        Argument.messageId: AdaptyRuntime.current.environment.newMessageId(),
-        Argument.payload: payload,
-      },
-    );
+    return Adapty()._invokeMethod<void>(NativeMethod.sendAppMessage, (data) => null, {
+      Argument.id: view.id,
+      Argument.messageId: AdaptyRuntime.current.environment.newMessageId(),
+      Argument.payload: payload,
+    });
   }
 
   @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
   Future<void> dismissOnboardingView(AdaptyUIOnboardingView view) async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.dismissOnboardingView,
-      (data) => null,
-      {Argument.id: view.id, Argument.destroy: true},
-    );
+    return Adapty()._invokeMethod<void>(NativeMethod.dismissOnboardingView, (data) => null, {
+      Argument.id: view.id,
+      Argument.destroy: true,
+    });
   }
 
   /// Call this function if you wish to present the dialog.
@@ -405,37 +370,23 @@ class AdaptyUI {
     return await Adapty()._invokeMethod<AdaptyUIDialogActionType>(
       NativeMethod.showDialog,
       (data) => AdaptyUIDialogActionTypeJSONBuilder.fromJsonValue(data as String),
-      {
-        Argument.id: viewId,
-        Argument.configuration: dialog.jsonValue,
-      },
+      {Argument.id: viewId, Argument.configuration: dialog.jsonValue},
     );
   }
 
   /// Opens a URL natively (external or in-app browser). Backs the default
   /// handling of the flow `open_url` action; can also be called directly.
-  Future<void> openUrl(
-    String url, {
-    AdaptyWebPresentation openIn = AdaptyWebPresentation.externalBrowser,
-  }) async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.openUrl,
-      (data) => null,
-      {
-        Argument.url: url,
-        Argument.openIn: openIn.jsonValue,
-      },
-    );
+  Future<void> openUrl(String url, {AdaptyWebPresentation openIn = AdaptyWebPresentation.externalBrowser}) async {
+    return Adapty()._invokeMethod<void>(NativeMethod.openUrl, (data) => null, {
+      Argument.url: url,
+      Argument.openIn: openIn.jsonValue,
+    });
   }
 
   /// Requests the native in-app review prompt (StoreKit on iOS). Best-effort:
   /// the OS decides whether to actually show it. Backs the default handling of
   /// the flow app-review request; can also be called directly.
   Future<void> requestAppReview() async {
-    return Adapty()._invokeMethod<void>(
-      NativeMethod.requestAppReview,
-      (data) => null,
-      const {},
-    );
+    return Adapty()._invokeMethod<void>(NativeMethod.requestAppReview, (data) => null, const {});
   }
 }

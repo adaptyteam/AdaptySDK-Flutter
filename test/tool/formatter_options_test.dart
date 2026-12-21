@@ -7,7 +7,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-const _packages = ['analysis_options.yaml', 'example/analysis_options.yaml', 'integration_test_app/analysis_options.yaml'];
+const _packages = [
+  'analysis_options.yaml',
+  'example/analysis_options.yaml',
+  'integration_test_app/analysis_options.yaml',
+];
 
 /// What is wrong with the options of a package root: the formatter width must be 120 and no dead width key may stay.
 List<String> _optionsProblems(String path, String source) {
@@ -54,7 +58,10 @@ void main() {
     });
 
     test('not on the right options', () {
-      expect(_optionsProblems('a.yaml', 'formatter:\n  page_width: 120\n\nanalyzer:\n  exclude:\n    - build/**\n'), isEmpty);
+      expect(
+        _optionsProblems('a.yaml', 'formatter:\n  page_width: 120\n\nanalyzer:\n  exclude:\n    - build/**\n'),
+        isEmpty,
+      );
     });
   });
 }

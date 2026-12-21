@@ -13,11 +13,7 @@ import '../adapty_version.dart';
 
 part 'private/adapty_configuration_json_builder.dart';
 
-enum AdaptyServerCluster {
-  defaultCluster,
-  eu,
-  cn,
-}
+enum AdaptyServerCluster { defaultCluster, eu, cn }
 
 /// Who decides when store messages are shown. Set it with
 /// [AdaptyConfiguration.withStoreMessagesHandling].
@@ -78,9 +74,7 @@ class AdaptyConfiguration {
   ///
   /// **Parameters:**
   /// - [apiKey]: You can find it in your app settings in [Adapty Dashboard](https://app.adapty.io/) *App settings* > *General*.
-  AdaptyConfiguration({
-    required String apiKey,
-  }) : _apiKey = apiKey;
+  AdaptyConfiguration({required String apiKey}) : _apiKey = apiKey;
 
   /// **Parameters:**
   /// - [customerUserId]: User identifier in your system
@@ -88,10 +82,7 @@ class AdaptyConfiguration {
   /// - [androidObfuscatedAccountId]: Android Obfuscated Account ID
   void withCustomerUserId(String customerUserId, {String? iosAppAccountToken, String? androidObfuscatedAccountId}) {
     _customerUserId = customerUserId;
-    _customerIdentity = AdaptyCustomerIdentity(
-      iosAppAccountToken,
-      androidObfuscatedAccountId,
-    );
+    _customerIdentity = AdaptyCustomerIdentity(iosAppAccountToken, androidObfuscatedAccountId);
   }
 
   /// **Parameters:**

@@ -19,10 +19,7 @@ class AdaptySubscriptionPeriod {
   /// The number of period units.
   final int numberOfUnits;
 
-  const AdaptySubscriptionPeriod._(
-    this.unit,
-    this.numberOfUnits,
-  );
+  const AdaptySubscriptionPeriod._(this.unit, this.numberOfUnits);
 
   @override
   String toString() => '(unit: $unit, numberOfUnits: $numberOfUnits)';

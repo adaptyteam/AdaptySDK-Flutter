@@ -7,7 +7,4 @@
 
 part 'private/adapty_web_presentation_json_builder.dart';
 
-enum AdaptyWebPresentation {
-  externalBrowser,
-  inAppBrowser,
-}
+enum AdaptyWebPresentation { externalBrowser, inAppBrowser }
