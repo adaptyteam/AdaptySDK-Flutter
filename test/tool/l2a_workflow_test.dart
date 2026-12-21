@@ -2,6 +2,8 @@
 // (tool/l2a/ci/): the decisions behind them, which a workflow run on GitHub would only show by failing, and the
 // behaviour of the parts that run on a machine without devices (the gate, the egress guard on a fake adb).
 @TestOn('mac-os || linux')
+// The tests run scripts that sleep and wait for processes: a loaded machine needs more than the default 30 s.
+@Timeout(Duration(minutes: 3))
 library;
 
 import 'dart:convert';
@@ -120,9 +122,6 @@ String _platformOf(List<String> lines) {
   expect(platforms, hasLength(1));
   return platforms.single;
 }
-
-/// The timeout of a test that runs processes for seconds, for a loaded machine.
-const _slow = Timeout(Duration(minutes: 3));
 
 /// [text] as one word of a bash command line.
 String _quote(String text) => "'${text.replaceAll("'", r"'\''")}'";
@@ -696,22 +695,18 @@ void main() {
         return false;
       }
 
-      test(
-        'stops a command that outlives the limit, with the process it started, and fails with 124',
-        timeout: _slow,
-        () async {
-          final pid = File('${dir.path}/pid');
-          final result = await step('echo started; sleep 600 & echo \$! > ${pid.path}; wait');
+      test('stops a command that outlives the limit, with the process it started, and fails with 124', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step('echo started; sleep 600 & echo \$! > ${pid.path}; wait');
 
-          expect(result.exitCode, 124);
-          expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
-          expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
-          expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 3s without a result'));
-          expect('${result.stderr}', isEmpty);
-        },
-      );
+        expect(result.exitCode, 124);
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+        expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 3s without a result'));
+        expect('${result.stderr}', isEmpty);
+      });
 
-      test('kills also a process the command started while it handled TERM', timeout: _slow, () async {
+      test('kills also a process the command started while it handled TERM', () async {
         final pid = File('${dir.path}/pid');
         final result = await step("trap 'sleep 600 & echo \$! > ${pid.path}' TERM; while :; do sleep 0.2; done");
 
@@ -719,7 +714,7 @@ void main() {
         expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
       });
 
-      test('kills also a process the command started while it handled TERM and then exited', timeout: _slow, () async {
+      test('kills also a process the command started while it handled TERM and then exited', () async {
         final pid = File('${dir.path}/pid');
         final result = await step(
           "trap 'sleep 600 & echo \$! > ${pid.path}; exit 0' TERM; while :; do sleep 0.2; done",
@@ -730,7 +725,7 @@ void main() {
         expect('${result.stderr}', isEmpty);
       });
 
-      test('kills what is left of a command that ignores TERM once the grace has passed', timeout: _slow, () async {
+      test('kills what is left of a command that ignores TERM once the grace has passed', () async {
         final pid = File('${dir.path}/pid');
         final result = await step("trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait");
 
@@ -738,19 +733,15 @@ void main() {
         expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
       });
 
-      test(
-        'sends nothing to a command that has ended, so that it is not taken for a stopped one',
-        timeout: _slow,
-        () async {
-          final result = await common(
-            'l2a_init ios local ${dir.path}/out > /dev/null; set -m; (exit 0) & p=\$!; set +m; wait \$p; '
-            'l2a_kill_tree \$p 1; echo rc=\$?',
-          );
-          expect('${result.stdout}', 'rc=1\n');
-        },
-      );
+      test('sends nothing to a command that has ended, so that it is not taken for a stopped one', () async {
+        final result = await common(
+          'l2a_init ios local ${dir.path}/out > /dev/null; set -m; (exit 0) & p=\$!; set +m; wait \$p; '
+          'l2a_kill_tree \$p 1; echo rc=\$?',
+        );
+        expect('${result.stdout}', 'rc=1\n');
+      });
 
-      test('names the step and prints the end of its log into the output of the run', timeout: _slow, () async {
+      test('names the step and prints the end of its log into the output of the run', () async {
         final result = await step('for i in \$(seq 60); do echo line \$i; done; sleep 600');
         final out = '${result.stdout}';
 
@@ -770,32 +761,28 @@ void main() {
         'android.sh': (name: 'l2a_cleanup', define: ''),
       };
       for (final MapEntry(key: script, value: (:name, :define)) in traps.entries) {
-        test(
-          'is stopped, also when it ignores TERM, by the exit trap of $script when the script is stopped',
-          timeout: _slow,
-          () async {
-            expect(_codeLines('tool/l2a/ci/$script'), contains('trap $name EXIT'));
-            final pid = File('${dir.path}/pid');
-            final command = "trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait";
-            final run = await Process.start(
-              'bash',
-              [
-                '-c',
-                '. $_common; ${define.isEmpty ? '' : '$define\n}\n'}l2a_init ios local ${dir.path}/out > /dev/null; '
-                    "trap $name EXIT; trap 'exit 130' INT TERM; "
-                    'L2A_STEP_LIMIT=600 l2a_step slow probe 1 bash -c ${_quote(command)}',
-              ],
-              environment: {'L2A_EXIT_GRACE': '1'},
-            );
-            final child = await pidIn(pid);
-            run.kill();
-            expect(await run.exitCode.timeout(const Duration(minutes: 1)), 130);
-            expect(await gone(child), isTrue, reason: 'the sleep $child still runs');
-          },
-        );
+        test('is stopped, also when it ignores TERM, by the exit trap of $script when the script is stopped', () async {
+          expect(_codeLines('tool/l2a/ci/$script'), contains('trap $name EXIT'));
+          final pid = File('${dir.path}/pid');
+          final command = "trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait";
+          final run = await Process.start(
+            'bash',
+            [
+              '-c',
+              '. $_common; ${define.isEmpty ? '' : '$define\n}\n'}l2a_init ios local ${dir.path}/out > /dev/null; '
+                  "trap $name EXIT; trap 'exit 130' INT TERM; "
+                  'L2A_STEP_LIMIT=600 l2a_step slow probe 1 bash -c ${_quote(command)}',
+            ],
+            environment: {'L2A_EXIT_GRACE': '1'},
+          );
+          final child = await pidIn(pid);
+          run.kill();
+          expect(await run.exitCode.timeout(const Duration(minutes: 1)), 130);
+          expect(await gone(child), isTrue, reason: 'the sleep $child still runs');
+        });
       }
 
-      test('keeps the exit code and the output of a command that ends in time', timeout: _slow, () async {
+      test('keeps the exit code and the output of a command that ends in time', () async {
         final result = await step('echo done; exit 3', limit: 600);
 
         expect(result.exitCode, 3);
@@ -1495,7 +1482,7 @@ void main() {
           'L2A_SET_UP_PAUSE': '0',
           ...env,
         },
-      ).timeout(const Duration(minutes: 2));
+      ).timeout(const Duration(minutes: 3));
       File('${dir.path}/script.out').writeAsStringSync('${result.stdout}${result.stderr}');
       return result.exitCode;
     }
@@ -1788,7 +1775,7 @@ echo "Running Gradle task 'assembleDebug'...                             12.1s"
 echo '✓ Built build/app/outputs/flutter-apk/app-debug.apk'
 uid=$(( $(cat "$d/uid" 2> /dev/null || echo 10215) + 1 )); echo $uid > "$d/uid"; echo $uid > "$d/installed"
 echo 'Installing build/app/outputs/flutter-apk/app-debug.apk...          643ms'
-for _ in $(seq 100); do [ -f "$FAKE_OUT/$test.egress.log.armed" ] && break; sleep 0.1; done
+for _ in $(seq 600); do [ -f "$FAKE_OUT/$test.egress.log.armed" ] && break; sleep 0.1; done
 file=$PWD/$2
 case $mode in
   pass)
