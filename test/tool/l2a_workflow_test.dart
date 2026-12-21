@@ -1286,6 +1286,14 @@ void main() {
         final hang = outside[job]! + [for (final test in tests) limit(script, test) + grace].reduce((a, b) => a + b);
         expect(hang + spare, lessThanOrEqualTo(jobTimeout(job)), reason: job);
       }
+      // A second run after a lost device gets only what is left of the budget of the run of android.sh, counted from
+      // the start of the script, which already spends part of the time outside the tests.
+      final budget = int.parse(
+        RegExp(r'L2A_RUN_BUDGET:-(\d+)').firstMatch(File(_androidScript).readAsStringSync())![1]!,
+      );
+      for (final job in ['android', 'android-flutter-activity']) {
+        expect(budget + outside[job]! + spare, lessThanOrEqualTo(jobTimeout(job)), reason: job);
+      }
     });
 
     test('applies to every flutter test a script runs', () {
@@ -1296,15 +1304,38 @@ void main() {
             if (line.contains("'\$FLUTTER' test ")) i,
         ];
         expect(tests, isNotEmpty, reason: script);
+        // android.sh passes a second run the time the job has left; its first run gets the limit of the test.
+        final limit = script == _androidScript ? r'$limit' : r'$(test_limit "$test")';
         for (final i in tests) {
           expect(lines[i].trimLeft(), startsWith('bash -c '), reason: '$script:${i + 1}');
-          expect(
-            lines[i - 1].trimLeft(),
-            r'L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 \',
-            reason: '$script:$i',
-          );
+          expect(lines[i - 1].trimLeft(), 'L2A_STEP_LIMIT=$limit l2a_step "\$test" probe 1 \\', reason: '$script:$i');
         }
       }
+      expect(_codeLines(_androidScript), contains(r'  local test=$1 limit=${2:-$(test_limit "$1")} counts=()'));
+      expect(_codeLines(_androidScript), contains(r'  run_test "$test"'));
+      expect(_codeLines(_androidScript), contains(r'  run_test "$test" "$limit"'));
+    });
+
+    test('of a second run on Android is what the job has left after the tests to come, and none under a minute', () {
+      final lines = _codeLines(_androidScript);
+      String function(String name) =>
+          '${lines.skipWhile((l) => l != '$name() {').takeWhile((l) => l != '}').join('\n')}\n}\n';
+      String? rerun(String test, int seconds, {String variant = 'probe views'}) {
+        final result = Process.runSync('bash', [
+          '-c',
+          '${function('test_limit')}${function('rerun_limit')}tests=($variant); SECONDS=$seconds; rerun_limit $test',
+        ]);
+        return result.exitCode == 0 ? '${result.stdout}'.trim() : null;
+      }
+
+      // 1240 s for the run: a probe that did not start after 300 s gets 1240 - 300 - (300 + 10) - 10 = 620 s.
+      expect(rerun('probe', 300), '620');
+      expect(rerun('probe', 0), '900');
+      expect(rerun('views', 300), '300');
+      expect(rerun('views', 1000), '230');
+      expect(rerun('flutter_activity', 1000, variant: 'probe flutter_activity'), '230');
+      expect(rerun('probe', 870), isNull);
+      expect(rerun('views', 1171), isNull);
     });
   });
 
@@ -1449,7 +1480,7 @@ void main() {
     /// (as `drop`, after the app sent a packet off the device), `crash` (the
     /// app crashes at its start), `fail` (a test of the file fails), `leak` (the app does not start and sends a
     /// packet off the device). Returns the exit code of the script.
-    Future<int> run(String views) async {
+    Future<int> run(String views, {Map<String, String> env = const {}}) async {
       final result = await Process.run(
         'bash',
         [_androidScript, 'ci', out.path],
@@ -1462,6 +1493,7 @@ void main() {
           'FAKE_VIEWS': views,
           'L2A_STABLE_SECONDS': '1',
           'L2A_SET_UP_PAUSE': '0',
+          ...env,
         },
       ).timeout(const Duration(minutes: 2));
       File('${dir.path}/script.out').writeAsStringSync('${result.stdout}${result.stderr}');
@@ -1496,6 +1528,17 @@ void main() {
       final file = File('${dir.path}/flutter-$test');
       return file.existsSync() ? int.parse(file.readAsStringSync().trim()) : 0;
     }
+
+    test('does not run a test that did not start once more when the job has no time left for it', () async {
+      final code = await run('drop,pass', env: {'L2A_RUN_BUDGET': '0'});
+      expect(code, 1);
+      expect(flutterRuns('views'), 1);
+      expect(viewsSteps(), ['views-guard-ready 0', 'views 1', 'views-egress 1', 'views-native-log 1']);
+      expect(
+        File('${out.path}/views.log').readAsStringSync(),
+        contains('the job has no time left to run it once more'),
+      );
+    });
 
     test('runs a test that did not start once more on the device set up again, and passes with it', () async {
       final code = await run('drop,pass');

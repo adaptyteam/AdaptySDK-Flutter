@@ -119,13 +119,30 @@ test_limit() {
   esac
 }
 
-# run_test <test>: the test under the egress guard, then its result and the native log of the app.
+# rerun_limit <test>: the time limit of a second run of <test>: its own, or less when the run so far leaves less of
+# $L2A_RUN_BUDGET seconds (1240: the 30 minutes of the job less up to 260 s outside the tests and 5 minutes to spare)
+# after the limits of the tests still to come and the grace of each stop, so that a lost device followed by a hang
+# does not run into the job timeout either. Fails when less than a minute is left.
+rerun_limit() {
+  local test=$1 t later=0 seen="" left grace=${L2A_STOP_GRACE:-10}
+  for t in "${tests[@]}"; do
+    [ -n "$seen" ] && later=$((later + $(test_limit "$t") + grace))
+    [ "$t" = "$test" ] && seen=1
+  done
+  left=$((${L2A_RUN_BUDGET:-1240} - SECONDS - later - grace))
+  [ $left -ge 60 ] || return 1
+  [ $left -lt "$(test_limit "$test")" ] || left=$(test_limit "$test")
+  echo "$left"
+}
+
+# run_test <test> [<limit>]: the test under the egress guard, with its time limit or <limit>, then its result and the
+# native log of the app.
 run_test() {
-  local test=$1 counts=()
+  local test=$1 limit=${2:-$(test_limit "$1")} counts=()
   "$ADB" -s "$serial" logcat -c
   l2a_start_guard "$serial" "$package" "$L2A_OUT/$test.egress.log"
   l2a_step "$test-guard-ready" infra 1 l2a_guard_ready "$L2A_OUT/$test.egress.log" || l2a_finish
-  L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 \
+  L2A_STEP_LIMIT=$limit l2a_step "$test" probe 1 \
     bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart -d $serial"
   l2a_stop_guard
   l2a_step "$test-egress" probe 1 l2a_guard_passed "$L2A_OUT/$test.egress.log"
@@ -143,11 +160,17 @@ run_test() {
 # still cannot be read, keeps the test red and it does not run again). Its result is then the one of the second run.
 # The first run stays: its output in the log of the test, its guard result (with the counters read afterwards) and
 # native log in <test>.egress.first.log and <test>.native.first.log, its steps in the summary, and the reason in
-# info.tsv (retried).
+# info.tsv (retried). The second run gets the time the job has left (rerun_limit); with less than a minute left the
+# test stays red as it is.
 for test in "${tests[@]}"; do
   failed=$L2A_FAILED
   run_test "$test"
   lost=$(l2a_start_lost "$L2A_OUT/$test.log" "$L2A_OUT/$test.egress.log" "$L2A_OUT/$test.native.log") || continue
+  if ! limit=$(rerun_limit "$test"); then
+    echo "# $test did not start on the device ($lost), and the job has no time left to run it once more" \
+      >> "$L2A_OUT/$test.log"
+    continue
+  fi
   echo "# $test did not start on the device ($lost): it runs once more unless its app sent a packet" \
     >> "$L2A_OUT/$test.log"
   mv "$L2A_OUT/$test.egress.log" "$L2A_OUT/$test.egress.first.log"
@@ -157,7 +180,7 @@ for test in "${tests[@]}"; do
     continue
   l2a_info retried "$test ($lost)"
   L2A_FAILED=$failed
-  run_test "$test"
+  run_test "$test" "$limit"
 done
 
 l2a_finish
