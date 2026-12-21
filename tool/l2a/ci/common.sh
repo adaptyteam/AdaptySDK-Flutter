@@ -57,10 +57,14 @@ l2a_info() {
 
 # l2a_step <name> <infra|probe> <attempts> <command...>: runs the command from the repository root up to
 # <attempts> times, appends its output to <name>.log under a header, and records the step. Returns its exit code.
+# With L2A_STEP_LIMIT set to a number of seconds (L2A_STEP_LIMIT=<seconds> l2a_step ...), an attempt that has not
+# ended by then is stopped with every process it started (l2a_run_limited), and the step fails with 124 and prints its
+# name and the end of its log (without the "# " lines of the step), so that a hang shows in the output of the run
+# instead of running into the timeout of the job.
 l2a_step() {
   local name=$1 kind=$2 attempts=$3
   shift 3
-  local log="$L2A_OUT/$name.log" rc=1 try=0 start=$SECONDS
+  local log="$L2A_OUT/$name.log" rc=1 try=0 start=$SECONDS limit=${L2A_STEP_LIMIT:-}
   {
     echo "# command (repository $(basename "$L2A_ROOT") @ $L2A_COMMIT): $*"
     echo "# device: ${L2A_DEVICE:-none}"
@@ -68,17 +72,84 @@ l2a_step() {
   } >> "$log"
   while [ $try -lt "$attempts" ]; do
     try=$((try + 1))
-    (cd "$L2A_ROOT" && "$@") >> "$log" 2>&1
-    rc=$?
+    L2A_STEP_STOPPED=""
+    if [ -n "$limit" ]; then
+      l2a_run_limited "$limit" "$log" "$@"
+      rc=$?
+    else
+      (cd "$L2A_ROOT" && "$@") >> "$log" 2>&1
+      rc=$?
+    fi
+    if [ -n "$L2A_STEP_STOPPED" ]; then
+      rc=124
+      echo "# stopped after ${limit}s without a result" >> "$log"
+    fi
     [ $rc -eq 0 ] && break
     [ $try -lt "$attempts" ] && echo "# attempt $try ended with rc=$rc, trying again" >> "$log"
   done
   local seconds=$((SECONDS - start))
   echo "# finished: rc=$rc ${seconds}s" >> "$log"
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$kind" "$rc" "$try" "$seconds" >> "$L2A_OUT/steps.tsv"
+  if [ -n "$L2A_STEP_STOPPED" ]; then
+    local error=""
+    [ "$L2A_MODE" = ci ] && error="::error::"
+    echo "$error$name: stopped after ${limit}s without a result; the last 40 lines of its log:"
+    grep -v '^# ' "$log" | tail -n 40
+  fi
   echo "$name: rc=$rc, $try attempts, ${seconds}s"
   [ $rc -eq 0 ] || L2A_FAILED=1
   return $rc
+}
+
+# l2a_run_limited <seconds> <log> <command...>: runs the command from the repository root in the background with its
+# output appended to <log>, and returns its exit code. When it is still running after <seconds>, stops it and every
+# process it started: TERM, then KILL after $L2A_STOP_GRACE (10) seconds to what is left; sets L2A_STEP_STOPPED.
+# Background and sleep, so that it needs no timeout command (macOS has none).
+l2a_run_limited() {
+  local limit=$1 log=$2 start=$SECONDS pids i
+  shift 2
+  (cd "$L2A_ROOT" && "$@") >> "$log" 2>&1 &
+  L2A_STEP_PID=$!
+  while kill -0 "$L2A_STEP_PID" 2> /dev/null; do
+    if [ $((SECONDS - start)) -ge "$limit" ]; then
+      L2A_STEP_STOPPED=1
+      pids=$(l2a_process_tree "$L2A_STEP_PID")
+      # shellcheck disable=SC2086 # one pid per word
+      kill -TERM $pids 2> /dev/null
+      i=0
+      # shellcheck disable=SC2086
+      while kill -0 $pids 2> /dev/null && [ $i -lt "${L2A_STOP_GRACE:-10}" ]; do
+        sleep 1
+        i=$((i + 1))
+      done
+      # shellcheck disable=SC2086
+      kill -KILL $pids 2> /dev/null
+      break
+    fi
+    sleep 1
+  done
+  wait "$L2A_STEP_PID" 2> /dev/null
+  local rc=$?
+  L2A_STEP_PID=""
+  return $rc
+}
+
+# l2a_stop_step: stops a step with a time limit that is still running, with every process it started: for the EXIT
+# trap of a run script, since an interrupt of the script does not stop a command in the background.
+l2a_stop_step() {
+  [ -n "${L2A_STEP_PID:-}" ] || return 0
+  # shellcheck disable=SC2046 # one pid per word
+  kill -TERM $(l2a_process_tree "$L2A_STEP_PID") 2> /dev/null
+  L2A_STEP_PID=""
+}
+
+# l2a_process_tree <pid>: the pid and the pids of all the processes it started, and theirs, one per line.
+l2a_process_tree() {
+  local child
+  echo "$1"
+  for child in $(pgrep -P "$1"); do
+    l2a_process_tree "$child"
+  done
 }
 
 # l2a_onboarding_views <platform> <output of bundle_cases.dart>: the number of onboarding views of the platform in
@@ -173,12 +244,13 @@ l2a_set_up_device() {
   return 1
 }
 
-# l2a_cleanup: the EXIT trap of a run script: stops a guard still running and an emulator the script started
-# (L2A_STARTED_EMULATOR, process L2A_EMULATOR_PID). The emulator saves its quick boot snapshot before it exits, which
-# takes a while: the cleanup waits for its process (up to 90 s), so that the next run does not start the same AVD
-# beside it.
+# l2a_cleanup: the EXIT trap of android.sh: stops a guard still running, a step still running (l2a_stop_step) and an
+# emulator the script started (L2A_STARTED_EMULATOR, process L2A_EMULATOR_PID). The emulator saves its quick boot
+# snapshot before it exits, which takes a while: the cleanup waits for its process (up to 90 s), so that the next run
+# does not start the same AVD beside it.
 l2a_cleanup() {
   l2a_stop_guard
+  l2a_stop_step
   if [ -n "${L2A_STARTED_EMULATOR:-}" ]; then
     "$ADB" -s "$L2A_STARTED_EMULATOR" emu kill > /dev/null 2>&1
     local i=0

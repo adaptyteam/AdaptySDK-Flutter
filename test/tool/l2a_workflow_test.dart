@@ -121,6 +121,9 @@ String _platformOf(List<String> lines) {
   return platforms.single;
 }
 
+/// [text] as one word of a bash command line.
+String _quote(String text) => "'${text.replaceAll("'", r"'\''")}'";
+
 /// Runs [script] with bash, with [env], and returns its result.
 Future<ProcessResult> _bash(String script, {Map<String, String> env = const {}}) =>
     Process.run('bash', ['-c', script], environment: env);
@@ -657,6 +660,74 @@ void main() {
       });
     });
 
+    group('a step with a time limit', () {
+      late Directory dir;
+
+      setUp(() {
+        dir = Directory.systemTemp.createTempSync('l2a_limit_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+      });
+
+      /// Runs [command] as the step `slow` with a limit of [limit] seconds; returns what the step printed and its exit
+      /// code.
+      Future<ProcessResult> step(String command, {int limit = 1}) => common(
+        'l2a_init ios local ${dir.path}/out > /dev/null; '
+        'L2A_STEP_LIMIT=$limit l2a_step slow probe 1 bash -c ${_quote(command)}',
+        env: {'L2A_STOP_GRACE': '2'},
+      );
+
+      test('stops a command that outlives the limit, with the process it started, and fails with 124', () async {
+        final pid = File('${dir.path}/pid');
+        final watch = Stopwatch()..start();
+        final result = await step('echo started; sleep 60 & echo \$! > ${pid.path}; wait');
+        watch.stop();
+
+        expect(result.exitCode, 124);
+        expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+        final child = pid.readAsStringSync().trim();
+        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
+        expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 1s without a result'));
+      });
+
+      test('names the step and prints the end of its log into the output of the run', () async {
+        final result = await step('for i in \$(seq 60); do echo line \$i; done; sleep 60');
+        final out = '${result.stdout}';
+
+        expect(out, contains('slow: stopped after 1s without a result; the last 40 lines of its log:\n'));
+        expect(out, contains('line 60\n'));
+        expect(out, contains('line 21\n'));
+        expect(out, isNot(contains('line 20\n')));
+        expect(out, matches(RegExp(r'line 60\nslow: rc=124, 1 attempts, \d+s\n$')));
+      });
+
+      test('is stopped with the processes it started when the run script is stopped', () async {
+        final pid = File('${dir.path}/pid');
+        final script = await Process.start('bash', [
+          '-c',
+          '. $_common; l2a_init ios local ${dir.path}/out > /dev/null; trap l2a_stop_step EXIT; '
+              "trap 'exit 130' INT TERM; "
+              'L2A_STEP_LIMIT=60 l2a_step slow probe 1 bash -c ${_quote('sleep 60 & echo \$! > ${pid.path}; wait')}',
+        ]);
+        for (var i = 0; i < 100 && (!pid.existsSync() || pid.readAsStringSync().trim().isEmpty); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        final child = pid.readAsStringSync().trim();
+        script.kill();
+        expect(await script.exitCode.timeout(const Duration(seconds: 10)), 130);
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
+      });
+
+      test('keeps the exit code and the output of a command that ends in time', () async {
+        final result = await step('echo done; exit 3', limit: 30);
+
+        expect(result.exitCode, 3);
+        expect('${result.stdout}', matches(RegExp(r'^slow: rc=3, 1 attempts, \d+s\n$')));
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('done\n'));
+      });
+    });
+
     test('starts the output of each run of a step in its log the way the summary finds the last run', () async {
       final dir = Directory.systemTemp.createTempSync('l2a_run_');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -1091,6 +1162,61 @@ void main() {
       'l2a_cleanup; kill -0 \$L2A_EMULATOR_PID 2>/dev/null && echo running || echo gone',
     );
     expect(result.stdout, 'gone\n');
+  });
+
+  group('the time limit of each test', () {
+    /// The limit in seconds that `test_limit` of [script] gives [test].
+    int limit(String script, String test) {
+      final result = Process.runSync('bash', [
+        '-c',
+        '${_codeLines(script).skipWhile((l) => l != 'test_limit() {').takeWhile((l) => l != '}').join('\n')}\n}\n'
+            'test_limit $test',
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      return int.parse('${result.stdout}'.trim());
+    }
+
+    /// The timeout of [job], in seconds.
+    int jobTimeout(String job) => ((_jobs()[job] as YamlMap)['timeout-minutes'] as int) * 60;
+
+    test('is about three times the longest green run of the test seen on CI', () {
+      // Longest green runs on CI from 12-09 to 12-20 (steps.tsv of the runs): iOS probe 644 s and views 196 s, with
+      // the build of the app for the test; Android probe 327 s, views 44 s and flutter_activity 22 s.
+      expect(limit(_iosScript, 'probe'), 1800);
+      expect(limit(_iosScript, 'views'), 600);
+      expect(limit(_androidScript, 'probe'), 1000);
+      expect(limit(_androidScript, 'views'), 300);
+      expect(limit(_androidScript, 'flutter_activity'), 300);
+    });
+
+    test('of the tests of a run together leave the job time for the rest of the run', () {
+      expect(_jobsRunning(_iosScript), ['ios']);
+      expect(_jobsRunning(_androidScript), ['android', 'android-flutter-activity']);
+      expect(limit(_iosScript, 'probe') + limit(_iosScript, 'views'), lessThan(jobTimeout('ios') - 600));
+      expect(limit(_androidScript, 'probe') + limit(_androidScript, 'views'), lessThan(jobTimeout('android') - 300));
+      expect(
+        limit(_androidScript, 'probe') + limit(_androidScript, 'flutter_activity'),
+        lessThan(jobTimeout('android-flutter-activity') - 300),
+      );
+    });
+
+    test('applies to every flutter test a script runs', () {
+      for (final script in [_iosScript, _androidScript]) {
+        final lines = _codeLines(script);
+        final tests = [
+          for (final (i, line) in lines.indexed)
+            if (line.contains("'\$FLUTTER' test ")) i,
+        ];
+        expect(tests, isNotEmpty, reason: script);
+        for (final i in tests) {
+          expect(
+            lines[i].trimLeft(),
+            startsWith(r'L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 bash -c '),
+            reason: '$script:${i + 1}',
+          );
+        }
+      }
+    });
   });
 
   test('android.sh runs each test under the guard and decides on its result and on the native log', () {
