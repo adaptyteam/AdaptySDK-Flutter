@@ -149,10 +149,185 @@ void main() {
       expect('${dispatch['steps']}', contains('gh workflow run l2a.yml --ref dev -f nightly=true'));
     });
 
-    test('the gate needs every other job and runs whatever they ended with', () {
+    // The nightly report runs after the gate and reports its result, so it is the one job the gate does not need.
+    test('the gate needs every other job but the nightly report and runs whatever they ended with', () {
       final gate = _jobs()['l2a-gate'] as YamlMap;
-      expect((gate['needs'] as YamlList).toSet(), {..._jobs().keys}..remove('l2a-gate'));
+      expect((gate['needs'] as YamlList).toSet(), {..._jobs().keys}..removeAll(['l2a-gate', 'nightly-report']));
       expect(gate['if'], 'always()');
+    });
+
+    test('no job gives its token a write but the start of the nightly run and its report', () {
+      const writers = {
+        'dispatch-dev': {'actions': 'write'},
+        'nightly-report': {'issues': 'write'},
+      };
+      expect(_workflow()['permissions'], {'contents': 'read'});
+      for (final MapEntry(key: job, value: body) in _jobs().entries) {
+        final permissions = (body as YamlMap)['permissions'];
+        if (writers[job] case final expected?) {
+          expect(permissions, expected, reason: '$job');
+        } else if (permissions != null) {
+          expect((permissions as YamlMap).values, everyElement(anyOf('read', 'none')), reason: '$job');
+        }
+      }
+    });
+
+    group('the nightly report', () {
+      const job = 'nightly-report';
+      const title = 'Nightly l2a run fails on dev';
+      const runUrl = 'https://github.com/o/r/actions/runs/1';
+
+      // Nobody is told when the nightly run fails: GitHub starts it, and the schedule run only dispatches it.
+      test('runs after the gate, also a red one, only in the nightly run on dev, and may only write issues', () {
+        final body = _jobs()[job] as YamlMap;
+        expect(body['needs'], 'l2a-gate');
+        expect(
+          body['if'],
+          r"${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.nightly && "
+          r"github.ref == 'refs/heads/dev' }}",
+        );
+        expect(body['permissions'], {'issues': 'write'});
+        expect(_steps(job).where((s) => '${s['uses']}'.startsWith('actions/checkout')), isEmpty);
+        final step = _steps(job).single;
+        expect(step['shell'], 'bash');
+        final env = step['env'] as YamlMap;
+        expect(env['GATE'], r'${{ needs.l2a-gate.result }}');
+        expect(env['RUN_URL'], r'${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}');
+      });
+
+      group('keeps one issue', () {
+        /// The step, run as Actions runs `shell: bash`, with a fake gh that logs its calls, lists [issues] (number,
+        /// title, state) through the --jq it is given, and fails each call whose arguments match [fail].
+        Future<(int, List<String>)> report(String gate, List<(int, String, String)> issues, {String? fail}) async {
+          final dir = Directory.systemTemp.createTempSync('l2a_nightly_');
+          addTearDown(() => dir.deleteSync(recursive: true));
+          final log = File('${dir.path}/log')..writeAsStringSync('');
+          final list = File('${dir.path}/issues.json')
+            ..writeAsStringSync(
+              jsonEncode([
+                for (final (number, title, state) in issues) {'number': number, 'title': title, 'state': state},
+              ]),
+            );
+          final gh = File('${dir.path}/gh')
+            ..writeAsStringSync(r'''#!/bin/bash
+line=$(IFS=$'\t'; printf '%s' "$*")
+printf '%s\n' "$line" >> "$FAKE_LOG"
+if [ -n "$FAKE_FAIL" ] && printf '%s' "$line" | grep -qE -- "$FAKE_FAIL"; then exit 1; fi
+if [ "$1 $2" = 'issue list' ]; then
+  while [ $# -gt 0 ]; do
+    if [ "$1" = --jq ]; then expression=$2; fi
+    shift
+  done
+  jq -r "$expression" "$FAKE_ISSUES"
+fi
+''');
+          Process.runSync('chmod', ['+x', gh.path]);
+          final result = await Process.run(
+            'bash',
+            ['--noprofile', '--norc', '-eo', 'pipefail', '-c', _steps(job).single['run'] as String],
+            environment: {
+              'PATH': '${dir.path}:${Platform.environment['PATH']}',
+              'GATE': gate,
+              'RUN_URL': runUrl,
+              'FAKE_LOG': log.path,
+              'FAKE_ISSUES': list.path,
+              'FAKE_FAIL': ?fail,
+            },
+          );
+          final calls = log.readAsLinesSync();
+          for (final call in calls.where((c) => c.startsWith('issue\tlist\t'))) {
+            final args = call.split('\t');
+            expect(args, containsAll(['--state', 'all', '--app', 'github-actions', '--search']), reason: call);
+            expect(args[args.indexOf('--search') + 1], 'in:title "$title"', reason: call);
+            expect(args, isNot(contains('--label')), reason: call);
+          }
+          return (result.exitCode, calls.where((c) => !c.startsWith('issue\tlist\t')).toList());
+        }
+
+        String call(List<String> args) => args.join('\t');
+        final create = call([
+          'issue',
+          'create',
+          '--title',
+          title,
+          '--label',
+          'ci-nightly',
+          '--body',
+          'The nightly run failed: $runUrl',
+        ]);
+        final createBare = call(['issue', 'create', '--title', title, '--body', 'The nightly run failed: $runUrl']);
+        final label = startsWith(call(['label', 'create', 'ci-nightly']));
+
+        test('a red run with no issue creates it with its label', () async {
+          final (code, calls) = await report('failure', []);
+          expect(code, 0);
+          expect(calls, [label, create]);
+        });
+
+        test('a red run reopens the closed issue, with or without its label, and comments', () async {
+          final (code, calls) = await report('failure', [(7, title, 'CLOSED')]);
+          expect(code, 0);
+          expect(calls, [
+            call(['issue', 'reopen', '7']),
+            call(['issue', 'comment', '7', '--body', 'Failed again: $runUrl']),
+          ]);
+        });
+
+        test('a red run comments on the open issue', () async {
+          final (code, calls) = await report('failure', [(7, title, 'OPEN')]);
+          expect(code, 0);
+          expect(calls, [
+            call(['issue', 'comment', '7', '--body', 'Still failing: $runUrl']),
+          ]);
+        });
+
+        test('a red run keeps to the oldest issue when there are two', () async {
+          final (_, calls) = await report('failure', [(12, title, 'OPEN'), (7, title, 'CLOSED')]);
+          expect(calls.first, call(['issue', 'reopen', '7']));
+        });
+
+        test('a red run creates the issue when only another title contains its title', () async {
+          final (_, calls) = await report('failure', [(7, '$title (old)', 'OPEN')]);
+          expect(calls, [label, create]);
+        });
+
+        test('a red run creates the issue without its label when the label cannot be set', () async {
+          final (code, calls) = await report('failure', [], fail: 'issue\tcreate.*--label');
+          expect(code, 0);
+          expect(calls, [label, create, createBare]);
+        });
+
+        test('a red run still creates the issue when the label cannot be created', () async {
+          final (code, calls) = await report('failure', [], fail: '^label\tcreate');
+          expect(code, 0);
+          expect(calls, [label, create]);
+        });
+
+        test('a green run comments on the open issue and closes it', () async {
+          final (code, calls) = await report('success', [(7, title, 'OPEN')]);
+          expect(code, 0);
+          expect(calls, [
+            call(['issue', 'close', '7', '--comment', 'Green again: $runUrl']),
+          ]);
+        });
+
+        test('a green run does nothing when the issue is closed or missing', () async {
+          for (final issues in [
+            [(7, title, 'CLOSED')],
+            <(int, String, String)>[],
+          ]) {
+            final (code, calls) = await report('success', issues);
+            expect(code, 0);
+            expect(calls, isEmpty);
+          }
+        });
+
+        test('a run that cannot list the issues fails and creates none', () async {
+          final (code, calls) = await report('failure', [], fail: '^issue\tlist');
+          expect(code, isNot(0));
+          expect(calls, isEmpty);
+        });
+      });
     });
 
     group('the gate', () {

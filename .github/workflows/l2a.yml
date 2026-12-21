@@ -438,3 +438,50 @@ jobs:
                 ;;
             esac
           done
+
+  # Nobody is told when the nightly run fails: GitHub starts it, and the schedule run itself only dispatches. One issue,
+  # made by this job, is reopened and commented on by each red nightly run and closed by the next green one, so whoever
+  # subscribed to it once hears of every failure. The logic is inline, so the job needs no checkout and no other
+  # permission (test/tool/l2a_workflow_test.dart runs it with a fake gh).
+  nightly-report:
+    name: nightly-report
+    needs: l2a-gate
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.nightly && github.ref == 'refs/heads/dev' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      # The lookup goes by the exact title and the bot as author, never by the label, and the oldest match wins: a
+      # second issue, made after a network error or by a run that came before the search index saw the first one, is
+      # left alone and can be closed by hand. Without --search, gh filters the author another way and finds wrong or no
+      # issues.
+      - name: Report the nightly run in its issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GATE: ${{ needs.l2a-gate.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Nightly l2a run fails on dev'
+          # The one issue this job made, open or closed, found by its exact title: never a second one.
+          found=$(gh issue list --state all --app github-actions --search "in:title \"$title\"" --limit 100 \
+            --json number,title,state \
+            --jq "map(select(.title == \"$title\")) | sort_by(.number) | first // empty | \"\(.number) \(.state)\"")
+          number=${found%% *}
+          state=${found#* }
+          if [ "$GATE" = success ]; then
+            if [ "$state" = OPEN ]; then gh issue close "$number" --comment "Green again: $RUN_URL"; fi
+            exit 0
+          fi
+          if [ -z "$number" ]; then
+            gh label create ci-nightly --color B60205 --description 'The nightly l2a run on dev fails' 2> /dev/null || true
+            gh issue create --title "$title" --label ci-nightly --body "The nightly run failed: $RUN_URL" ||
+              gh issue create --title "$title" --body "The nightly run failed: $RUN_URL"
+          elif [ "$state" = CLOSED ]; then
+            gh issue reopen "$number"
+            gh issue comment "$number" --body "Failed again: $RUN_URL"
+          else
+            gh issue comment "$number" --body "Still failing: $RUN_URL"
+          fi
