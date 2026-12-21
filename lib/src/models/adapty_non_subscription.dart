@@ -56,7 +56,8 @@ class AdaptyNonSubscription {
   );
 
   @override
-  String toString() => '(purchaseId: $purchaseId, '
+  String toString() =>
+      '(purchaseId: $purchaseId, '
       'store: $store, '
       'vendorProductId: $vendorProductId, '
       'vendorTransactionId: $vendorTransactionId, '

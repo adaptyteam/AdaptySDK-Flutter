@@ -14,9 +14,5 @@ class AdaptySubscriptionOffer {
 
   final List<String>? offerTags;
 
-  const AdaptySubscriptionOffer._(
-    this.identifier,
-    this.phases,
-    this.offerTags,
-  );
+  const AdaptySubscriptionOffer._(this.identifier, this.phases, this.offerTags);
 }

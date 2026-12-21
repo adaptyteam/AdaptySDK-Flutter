@@ -28,15 +28,11 @@ class AdaptyUIFlowView {
   /// with the error of a flow that widget never showed.
   final String? locale;
 
-  const AdaptyUIFlowView._(
-    this.id,
-    this.placementId,
-    this.variationId,
-    this.locale,
-  );
+  const AdaptyUIFlowView._(this.id, this.placementId, this.variationId, this.locale);
 
   @override
-  String toString() => '(id: $id, '
+  String toString() =>
+      '(id: $id, '
       'placementId: $placementId, '
       'variationId: $variationId, '
       'locale: $locale)';
@@ -51,9 +47,7 @@ class AdaptyUIFlowView {
   /// the presented flow has such a screen over it, another flow is shown on top. iOS also invokes
   /// [AdaptyUIFlowsEventsObserver.flowViewDidDisappear] when the in-app browser opens over the flow,
   /// so presenting this view again from there fails.
-  Future<void> present({
-    AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen,
-  }) =>
+  Future<void> present({AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen}) =>
       AdaptyUI().presentFlowView(this, iosPresentationStyle: iosPresentationStyle);
 
   /// Dismisses this view. Works only with a view created by [AdaptyUI.createFlowView]: for a view
@@ -115,12 +109,11 @@ class AdaptyUIFlowView {
     String? content,
     required String primaryActionTitle,
     String? secondaryActionTitle,
-  }) =>
-      AdaptyUI().showDialog(
-        id,
-        title: title,
-        content: content,
-        primaryActionTitle: primaryActionTitle,
-        secondaryActionTitle: secondaryActionTitle,
-      );
+  }) => AdaptyUI().showDialog(
+    id,
+    title: title,
+    content: content,
+    primaryActionTitle: primaryActionTitle,
+    secondaryActionTitle: secondaryActionTitle,
+  );
 }

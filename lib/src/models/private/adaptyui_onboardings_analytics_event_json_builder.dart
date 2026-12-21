@@ -26,9 +26,7 @@ extension AdaptyOnboardingsAnalyticsEventJSONBuilder on AdaptyOnboardingsAnalyti
       case _Keys.onboardingCompleted:
         return AdaptyOnboardingsAnalyticsEventOnboardingCompleted();
       default:
-        return AdaptyOnboardingsAnalyticsEventUnknown(
-          name: name,
-        );
+        return AdaptyOnboardingsAnalyticsEventUnknown(name: name);
     }
   }
 }

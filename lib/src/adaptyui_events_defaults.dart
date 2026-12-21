@@ -24,41 +24,23 @@ class AdaptyUIDefaultFlowsEventsObserverImpl implements AdaptyUIFlowsEventsObser
   void flowViewDidDisappear(AdaptyUIFlowView view) {}
 
   @override
-  void flowViewDidFailLoadingProducts(
-    AdaptyUIFlowView view,
-    AdaptyError error,
-  ) {}
+  void flowViewDidFailLoadingProducts(AdaptyUIFlowView view, AdaptyError error) {}
 
   @override
-  void flowViewDidFailPurchase(
-    AdaptyUIFlowView view,
-    AdaptyPaywallProduct product,
-    AdaptyError error,
-  ) {}
+  void flowViewDidFailPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product, AdaptyError error) {}
 
   // A flow keeps running after most errors, so the default leaves it on screen, as the native SDKs do.
   @override
-  void flowViewDidReceiveError(
-    AdaptyUIFlowView view,
-    AdaptyError error,
-  ) {}
+  void flowViewDidReceiveError(AdaptyUIFlowView view, AdaptyError error) {}
 
   @override
-  void flowViewDidStartRestore(
-    AdaptyUIFlowView view,
-  ) {}
+  void flowViewDidStartRestore(AdaptyUIFlowView view) {}
 
   @override
-  void flowViewDidFinishRestore(
-    AdaptyUIFlowView view,
-    AdaptyProfile profile,
-  ) {}
+  void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) {}
 
   @override
-  void flowViewDidFailRestore(
-    AdaptyUIFlowView view,
-    AdaptyError error,
-  ) {}
+  void flowViewDidFailRestore(AdaptyUIFlowView view, AdaptyError error) {}
 
   @override
   void flowViewDidFinishPurchase(
@@ -78,23 +60,13 @@ class AdaptyUIDefaultFlowsEventsObserverImpl implements AdaptyUIFlowsEventsObser
   void flowViewDidPerformAction(AdaptyUIFlowView view, AdaptyUIAction action) => handleDefaultFlowAction(view, action);
 
   @override
-  void flowViewDidSelectProduct(
-    AdaptyUIFlowView view,
-    String productId,
-  ) {}
+  void flowViewDidSelectProduct(AdaptyUIFlowView view, String productId) {}
 
   @override
-  void flowViewDidStartPurchase(
-    AdaptyUIFlowView view,
-    AdaptyPaywallProduct product,
-  ) {}
+  void flowViewDidStartPurchase(AdaptyUIFlowView view, AdaptyPaywallProduct product) {}
 
   @override
-  void flowViewDidReceiveAnalyticEvent(
-    AdaptyUIFlowView view,
-    String name,
-    Map<String, dynamic> params,
-  ) {}
+  void flowViewDidReceiveAnalyticEvent(AdaptyUIFlowView view, String name, Map<String, dynamic> params) {}
 }
 
 /// The default handling of [action] of [view], used both by the default observer and by the default body of
@@ -127,16 +99,10 @@ void handleDefaultFlowAction(AdaptyUIFlowView view, AdaptyUIAction action) {
 
 class AdaptyUIDefaultOnboardingsEventsObserverImpl implements AdaptyUIOnboardingsEventsObserver {
   @override
-  void onboardingViewDidFailWithError(
-    AdaptyUIOnboardingView view,
-    AdaptyError error,
-  ) {}
+  void onboardingViewDidFailWithError(AdaptyUIOnboardingView view, AdaptyError error) {}
 
   @override
-  void onboardingViewDidFinishLoading(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-  ) {}
+  void onboardingViewDidFinishLoading(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta) {}
 
   @override
   void onboardingViewOnAnalyticsEvent(
@@ -146,25 +112,13 @@ class AdaptyUIDefaultOnboardingsEventsObserverImpl implements AdaptyUIOnboarding
   ) {}
 
   @override
-  void onboardingViewOnCloseAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnCloseAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
   @override
-  void onboardingViewOnCustomAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnCustomAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
   @override
-  void onboardingViewOnPaywallAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnPaywallAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
   @override
   void onboardingViewOnStateUpdatedAction(

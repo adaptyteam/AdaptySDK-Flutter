@@ -80,7 +80,8 @@ abstract class AdaptyUIFlowsEventsObserver {
   /// **Parameters**
   /// - [view]: an [AdaptyUIFlowView] within which the event occurred.
   /// - [product]: an [AdaptyPaywallProduct] of the purchase.
-  /// - [purchaseResult]: an [AdaptyPurchaseResult] object containing the information about successful purchase or it cancellation.
+  /// - [purchaseResult]: an [AdaptyPurchaseResult] object containing the information about successful purchase or it
+  /// cancellation.
   void flowViewDidFinishPurchase(
     AdaptyUIFlowView view,
     AdaptyPaywallProduct product,
@@ -189,33 +190,15 @@ abstract class AdaptyUIFlowsEventsObserver {
 
 @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
 abstract class AdaptyUIOnboardingsEventsObserver {
-  void onboardingViewDidFinishLoading(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-  ) {}
+  void onboardingViewDidFinishLoading(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta) {}
 
-  void onboardingViewDidFailWithError(
-    AdaptyUIOnboardingView view,
-    AdaptyError error,
-  ) {}
+  void onboardingViewDidFailWithError(AdaptyUIOnboardingView view, AdaptyError error) {}
 
-  void onboardingViewOnCloseAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnCloseAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
-  void onboardingViewOnPaywallAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnPaywallAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
-  void onboardingViewOnCustomAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {}
+  void onboardingViewOnCustomAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {}
 
   void onboardingViewOnStateUpdatedAction(
     AdaptyUIOnboardingView view,

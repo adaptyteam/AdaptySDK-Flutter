@@ -48,7 +48,8 @@ class ProductReference {
     );
   }
 
-  String toString() => '(flowProductId: $flowProductId, '
+  String toString() =>
+      '(flowProductId: $flowProductId, '
       'vendorId: $vendorId, '
       '_adaptyProductId: $_adaptyProductId, '
       'accessLevelId: $accessLevelId, '

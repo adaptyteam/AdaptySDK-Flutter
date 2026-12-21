@@ -21,11 +21,7 @@ class AdaptyUIOnboardingView {
   /// The identifier of paywall variation.
   final String variationId;
 
-  const AdaptyUIOnboardingView._(
-    this.id,
-    this.placementId,
-    this.variationId,
-  );
+  const AdaptyUIOnboardingView._(this.id, this.placementId, this.variationId);
 
   /// Whether the onboarding is rendered in a Flutter widget.
   bool get isWidgetRendering => id.startsWith(adaptyEmbeddedViewIdPrefix);
@@ -34,14 +30,13 @@ class AdaptyUIOnboardingView {
   bool get isNativeRendering => !isWidgetRendering;
 
   @override
-  String toString() => 'AdaptyUIOnboardingView(id: $id, '
+  String toString() =>
+      'AdaptyUIOnboardingView(id: $id, '
       'placementId: $placementId, '
       'variationId: $variationId)';
 
   /// Call this function if you wish to present the view.
-  Future<void> present({
-    AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen,
-  }) =>
+  Future<void> present({AdaptyUIIOSPresentationStyle iosPresentationStyle = AdaptyUIIOSPresentationStyle.fullScreen}) =>
       AdaptyUI().presentOnboardingView(this, iosPresentationStyle: iosPresentationStyle);
 
   /// Call this function if you wish to dismiss the view.
@@ -60,12 +55,11 @@ class AdaptyUIOnboardingView {
     String? content,
     required String primaryActionTitle,
     String? secondaryActionTitle,
-  }) =>
-      AdaptyUI().showDialog(
-        id,
-        title: title,
-        content: content,
-        primaryActionTitle: primaryActionTitle,
-        secondaryActionTitle: secondaryActionTitle,
-      );
+  }) => AdaptyUI().showDialog(
+    id,
+    title: title,
+    content: content,
+    primaryActionTitle: primaryActionTitle,
+    secondaryActionTitle: secondaryActionTitle,
+  );
 }

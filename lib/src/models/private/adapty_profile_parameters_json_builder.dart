@@ -9,16 +9,17 @@ part of '../adapty_profile_parameters.dart';
 
 extension AdaptyProfileParametersJSONBuilder on AdaptyProfileParameters {
   dynamic get jsonValue => {
-        if (firstName != null) _Keys.firstName: firstName,
-        if (lastName != null) _Keys.lastName: lastName,
-        if (gender != null) _Keys.gender: gender?.jsonValue,
-        if (birthday != null) _Keys.birthday: birthday?.toString().substring(0, 10),
-        if (email != null) _Keys.email: email,
-        if (phoneNumber != null) _Keys.phoneNumber: phoneNumber,
-        if (AdaptySDKNative.isIOS && appTrackingTransparencyStatus != null) _Keys.appTrackingTransparencyStatus: appTrackingTransparencyStatus?.jsonValue,
-        if (_customAttributes.isNotEmpty) _Keys.customAttributes: _customAttributes,
-        if (analyticsDisabled != null) _Keys.analyticsDisabled: analyticsDisabled,
-      };
+    if (firstName != null) _Keys.firstName: firstName,
+    if (lastName != null) _Keys.lastName: lastName,
+    if (gender != null) _Keys.gender: gender?.jsonValue,
+    if (birthday != null) _Keys.birthday: birthday?.toString().substring(0, 10),
+    if (email != null) _Keys.email: email,
+    if (phoneNumber != null) _Keys.phoneNumber: phoneNumber,
+    if (AdaptySDKNative.isIOS && appTrackingTransparencyStatus != null)
+      _Keys.appTrackingTransparencyStatus: appTrackingTransparencyStatus?.jsonValue,
+    if (_customAttributes.isNotEmpty) _Keys.customAttributes: _customAttributes,
+    if (analyticsDisabled != null) _Keys.analyticsDisabled: analyticsDisabled,
+  };
 }
 
 class _Keys {

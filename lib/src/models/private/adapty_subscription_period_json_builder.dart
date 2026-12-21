@@ -7,10 +7,7 @@
 part of '../adapty_subscription_period.dart';
 
 extension AdaptySubscriptionPeriodJSONBuilder on AdaptySubscriptionPeriod {
-  dynamic get jsonValue => {
-        _Keys.unit: unit.jsonValue,
-        _Keys.numberOfUnits: numberOfUnits,
-      };
+  dynamic get jsonValue => {_Keys.unit: unit.jsonValue, _Keys.numberOfUnits: numberOfUnits};
 
   static AdaptySubscriptionPeriod fromJsonValue(Map<String, dynamic> json) {
     return AdaptySubscriptionPeriod._(json.periodUnit(_Keys.unit), json.integer(_Keys.numberOfUnits));

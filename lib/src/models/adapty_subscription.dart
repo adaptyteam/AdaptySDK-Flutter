@@ -31,7 +31,8 @@ class AdaptySubscription {
   /// an identifier.
   final String vendorTransactionId;
 
-  /// An original transaction id of the purchase in a store that unlocked this subscription. For auto-renewable subscription, this will be an id of the first transaction in this subscription.
+  /// An original transaction id of the purchase in a store that unlocked this subscription. For auto-renewable
+  /// subscription, this will be an id of the first transaction in this subscription.
   ///
   /// An empty string when the store reported none, which can happen on Android. Check `isNotEmpty` before using it as
   /// an identifier.
@@ -46,7 +47,8 @@ class AdaptySubscription {
   /// Time when the subscription was activated.
   final DateTime activatedAt;
 
-  /// Time when the subscription was renewed. It can be `null` if the purchase was first in chain or it is non-renewing subscription.
+  /// Time when the subscription was renewed. It can be `null` if the purchase was first in chain or it is non-renewing
+  /// subscription.
   ///
   /// [Nullable]
   final DateTime? renewedAt;
@@ -61,7 +63,8 @@ class AdaptySubscription {
   /// [Nullable]
   final DateTime? startsAt;
 
-  /// Time when the auto-renewable subscription was cancelled. Subscription can still be active, it means that auto-renewal is turned off. Would be `null` if a user reactivates the subscription.
+  /// Time when the auto-renewable subscription was cancelled. Subscription can still be active, it means that
+  /// auto-renewal is turned off. Would be `null` if a user reactivates the subscription.
   ///
   /// [Nullable]
   final DateTime? unsubscribedAt;
@@ -83,7 +86,8 @@ class AdaptySubscription {
   /// `true` if the auto-renewable subscription is set to renew
   final bool willRenew;
 
-  /// A type of an active introductory offer. If the value is not null, it means that the offer was applied during the current subscription period.
+  /// A type of an active introductory offer. If the value is not null, it means that the offer was applied during the
+  /// current subscription period.
   ///
   /// Possible values:
   /// - `free_trial`
@@ -93,7 +97,8 @@ class AdaptySubscription {
   /// [Nullable]
   final String? activeIntroductoryOfferType;
 
-  /// A type of an active promotional offer. If the value is not null, it means that the offer was applied during the current subscription period.
+  /// A type of an active promotional offer. If the value is not null, it means that the offer was applied during the
+  /// current subscription period.
   ///
   /// Possible values:
   /// - `free_trial`
@@ -176,7 +181,8 @@ class AdaptySubscription {
   );
 
   @override
-  String toString() => '(store: $store, '
+  String toString() =>
+      '(store: $store, '
       'vendorProductId: $vendorProductId, '
       'vendorTransactionId: $vendorTransactionId, '
       'vendorOriginalTransactionId: $vendorOriginalTransactionId, '

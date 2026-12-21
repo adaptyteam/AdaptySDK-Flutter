@@ -7,9 +7,4 @@
 
 part 'private/adapty_ios_app_tracking_transparency_status_json_builder.dart';
 
-enum AdaptyIOSAppTrackingTransparencyStatus {
-  notDetermined,
-  restricted,
-  denied,
-  authorized,
-}
+enum AdaptyIOSAppTrackingTransparencyStatus { notDetermined, restricted, denied, authorized }

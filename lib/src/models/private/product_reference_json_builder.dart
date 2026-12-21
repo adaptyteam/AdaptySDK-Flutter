@@ -9,15 +9,15 @@ part of '../product_reference.dart';
 
 extension ProductReferenceJSONBuilder on ProductReference {
   dynamic get jsonValue => {
-        if (flowProductId != null) _Keys.flowProductId: flowProductId,
-        _Keys.vendorId: vendorId,
-        _Keys.adaptyProductId: _adaptyProductId,
-        _Keys.accessLevelId: accessLevelId,
-        _Keys.productType: productType,
-        if (_pricingTerms != null) _Keys.pricingTerms: _pricingTerms,
-        if (AdaptySDKNative.isAndroid && basePlanId != null) _Keys.basePlanId: basePlanId,
-        if (AdaptySDKNative.isAndroid && offerId != null) _Keys.offerId: offerId,
-      };
+    if (flowProductId != null) _Keys.flowProductId: flowProductId,
+    _Keys.vendorId: vendorId,
+    _Keys.adaptyProductId: _adaptyProductId,
+    _Keys.accessLevelId: accessLevelId,
+    _Keys.productType: productType,
+    if (_pricingTerms != null) _Keys.pricingTerms: _pricingTerms,
+    if (AdaptySDKNative.isAndroid && basePlanId != null) _Keys.basePlanId: basePlanId,
+    if (AdaptySDKNative.isAndroid && offerId != null) _Keys.offerId: offerId,
+  };
 
   static ProductReference fromJsonValue(Map<String, dynamic> json) {
     return ProductReference._(
@@ -48,7 +48,9 @@ class _Keys {
 
 extension MapExtension on Map<String, dynamic> {
   List<ProductReference> productReferenceList(String key) {
-    return (this[key] as List<dynamic>).map((e) => ProductReferenceJSONBuilder.fromJsonValue(e)).toList(growable: false);
+    return (this[key] as List<dynamic>)
+        .map((e) => ProductReferenceJSONBuilder.fromJsonValue(e))
+        .toList(growable: false);
   }
 
   /// The items of `pricing_terms` kept verbatim, unknown keys included: Dart never reads them, it

@@ -13,11 +13,7 @@ import '../adapty_version.dart';
 
 part 'private/adapty_configuration_json_builder.dart';
 
-enum AdaptyServerCluster {
-  defaultCluster,
-  eu,
-  cn,
-}
+enum AdaptyServerCluster { defaultCluster, eu, cn }
 
 /// Who decides when store messages are shown. Set it with
 /// [AdaptyConfiguration.withStoreMessagesHandling].
@@ -77,25 +73,24 @@ class AdaptyConfiguration {
   /// Initializes the configuration with the given API key.
   ///
   /// **Parameters:**
-  /// - [apiKey]: You can find it in your app settings in [Adapty Dashboard](https://app.adapty.io/) *App settings* > *General*.
-  AdaptyConfiguration({
-    required String apiKey,
-  }) : _apiKey = apiKey;
+  /// - [apiKey]: You can find it in your app settings in [Adapty Dashboard](https://app.adapty.io/) *App settings* >
+  /// *General*.
+  AdaptyConfiguration({required String apiKey}) : _apiKey = apiKey;
 
   /// **Parameters:**
   /// - [customerUserId]: User identifier in your system
-  /// - [iosAppAccountToken]: iOS App Account Token, a UUID string. On iOS any other value makes [Adapty.activate] fail with [AdaptyErrorCode.decodingFailed] (2006) and the SDK stays not activated. Android ignores it.
+  /// - [iosAppAccountToken]: iOS App Account Token, a UUID string. On iOS any other value makes [Adapty.activate] fail
+  /// with [AdaptyErrorCode.decodingFailed] (2006) and the SDK stays not activated. Android ignores it.
   /// - [androidObfuscatedAccountId]: Android Obfuscated Account ID
   void withCustomerUserId(String customerUserId, {String? iosAppAccountToken, String? androidObfuscatedAccountId}) {
     _customerUserId = customerUserId;
-    _customerIdentity = AdaptyCustomerIdentity(
-      iosAppAccountToken,
-      androidObfuscatedAccountId,
-    );
+    _customerIdentity = AdaptyCustomerIdentity(iosAppAccountToken, androidObfuscatedAccountId);
   }
 
   /// **Parameters:**
-  /// - [observerMode]: A boolean value controlling [Observer mode](https://adapty.io/docs/observer-vs-full-mode). Turn it on if you handle purchases and subscription status yourself and use Adapty for sending subscription events and analytics
+  /// - [observerMode]: A boolean value controlling [Observer mode](https://adapty.io/docs/observer-vs-full-mode). Turn
+  /// it on if you handle purchases and subscription status yourself and use Adapty for sending subscription events and
+  /// analytics
   void withObserverMode(bool observerMode) {
     _observerMode = observerMode;
   }
@@ -138,7 +133,8 @@ class AdaptyConfiguration {
   }
 
   /// **Parameters:**
-  /// - [appleClearDataOnBackup]: A boolean value controlling whether the SDK will create a new profile when the app is restored from an iCloud backup
+  /// - [appleClearDataOnBackup]: A boolean value controlling whether the SDK will create a new profile when the app is
+  /// restored from an iCloud backup
   void withAppleClearDataOnBackup(bool appleClearDataOnBackup) {
     _appleClearDataOnBackup = appleClearDataOnBackup;
   }

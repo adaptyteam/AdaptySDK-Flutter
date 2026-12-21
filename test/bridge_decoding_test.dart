@@ -154,7 +154,8 @@ void main() {
 
   group('prices and numeric values keep their value and their type through the bridge', () {
     test('a price of any size, with or without a fraction, decodes as the same double', () async {
-      // A price without a fraction (as in yen) arrives as a whole JSON number, and one with a fraction as a decimal one.
+      // A price without a fraction (as in yen) arrives as a whole JSON number, and one with a fraction as a decimal
+      // one.
       const prices = <num>[1200, 9.99, 1234.56, 99999999.99, 9007199254740991, 0, 0.01];
       final products = await _paywallProducts(fake, [
         for (final (index, amount) in prices.indexed) _product(id: 'product-$index', amount: amount),

@@ -17,7 +17,8 @@ class AdaptyProfileParametersBuilder {
   void setBirthday(DateTime? value) => _parameters.birthday = value;
   void setEmail(String? value) => _parameters.email = value;
   void setPhoneNumber(String? value) => _parameters.phoneNumber = value;
-  void setAppTrackingTransparencyStatus(AdaptyIOSAppTrackingTransparencyStatus? value) => _parameters.appTrackingTransparencyStatus = value;
+  void setAppTrackingTransparencyStatus(AdaptyIOSAppTrackingTransparencyStatus? value) =>
+      _parameters.appTrackingTransparencyStatus = value;
   void setAnalyticsDisabled(bool? value) => _parameters.analyticsDisabled = value;
   void setCustomStringAttribute(String value, String key) => _parameters.setCustomStringAttribute(value, key);
   void setCustomDoubleAttribute(double value, String key) => _parameters.setCustomDoubleAttribute(value, key);

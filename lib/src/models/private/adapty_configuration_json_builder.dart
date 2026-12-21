@@ -13,32 +13,32 @@ extension AdaptyConfigurationJSONBuilder on AdaptyConfiguration {
 
   /// [jsonValue] with [logLevel] as `log_level`, whether or not the configuration sets a level.
   Map<String, dynamic> jsonValueWithLogLevel(AdaptyLogLevel logLevel) => {
-        ...jsonValue as Map<String, dynamic>,
-        _Keys.logLevel: logLevel.name,
-      };
+    ...jsonValue as Map<String, dynamic>,
+    _Keys.logLevel: logLevel.name,
+  };
 
   dynamic get jsonValue => {
-        _Keys.apiKey: _apiKey,
-        if (_customerUserId != null) _Keys.customerUserId: _customerUserId,
-        if (_customerIdentity != null) _Keys.customerIdentity: _customerIdentity!.jsonValue,
-        _Keys.observerMode: _observerMode,
-        _Keys.adaptyAttributionEnabled: _adaptyAttributionEnabled,
-        _Keys.ipAddressCollectionDisabled: _ipAddressCollectionDisabled,
-        if (_appleClearDataOnBackup != null) _Keys.appleClearDataOnBackup: _appleClearDataOnBackup,
-        _Keys.appleIdfaCollectionDisabled: _appleIdfaCollectionDisabled,
-        _Keys.googleAdvertisingIdCollectionDisabled: _googleAdvertisingIdCollectionDisabled,
-        _Keys.googleEnablePendingPrepaidPlans: _googleEnablePendingPrepaidPlans,
-        _Keys.googleLocalAccessLevelAllowed: _googleLocalAccessLevelAllowed,
-        if (_backendProxyHost != null) _Keys.backendProxyHost: _backendProxyHost,
-        if (_backendProxyPort != null) _Keys.backendProxyPort: _backendProxyPort,
-        if (_logLevel != null) _Keys.logLevel: _logLevel!.name,
-        _Keys.crossPlatformSDKName: _crossPlatformSDKName,
-        _Keys.crossPlatformSDKVersion: _crossPlatformSDKVersion,
-        if (_serverCluster != null) _Keys.serverCluster: _serverCluster,
-        if (_storeMessagesHandling != null) _Keys.storeMessagesHandling: _storeMessagesHandling!.name,
-        _Keys.mediaCache: _mediaCache.jsonValue,
-        _Keys.activateUI: _activateUI,
-      };
+    _Keys.apiKey: _apiKey,
+    if (_customerUserId != null) _Keys.customerUserId: _customerUserId,
+    if (_customerIdentity != null) _Keys.customerIdentity: _customerIdentity!.jsonValue,
+    _Keys.observerMode: _observerMode,
+    _Keys.adaptyAttributionEnabled: _adaptyAttributionEnabled,
+    _Keys.ipAddressCollectionDisabled: _ipAddressCollectionDisabled,
+    if (_appleClearDataOnBackup != null) _Keys.appleClearDataOnBackup: _appleClearDataOnBackup,
+    _Keys.appleIdfaCollectionDisabled: _appleIdfaCollectionDisabled,
+    _Keys.googleAdvertisingIdCollectionDisabled: _googleAdvertisingIdCollectionDisabled,
+    _Keys.googleEnablePendingPrepaidPlans: _googleEnablePendingPrepaidPlans,
+    _Keys.googleLocalAccessLevelAllowed: _googleLocalAccessLevelAllowed,
+    if (_backendProxyHost != null) _Keys.backendProxyHost: _backendProxyHost,
+    if (_backendProxyPort != null) _Keys.backendProxyPort: _backendProxyPort,
+    if (_logLevel != null) _Keys.logLevel: _logLevel!.name,
+    _Keys.crossPlatformSDKName: _crossPlatformSDKName,
+    _Keys.crossPlatformSDKVersion: _crossPlatformSDKVersion,
+    if (_serverCluster != null) _Keys.serverCluster: _serverCluster,
+    if (_storeMessagesHandling != null) _Keys.storeMessagesHandling: _storeMessagesHandling!.name,
+    _Keys.mediaCache: _mediaCache.jsonValue,
+    _Keys.activateUI: _activateUI,
+  };
 }
 
 class _Keys {
@@ -66,10 +66,10 @@ class _Keys {
 
 extension AdaptyUIMediaCacheConfigurationJSONBuilder on AdaptyUIMediaCacheConfiguration {
   dynamic get jsonValue => {
-        _MediaCacheKeys.memoryStorageTotalCostLimit: memoryStorageTotalCostLimit,
-        _MediaCacheKeys.memoryStorageCountLimit: memoryStorageCountLimit,
-        _MediaCacheKeys.diskStorageSizeLimit: diskStorageSizeLimit,
-      };
+    _MediaCacheKeys.memoryStorageTotalCostLimit: memoryStorageTotalCostLimit,
+    _MediaCacheKeys.memoryStorageCountLimit: memoryStorageCountLimit,
+    _MediaCacheKeys.diskStorageSizeLimit: diskStorageSizeLimit,
+  };
 }
 
 class _MediaCacheKeys {

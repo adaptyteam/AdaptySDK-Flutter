@@ -90,16 +90,11 @@ void main() {
         (_) {},
       );
 
-  Future<void> initiatePurchase(String eventId) => sendEvent('flow_view_observer_did_initiate_purchase', {
-    'view': _view,
-    'product': _product,
-    'event_id': eventId,
-  });
+  Future<void> initiatePurchase(String eventId) =>
+      sendEvent('flow_view_observer_did_initiate_purchase', {'view': _view, 'product': _product, 'event_id': eventId});
 
-  Future<void> initiateRestore(String eventId) => sendEvent('flow_view_observer_did_initiate_restore', {
-    'view': _view,
-    'event_id': eventId,
-  });
+  Future<void> initiateRestore(String eventId) =>
+      sendEvent('flow_view_observer_did_initiate_restore', {'view': _view, 'event_id': eventId});
 
   Iterable<MethodCall> answers() => calls.where((call) => _answerMethods.contains(call.method));
 
@@ -163,10 +158,22 @@ void main() {
     await pumpEventQueue();
 
     expect(answers().map((call) => [call.method, jsonDecode(call.arguments as String)]), [
-      ['observer_purchase_did_start', {'event_id': 'purchase-event'}],
-      ['observer_purchase_did_finish', {'event_id': 'purchase-event'}],
-      ['observer_restore_did_start', {'event_id': 'restore-event'}],
-      ['observer_restore_did_finish', {'event_id': 'restore-event'}],
+      [
+        'observer_purchase_did_start',
+        {'event_id': 'purchase-event'},
+      ],
+      [
+        'observer_purchase_did_finish',
+        {'event_id': 'purchase-event'},
+      ],
+      [
+        'observer_restore_did_start',
+        {'event_id': 'restore-event'},
+      ],
+      [
+        'observer_restore_did_finish',
+        {'event_id': 'restore-event'},
+      ],
     ]);
     expect(printed.where((line) => line.contains('WARN: Observer mode is on')), isEmpty);
   });
@@ -190,8 +197,14 @@ void main() {
     });
 
     expect(caught, isEmpty);
-    expect(printed.where((line) => line.contains('ERROR: Error in Adapty.observer_purchase_did_start(): ')), hasLength(1));
-    expect(printed.where((line) => line.contains('ERROR: Error in Adapty.observer_purchase_did_finish(): ')), hasLength(1));
+    expect(
+      printed.where((line) => line.contains('ERROR: Error in Adapty.observer_purchase_did_start(): ')),
+      hasLength(1),
+    );
+    expect(
+      printed.where((line) => line.contains('ERROR: Error in Adapty.observer_purchase_did_finish(): ')),
+      hasLength(1),
+    );
     expect(awaited, isA<AdaptyError>().having((e) => e.code, 'code', AdaptyErrorCode.wrongParam));
   });
 }

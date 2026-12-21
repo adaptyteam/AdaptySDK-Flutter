@@ -1,10 +1,7 @@
 part of '../adapty_subscription_offer.dart';
 
 extension AdaptySubscriptionOfferJSONBuilder on AdaptySubscriptionOffer {
-  dynamic get jsonValue => {
-        _Keys.identifier: identifier,
-        _Keys.phases: phases.map((e) => e.jsonValue),
-      };
+  dynamic get jsonValue => {_Keys.identifier: identifier, _Keys.phases: phases.map((e) => e.jsonValue)};
 
   static AdaptySubscriptionOffer fromJsonValue(Map<String, dynamic> json) {
     return AdaptySubscriptionOffer._(

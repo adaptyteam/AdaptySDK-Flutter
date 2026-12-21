@@ -71,8 +71,7 @@ class _FlowObserver extends AdaptyUIFlowsEventsObserver {
     AdaptyUIFlowView view,
     AdaptyPaywallProduct product,
     AdaptyPurchaseResult purchaseResult,
-  ) =>
-      purchases.add(purchaseResult);
+  ) => purchases.add(purchaseResult);
 
   @override
   void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) {}
@@ -90,8 +89,7 @@ class _OnboardingObserver extends AdaptyUIOnboardingsEventsObserver {
     AdaptyUIOnboardingMeta meta,
     String elementId,
     AdaptyOnboardingsStateUpdatedParams params,
-  ) =>
-      received.add(params);
+  ) => received.add(params);
 }
 
 void main() {
@@ -173,7 +171,10 @@ void main() {
     });
 
     expect(status, isA<AdaptyInstallationStatusNotDetermined>());
-    expect(warnings('Adapty received an installation status this SDK version doesn\'t know, "future_status"'), hasLength(1));
+    expect(
+      warnings('Adapty received an installation status this SDK version doesn\'t know, "future_status"'),
+      hasLength(1),
+    );
   });
 
   test('a purchase result this version does not know reads as pending, with a warning', () async {
@@ -192,7 +193,10 @@ void main() {
     });
 
     expect(result, isA<AdaptyPurchaseResultPending>());
-    expect(warnings('Adapty received a purchase result type this SDK version doesn\'t know, "future_result"'), hasLength(1));
+    expect(
+      warnings('Adapty received a purchase result type this SDK version doesn\'t know, "future_result"'),
+      hasLength(1),
+    );
   });
 
   test('a flow purchase with a result this version does not know is delivered as pending', () async {
@@ -242,7 +246,9 @@ void main() {
 
     expect(observer.received, isEmpty);
     expect(
-      warnings('Adapty dropped an onboarding state update: this SDK version doesn\'t know its element type "future_element".'),
+      warnings(
+        'Adapty dropped an onboarding state update: this SDK version doesn\'t know its element type "future_element".',
+      ),
       hasLength(1),
     );
     expect(printed.where((line) => line.contains('ERROR:')), isEmpty);
@@ -267,7 +273,9 @@ void main() {
 
     expect(observer.received, isEmpty);
     expect(
-      warnings('Adapty dropped an onboarding state update: this SDK version doesn\'t know its input type "future_input".'),
+      warnings(
+        'Adapty dropped an onboarding state update: this SDK version doesn\'t know its input type "future_input".',
+      ),
       hasLength(1),
     );
     expect(printed.where((line) => line.contains('ERROR:')), isEmpty);

@@ -7,9 +7,4 @@
 
 part 'private/adapty_payment_mode_json_builder.dart';
 
-enum AdaptyPaymentMode {
-  payAsYouGo,
-  payUpFront,
-  freeTrial,
-  unknown,
-}
+enum AdaptyPaymentMode { payAsYouGo, payUpFront, freeTrial, unknown }

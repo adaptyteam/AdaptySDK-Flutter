@@ -97,17 +97,13 @@ class Adapty {
 
   /// Returns true if the native SDK is activated and the plugin is activated.
   Future<bool> isActivated() async {
-    return await _invokeMethod<bool>(
-      NativeMethod.isActivated,
-      (data) => data as bool,
-      null,
-    );
+    return await _invokeMethod<bool>(NativeMethod.isActivated, (data) => data as bool, null);
   }
 
-  /// Use this method to initialize the plugin after hot restart. Please check isActivated before calling this method. Don't use this method in release builds.
-  /// Until it or [activate] is called, no event of the native side reaches the plugin, for example profile updates,
-  /// promoted purchases, installation details and the events of flows and onboardings, the load errors of embedded
-  /// flow views included.
+  /// Use this method to initialize the plugin after hot restart. Please check isActivated before calling this method.
+  /// Don't use this method in release builds. Until it or [activate] is called, no event of the native side reaches the
+  /// plugin, for example profile updates, promoted purchases, installation details and the events of flows and
+  /// onboardings, the load errors of embedded flow views included.
   void setupAfterHotRestart() {
     AdaptyLogger.write(AdaptyLogLevel.verbose, 'Adapty.setupAfterHotRestart()');
     final rt = AdaptyRuntime.current;
@@ -119,9 +115,7 @@ class Adapty {
   /// Await it before calling other methods: on iOS, a call sent before the returned `Future`
   /// completes can fail with [AdaptyErrorCode.notActivated] (2002), although activation then
   /// succeeds.
-  Future<void> activate({
-    required AdaptyConfiguration configuration,
-  }) async {
+  Future<void> activate({required AdaptyConfiguration configuration}) async {
     final rt = AdaptyRuntime.current;
     rt.setEventHandler((eventName, jsonPayload) => _tryHandleIncomingEvent(rt, eventName, jsonPayload));
 
@@ -131,13 +125,9 @@ class Adapty {
     // Set before the call, so that the call's own log lines already use it.
     AdaptyLogger.logLevel = logLevel;
 
-    await _invokeMethod<void>(
-      NativeMethod.activate,
-      (data) => null,
-      {
-        Argument.configuration: configuration.jsonValueWithLogLevel(logLevel),
-      },
-    );
+    await _invokeMethod<void>(NativeMethod.activate, (data) => null, {
+      Argument.configuration: configuration.jsonValueWithLogLevel(logLevel),
+    });
   }
 
   /// Set to the most appropriate level of logging.
@@ -147,13 +137,7 @@ class Adapty {
   Future<void> setLogLevel(AdaptyLogLevel value) {
     AdaptyLogger.logLevel = value;
 
-    return _invokeMethod<void>(
-      NativeMethod.setLogLevel,
-      (data) => null,
-      {
-        Argument.value: value.name,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.setLogLevel, (data) => null, {Argument.value: value.name});
   }
 
   /// Returns the current state of the installation details collected by Adapty Attribution.
@@ -162,34 +146,29 @@ class Adapty {
   /// [AdaptyConfiguration.withAdaptyAttributionEnabled]. While it is off, the result is
   /// [AdaptyInstallationStatusNotAvailable].
   Future<AdaptyInstallationStatus> getCurrentInstallationStatus() {
-    return _invokeMethod<AdaptyInstallationStatus>(
-      NativeMethod.getCurrentInstallationStatus,
-      (data) {
-        final installationDetailsMap = data as Map<String, dynamic>;
-        return AdaptyInstallationStatusJSONBuilder.fromJsonValue(installationDetailsMap);
-      },
-      null,
-    );
+    return _invokeMethod<AdaptyInstallationStatus>(NativeMethod.getCurrentInstallationStatus, (data) {
+      final installationDetailsMap = data as Map<String, dynamic>;
+      return AdaptyInstallationStatusJSONBuilder.fromJsonValue(installationDetailsMap);
+    }, null);
   }
 
-  /// The main function for getting a user profile. Allows you to define the level of access, as well as other parameters.
+  /// The main function for getting a user profile. Allows you to define the level of access, as well as other
+  /// parameters.
   ///
   /// The getProfile method provides the most up-to-date result as it always tries to query the API.
-  /// If for some reason (e.g. no internet connection), the Adapty SDK fails to retrieve information from the server, the data from cache will be returned.
-  /// It is also important to note that the Adapty SDK updates AdaptyProfile cache on a regular basis, in order to keep this information as up-to-date as possible.
+  /// If for some reason (e.g. no internet connection), the Adapty SDK fails to retrieve information from the server,
+  /// the data from cache will be returned. It is also important to note that the Adapty SDK updates AdaptyProfile cache
+  /// on a regular basis, in order to keep this information as up-to-date as possible.
   ///
   /// **Returns:**
   /// - the result containing a [AdaptyProfile] object.
-  /// This model contains info about access levels, subscriptions, and non-subscription purchases. Generally, you have to check only access level status to determine whether the user has premium access to the app.
+  /// This model contains info about access levels, subscriptions, and non-subscription purchases. Generally, you have
+  /// to check only access level status to determine whether the user has premium access to the app.
   Future<AdaptyProfile> getProfile() {
-    return _invokeMethod<AdaptyProfile>(
-      NativeMethod.getProfile,
-      (data) {
-        final profileMap = data as Map<String, dynamic>;
-        return AdaptyProfileJSONBuilder.fromJsonValue(profileMap);
-      },
-      null,
-    );
+    return _invokeMethod<AdaptyProfile>(NativeMethod.getProfile, (data) {
+      final profileMap = data as Map<String, dynamic>;
+      return AdaptyProfileJSONBuilder.fromJsonValue(profileMap);
+    }, null);
   }
 
   /// You can set optional attributes such as email, phone number, etc, to the user of your app.
@@ -198,54 +177,43 @@ class Adapty {
   /// **Parameters:**
   /// - [params]: use [AdaptyProfileParametersBuilder] to build this object.
   Future<void> updateProfile(AdaptyProfileParameters params) {
-    return _invokeMethod<void>(
-      NativeMethod.updateProfile,
-      (data) => null,
-      {
-        Argument.params: params.jsonValue,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.updateProfile, (data) => null, {Argument.params: params.jsonValue});
   }
 
   /// Use this method for identifying user with it’s user id in your system.
   ///
   /// If you don’t have a user id on SDK configuration, you can set it later at any time with `.identify()` method.
-  /// The most common cases are after registration/authorization when the user switches from being an anonymous user to an authenticated user.
+  /// The most common cases are after registration/authorization when the user switches from being an anonymous user to
+  /// an authenticated user.
   ///
   /// **Parameters:**
   /// - [customerUserId]: User identifier in your system.
-  /// - [iosAppAccountToken]: iOS App Account Token, a UUID string. On iOS any other value makes [identify] fail with [AdaptyErrorCode.decodingFailed] (2006) and the user is not identified. Android ignores it.
-  /// - [androidObfuscatedAccountId]: The obfuscated account identifier (use for Android), [read more](https://developer.android.com/google/play/billing/developer-payload#attribute).
-  Future<void> identify(
-    String customerUserId, {
-    String? iosAppAccountToken,
-    String? androidObfuscatedAccountId,
-  }) {
-    final parameters = AdaptyCustomerIdentity(
-      iosAppAccountToken,
-      androidObfuscatedAccountId,
-    );
+  /// - [iosAppAccountToken]: iOS App Account Token, a UUID string. On iOS any other value makes [identify] fail with
+  /// [AdaptyErrorCode.decodingFailed] (2006) and the user is not identified. Android ignores it.
+  /// - [androidObfuscatedAccountId]: The obfuscated account identifier (use for Android),
+  /// [read more](https://developer.android.com/google/play/billing/developer-payload#attribute).
+  Future<void> identify(String customerUserId, {String? iosAppAccountToken, String? androidObfuscatedAccountId}) {
+    final parameters = AdaptyCustomerIdentity(iosAppAccountToken, androidObfuscatedAccountId);
 
-    return _invokeMethod<void>(
-      NativeMethod.identify,
-      (data) => null,
-      {
-        Argument.customerUserId: customerUserId,
-        if (!parameters.isEmpty) Argument.parameters: parameters.jsonValue,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.identify, (data) => null, {
+      Argument.customerUserId: customerUserId,
+      if (!parameters.isEmpty) Argument.parameters: parameters.jsonValue,
+    });
   }
 
-  /// This method enables you to retrieve the paywall from the Default Audience without having to wait for the Adapty SDK to send all the user information required for segmentation to the server.
+  /// This method enables you to retrieve the paywall from the Default Audience without having to wait for the Adapty
+  /// SDK to send all the user information required for segmentation to the server.
   ///
   /// **Parameters:**
-  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the placement in the Adapty Dashboard.
+  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the
+  /// placement in the Adapty Dashboard.
   /// - [locale]: has no effect. Starting with 4.0.0 a flow is localized when its view is built,
   /// so pass `preferredLocales` to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
   /// - [fetchPolicy]: the fetch policy of the paywall.
   ///
   /// **Returns:**
-  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload, and several other properties.
+  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload,
+  /// and several other properties.
   Future<AdaptyFlow> getFlowForDefaultAudience({
     required String placementId,
     @Deprecated(
@@ -257,33 +225,30 @@ class Adapty {
   }) {
     _warnIfFlowLocalePassed(locale, 'getFlowForDefaultAudience');
 
-    return _invokeMethod<AdaptyFlow>(
-      NativeMethod.getFlowForDefaultAudience,
-      (data) {
-        final flowMap = data as Map<String, dynamic>;
-        return AdaptyFlowJSONBuilder.fromJsonValue(flowMap);
-      },
-      {
-        Argument.placementId: placementId,
-        if (fetchPolicy != null) Argument.fetchPolicy: fetchPolicy.jsonValue,
-      },
-    );
+    return _invokeMethod<AdaptyFlow>(NativeMethod.getFlowForDefaultAudience, (data) {
+      final flowMap = data as Map<String, dynamic>;
+      return AdaptyFlowJSONBuilder.fromJsonValue(flowMap);
+    }, {Argument.placementId: placementId, if (fetchPolicy != null) Argument.fetchPolicy: fetchPolicy.jsonValue});
   }
 
   /// Adapty allows you remotely configure the products that will be displayed in your app.
-  /// This way you don’t have to hardcode the products and can dynamically change offers or run A/B tests without app releases.
+  /// This way you don’t have to hardcode the products and can dynamically change offers or run A/B tests without app
+  /// releases.
   ///
   /// Read more on the [Adapty Documentation](https://adapty.io/docs/fetch-paywalls-and-products-flutter)
   ///
   /// **Parameters:**
-  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the placement in the Adapty Dashboard.
+  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the
+  /// placement in the Adapty Dashboard.
   /// - [locale]: has no effect. Starting with 4.0.0 a flow is localized when its view is built,
   /// so pass `preferredLocales` to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
-  /// - [fetchPolicy]: by default SDK will try to load data from server and will return cached data in case of failure. Otherwise use `.returnCacheDataElseLoad` to return cached data if it exists.
+  /// - [fetchPolicy]: by default SDK will try to load data from server and will return cached data in case of failure.
+  /// Otherwise use `.returnCacheDataElseLoad` to return cached data if it exists.
   /// - [loadTimeout]: the timeout for the paywall loading.
   ///
   /// **Returns:**
-  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload, and several other properties.
+  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload,
+  /// and several other properties.
   Future<AdaptyFlow> getFlow({
     required String placementId,
     @Deprecated(
@@ -324,18 +289,11 @@ class Adapty {
   /// - [placementIds]: the identifiers of the placements, as set in the Adapty Dashboard.
   /// - [loadTimeout]: how long to wait for the targeted flows, 5 seconds by default; less than 1
   /// second counts as 1. After that time the flows may be loaded for the default audience instead.
-  Future<void> preloadFlows({
-    required List<String> placementIds,
-    Duration? loadTimeout,
-  }) {
-    return _invokeMethod<void>(
-      NativeMethod.preloadFlows,
-      (data) => null,
-      {
-        Argument.placementIds: placementIds,
-        Argument.loadTimeout: (loadTimeout ?? const Duration(seconds: 5)).inMilliseconds.toDouble() / 1000.0,
-      },
-    );
+  Future<void> preloadFlows({required List<String> placementIds, Duration? loadTimeout}) {
+    return _invokeMethod<void>(NativeMethod.preloadFlows, (data) => null, {
+      Argument.placementIds: placementIds,
+      Argument.loadTimeout: (loadTimeout ?? const Duration(seconds: 5)).inMilliseconds.toDouble() / 1000.0,
+    });
   }
 
   /// Loads the flows of the given placements for the default audience ("All Users") into the
@@ -345,16 +303,10 @@ class Adapty {
   ///
   /// **Parameters:**
   /// - [placementIds]: the identifiers of the placements, as set in the Adapty Dashboard.
-  Future<void> preloadFlowsForDefaultAudience({
-    required List<String> placementIds,
-  }) {
-    return _invokeMethod<void>(
-      NativeMethod.preloadFlowsForDefaultAudience,
-      (data) => null,
-      {
-        Argument.placementIds: placementIds,
-      },
-    );
+  Future<void> preloadFlowsForDefaultAudience({required List<String> placementIds}) {
+    return _invokeMethod<void>(NativeMethod.preloadFlowsForDefaultAudience, (data) => null, {
+      Argument.placementIds: placementIds,
+    });
   }
 
   /// Once you have a [AdaptyFlow], fetch corresponding products array using this method.
@@ -364,19 +316,11 @@ class Adapty {
   ///
   /// **Returns:**
   /// - a result containing the [AdaptyPaywallProduct] objects array. You can present them in your UI.
-  Future<List<AdaptyPaywallProduct>> getPaywallProducts({
-    required AdaptyFlow flow,
-  }) {
-    return _invokeMethod<List<AdaptyPaywallProduct>>(
-      NativeMethod.getPaywallProducts,
-      (data) {
-        final paywallProductsMap = data as List<dynamic>;
-        return paywallProductsMap.map((e) => AdaptyPaywallProductJSONBuilder.fromJsonValue(e)).toList();
-      },
-      {
-        Argument.flow: flow.jsonValue,
-      },
-    );
+  Future<List<AdaptyPaywallProduct>> getPaywallProducts({required AdaptyFlow flow}) {
+    return _invokeMethod<List<AdaptyPaywallProduct>>(NativeMethod.getPaywallProducts, (data) {
+      final paywallProductsMap = data as List<dynamic>;
+      return paywallProductsMap.map((e) => AdaptyPaywallProductJSONBuilder.fromJsonValue(e)).toList();
+    }, {Argument.flow: flow.jsonValue});
   }
 
   @Deprecated('Starting Adapty SDK 4.0.0, Onboarding Feature is deprecated. Please consider migrating to Flows')
@@ -439,17 +383,10 @@ class Adapty {
     required AdaptyPaywallProduct product,
     AdaptyPurchaseParameters? parameters,
   }) {
-    return _invokeMethod<AdaptyPurchaseResult>(
-      NativeMethod.makePurchase,
-      (data) {
-        final purchaseResultMap = data as Map<String, dynamic>;
-        return AdaptyPurchaseResultJSONBuilder.fromJsonValue(purchaseResultMap);
-      },
-      {
-        Argument.product: product.jsonValue,
-        if (parameters != null) Argument.parameters: parameters.jsonValue,
-      },
-    );
+    return _invokeMethod<AdaptyPurchaseResult>(NativeMethod.makePurchase, (data) {
+      final purchaseResultMap = data as Map<String, dynamic>;
+      return AdaptyPurchaseResultJSONBuilder.fromJsonValue(purchaseResultMap);
+    }, {Argument.product: product.jsonValue, if (parameters != null) Argument.parameters: parameters.jsonValue});
   }
 
   /// Continue a promoted purchase received from the App Store. iOS only.
@@ -469,35 +406,24 @@ class Adapty {
   ///
   /// **Returns:**
   /// - The [AdaptyPurchaseResult] object. This model contains info about the purchase result.
-  Future<AdaptyPurchaseResult> makePromotedPurchase({
-    required AdaptyPromotedProduct product,
-  }) {
-    return _invokeMethod<AdaptyPurchaseResult>(
-      NativeMethod.makePromotedPurchase,
-      (data) {
-        final purchaseResultMap = data as Map<String, dynamic>;
-        return AdaptyPurchaseResultJSONBuilder.fromJsonValue(purchaseResultMap);
-      },
-      {
-        Argument.product: product.jsonValue,
-      },
-    );
+  Future<AdaptyPurchaseResult> makePromotedPurchase({required AdaptyPromotedProduct product}) {
+    return _invokeMethod<AdaptyPurchaseResult>(NativeMethod.makePromotedPurchase, (data) {
+      final purchaseResultMap = data as Map<String, dynamic>;
+      return AdaptyPurchaseResultJSONBuilder.fromJsonValue(purchaseResultMap);
+    }, {Argument.product: product.jsonValue});
   }
 
   /// To restore purchases, you have to call this method.
   ///
   /// **Returns:**
-  /// - A result containing the AdaptyProfile object. This model contains info about access levels, subscriptions, and non-subscription purchases.
-  /// Generally, you have to check only access level status to determine whether the user has premium access to the app.
+  /// - A result containing the AdaptyProfile object. This model contains info about access levels, subscriptions, and
+  /// non-subscription purchases. Generally, you have to check only access level status to determine whether the user
+  /// has premium access to the app.
   Future<AdaptyProfile> restorePurchases() {
-    return _invokeMethod<AdaptyProfile>(
-      NativeMethod.restorePurchases,
-      (data) {
-        final profileMap = data as Map<String, dynamic>;
-        return AdaptyProfileJSONBuilder.fromJsonValue(profileMap);
-      },
-      null,
-    );
+    return _invokeMethod<AdaptyProfile>(NativeMethod.restorePurchases, (data) {
+      final profileMap = data as Map<String, dynamic>;
+      return AdaptyProfileJSONBuilder.fromJsonValue(profileMap);
+    }, null);
   }
 
   /// You can set integration identifiers for the profile, using method.
@@ -505,17 +431,10 @@ class Adapty {
   /// **Parameters:**
   /// - [key]: a identifier of the integration.
   /// - [value]: a value of the integration identifier.
-  Future<void> setIntegrationIdentifier({
-    required String key,
-    required String value,
-  }) {
-    return _invokeMethod<void>(
-      NativeMethod.setIntegrationIdentifiers,
-      (data) => null,
-      {
-        Argument.keyValues: {key: value},
-      },
-    );
+  Future<void> setIntegrationIdentifier({required String key, required String value}) {
+    return _invokeMethod<void>(NativeMethod.setIntegrationIdentifiers, (data) => null, {
+      Argument.keyValues: {key: value},
+    });
   }
 
   /// Sends external attribution data for the current profile.
@@ -529,82 +448,66 @@ class Adapty {
   /// **Parameters:**
   /// - [attribution]: a map containing attribution (conversion) data.
   /// - [provider]: the external attribution provider.
-  Future<void> updateExternalAttribution(
-    Map attribution, {
-    required AdaptyExternalAttributionProvider provider,
-  }) async {
+  Future<void> updateExternalAttribution(Map attribution, {required AdaptyExternalAttributionProvider provider}) async {
     late final String encodedAttribution;
     try {
       encodedAttribution = json.encode(attribution);
     } catch (error) {
-      throw AdaptyError(
-        'Failed to encode external attribution data',
-        AdaptyErrorCode.wrongParam,
-        error.toString(),
-      );
+      throw AdaptyError('Failed to encode external attribution data', AdaptyErrorCode.wrongParam, error.toString());
     }
 
-    return _invokeMethod<void>(
-      NativeMethod.updateExternalAttribution,
-      (data) => null,
-      {
-        Argument.attribution: encodedAttribution,
-        Argument.provider: provider.rawValue,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.updateExternalAttribution, (data) => null, {
+      Argument.attribution: encodedAttribution,
+      Argument.provider: provider.rawValue,
+    });
   }
 
   /// Call this method to notify Adapty SDK, that particular paywall was shown to user.
   ///
   /// Adapty helps you to measure the performance of the paywalls.
   /// We automatically collect all the metrics related to purchases except for paywall views.
-  /// This is because only you know when the flow was shown to a customer. Whenever you show a flow to your user, call .logShowFlow(flow: flow) to log the event, and it will be accumulated in the flow metrics.
-  /// Read more on the [Adapty Documentation](https://adapty.io/docs/present-remote-config-paywalls-flutter)
+  /// This is because only you know when the flow was shown to a customer. Whenever you show a flow to your user, call
+  /// .logShowFlow(flow: flow) to log the event, and it will be accumulated in the flow metrics. Read more on the
+  /// [Adapty Documentation](https://adapty.io/docs/present-remote-config-paywalls-flutter)
   ///
   /// **Parameters:**
   /// - [flow]: An [AdaptyFlow] object.
   Future<void> logShowFlow({required AdaptyFlow flow}) {
-    return _invokeMethod<void>(
-      NativeMethod.logShowFlow,
-      (data) => null,
-      {
-        Argument.flow: flow.jsonValue,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.logShowFlow, (data) => null, {Argument.flow: flow.jsonValue});
   }
 
   /// In Observer mode, Adapty SDK doesn’t know, where the purchase was made from.
-  /// If you display products using our [Paywalls](https://adapty.io/docs/paywalls) or [A/B Tests](https://adapty.io/docs/ab-tests), you can manually assign variation to the purchase.
-  /// After doing this, you’ll be able to see metrics in Adapty Dashboard.
+  /// If you display products using our [Paywalls](https://adapty.io/docs/paywalls) or
+  /// [A/B Tests](https://adapty.io/docs/ab-tests), you can manually assign variation to the purchase. After doing this,
+  /// you’ll be able to see metrics in Adapty Dashboard.
   ///
   /// On iOS, also pass the signed StoreKit 2 transaction as [appleJwsTransaction] when your
   /// purchase library provides it.
   ///
   /// **Parameters:**
-  /// - [transactionId]: A string identifier of your purchased transaction [SKPaymentTransaction](https://developer.apple.com/documentation/storekit/skpaymenttransaction) (SK1) or [Transaction](https://developer.apple.com/documentation/storekit/transaction) (SK2) for iOS or string identifier (`purchase.getOrderId()`) of the purchase, where the purchase is an instance of the billing library Purchase class for Android.
-  /// - [variationId]: A string identifier of variation. You can get it using the variationId property of AdaptyFlow / AdaptyFlowPaywall.
+  /// - [transactionId]: A string identifier of your purchased transaction
+  /// [SKPaymentTransaction](https://developer.apple.com/documentation/storekit/skpaymenttransaction) (SK1) or
+  /// [Transaction](https://developer.apple.com/documentation/storekit/transaction) (SK2) for iOS or string identifier
+  /// (`purchase.getOrderId()`) of the purchase, where the purchase is an instance of the billing library Purchase class
+  /// for Android.
+  /// - [variationId]: A string identifier of variation. You can get it using the variationId property of AdaptyFlow /
+  /// AdaptyFlowPaywall.
   /// - [appleJwsTransaction]: iOS only. The JWS (`VerificationResult.jwsRepresentation`) of the
   /// same StoreKit 2 transaction as [transactionId]. Sent as is; ignored on other platforms.
-  Future<void> reportTransaction({
-    required String transactionId,
-    String? variationId,
-    String? appleJwsTransaction,
-  }) {
-    return _invokeMethod<void>(
-      NativeMethod.reportTransaction,
-      (data) => null,
-      {
-        Argument.transactionId: transactionId,
-        if (variationId != null) Argument.variationId: variationId,
-        if (AdaptySDKNative.isIOS && appleJwsTransaction != null) Argument.appleJwsTransaction: appleJwsTransaction,
-      },
-    );
+  Future<void> reportTransaction({required String transactionId, String? variationId, String? appleJwsTransaction}) {
+    return _invokeMethod<void>(NativeMethod.reportTransaction, (data) => null, {
+      Argument.transactionId: transactionId,
+      if (variationId != null) Argument.variationId: variationId,
+      if (AdaptySDKNative.isIOS && appleJwsTransaction != null) Argument.appleJwsTransaction: appleJwsTransaction,
+    });
   }
 
-  /// To set fallback paywalls, use this method. You should pass exactly the same payload you’re getting from Adapty backend. You can copy it from Adapty Dashboard.
+  /// To set fallback paywalls, use this method. You should pass exactly the same payload you’re getting from Adapty
+  /// backend. You can copy it from Adapty Dashboard.
   ///
-  /// Adapty allows you to provide fallback paywalls that will be used when a user opens the app for the first time and there’s no internet connection or in the rare case when Adapty backend is down and there’s no cache on the device.
-  /// Read more on the [Adapty Documentation](https://adapty.io/docs/flutter-use-fallback-paywalls)
+  /// Adapty allows you to provide fallback paywalls that will be used when a user opens the app for the first time and
+  /// there’s no internet connection or in the rare case when Adapty backend is down and there’s no cache on the
+  /// device. Read more on the [Adapty Documentation](https://adapty.io/docs/flutter-use-fallback-paywalls)
   ///
   /// **Parameters:**
   /// - [assetId]: a path to the asset file with fallback paywalls. iOS always looks it up among the Flutter assets; on
@@ -612,13 +515,7 @@ class Adapty {
   ///   `file:///…` URI included, is looked up among the Flutter assets. On iOS, an asset that isn't found
   ///   fails the call with [AdaptyErrorCode.decodingFailed], as a fallback file the SDK can't read does.
   Future<void> setFallback(String assetId) {
-    return _invokeMethod<void>(
-      NativeMethod.setFallback,
-      (data) => null,
-      {
-        Argument.assetId: assetId,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.setFallback, (data) => null, {Argument.assetId: assetId});
   }
 
   /// You can logout the user anytime by calling this method.
@@ -634,10 +531,7 @@ class Adapty {
     return _invokeMethod<void>(NativeMethod.logout, (data) => null, null);
   }
 
-  Future<String> createWebPaywallUrl({
-    AdaptyFlowPaywall? paywall,
-    AdaptyPaywallProduct? product,
-  }) async {
+  Future<String> createWebPaywallUrl({AdaptyFlowPaywall? paywall, AdaptyPaywallProduct? product}) async {
     Map<String, dynamic>? arguments;
 
     if (paywall != null) {
@@ -645,18 +539,10 @@ class Adapty {
     } else if (product != null) {
       arguments = {Argument.product: product.jsonValue};
     } else {
-      throw AdaptyError(
-        'Either paywall or product parameter must be provided',
-        AdaptyErrorCode.wrongParam,
-        null,
-      );
+      throw AdaptyError('Either paywall or product parameter must be provided', AdaptyErrorCode.wrongParam, null);
     }
 
-    return _invokeMethod<String>(
-      NativeMethod.createWebPaywallUrl,
-      (data) => data as String,
-      arguments,
-    );
+    return _invokeMethod<String>(NativeMethod.createWebPaywallUrl, (data) => data as String, arguments);
   }
 
   Future<void> openWebPaywall({
@@ -671,18 +557,10 @@ class Adapty {
     } else if (product != null) {
       arguments[Argument.product] = product.jsonValue;
     } else {
-      throw AdaptyError(
-        'Either paywall or product parameter must be provided',
-        AdaptyErrorCode.wrongParam,
-        null,
-      );
+      throw AdaptyError('Either paywall or product parameter must be provided', AdaptyErrorCode.wrongParam, null);
     }
 
-    return _invokeMethod<void>(
-      NativeMethod.openWebPaywall,
-      (data) => null,
-      arguments,
-    );
+    return _invokeMethod<void>(NativeMethod.openWebPaywall, (data) => null, arguments);
   }
 
   /// Returns the types of the store messages waiting to be shown on iOS 16 or later, each once,
@@ -696,14 +574,10 @@ class Adapty {
   /// - the types of the pending messages on iOS, or `null` on Android.
   Future<List<AdaptyStoreMessageType>?> getPendingStoreMessageTypes() {
     if (!AdaptySDKNative.isIOS) return Future.value(null);
-    return _invokeMethod<List<AdaptyStoreMessageType>?>(
-      NativeMethod.getPendingStoreMessageTypes,
-      (data) {
-        final types = data as List<dynamic>;
-        return types.map((type) => AdaptyStoreMessageType(type as String)).toList();
-      },
-      null,
-    );
+    return _invokeMethod<List<AdaptyStoreMessageType>?>(NativeMethod.getPendingStoreMessageTypes, (data) {
+      final types = data as List<dynamic>;
+      return types.map((type) => AdaptyStoreMessageType(type as String)).toList();
+    }, null);
   }
 
   /// Shows the pending store messages: App Store messages on iOS 16 or later, Google Play in-app
@@ -720,16 +594,10 @@ class Adapty {
   /// **Parameters:**
   /// - [iosFilter]: the message types to show on iOS: omit it for all, pass an empty list for none.
   /// Ignored on Android.
-  Future<void> showStoreMessages({
-    List<AdaptyStoreMessageType>? iosFilter,
-  }) {
-    return _invokeMethod<void>(
-      NativeMethod.showStoreMessages,
-      (data) => null,
-      {
-        if (AdaptySDKNative.isIOS && iosFilter != null) Argument.filter: iosFilter.map((type) => type.value).toList(),
-      },
-    );
+  Future<void> showStoreMessages({List<AdaptyStoreMessageType>? iosFilter}) {
+    return _invokeMethod<void>(NativeMethod.showStoreMessages, (data) => null, {
+      if (AdaptySDKNative.isIOS && iosFilter != null) Argument.filter: iosFilter.map((type) => type.value).toList(),
+    });
   }
 
   // ––––––– IOS ONLY METHODS –––––––
@@ -742,13 +610,9 @@ class Adapty {
   /// - [consent]: `true` if the user gave the consent, `false` if they refused.
   Future<void> updateCollectingRefundDataConsent(bool consent) {
     if (!AdaptySDKNative.isIOS) return Future.value();
-    return _invokeMethod<void>(
-      NativeMethod.updateCollectingRefundDataConsent,
-      (data) => null,
-      {
-        Argument.consent: consent,
-      },
-    );
+    return _invokeMethod<void>(NativeMethod.updateCollectingRefundDataConsent, (data) => null, {
+      Argument.consent: consent,
+    });
   }
 
   /// Sets the refund preference of the current user for Refund Saver.
@@ -760,11 +624,9 @@ class Adapty {
   /// - [refundPreference]: the preference to set.
   Future<void> updateRefundPreference(AdaptyRefundPreference refundPreference) {
     if (!AdaptySDKNative.isIOS) return Future.value();
-    return _invokeMethod<void>(
-      NativeMethod.updateRefundPreference,
-      (data) => null,
-      {Argument.refundPreference: refundPreference.jsonValue},
-    );
+    return _invokeMethod<void>(NativeMethod.updateRefundPreference, (data) => null, {
+      Argument.refundPreference: refundPreference.jsonValue,
+    });
   }
 
   /// Returns the [Refund Saver](https://adapty.io/docs/refund-saver) settings of the current user as they are stored
@@ -831,21 +693,20 @@ class Adapty {
     try {
       return await const AdaptyEventDispatcher().dispatch(rt, eventName, jsonPayload);
     } on IncomingEventFailure catch (failure) {
-      rt.diagnostics.errorSink.report(AdaptyInternalErrorRecord(
-        failure.kind,
-        failure.error,
-        stack: failure.stack,
-        context: failure.label ?? eventName,
-        correlationId: failure.correlationId,
-      ));
+      rt.diagnostics.errorSink.report(
+        AdaptyInternalErrorRecord(
+          failure.kind,
+          failure.error,
+          stack: failure.stack,
+          context: failure.label ?? eventName,
+          correlationId: failure.correlationId,
+        ),
+      );
       return null;
     } catch (e, s) {
-      rt.diagnostics.errorSink.report(AdaptyInternalErrorRecord(
-        AdaptyInternalErrorKind.eventDecodeFailed,
-        e,
-        stack: s,
-        context: eventName,
-      ));
+      rt.diagnostics.errorSink.report(
+        AdaptyInternalErrorRecord(AdaptyInternalErrorKind.eventDecodeFailed, e, stack: s, context: eventName),
+      );
       return null;
     }
   }

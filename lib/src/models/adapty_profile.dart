@@ -81,7 +81,8 @@ class AdaptyProfile {
   );
 
   @override
-  String toString() => '(profileId: $profileId, '
+  String toString() =>
+      '(profileId: $profileId, '
       '_segmentId: $_segmentId, '
       'customerUserId: $customerUserId, '
       'customAttributes: $customAttributes, '

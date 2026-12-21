@@ -23,10 +23,7 @@ class AdaptyAndroidSubscriptionUpdateParameters {
   /// [AdaptyAndroidSubscriptionUpdateReplacementMode.chargeFullPrice].
   final AdaptyAndroidSubscriptionUpdateReplacementMode replacementMode;
 
-  const AdaptyAndroidSubscriptionUpdateParameters(
-    this.oldSubVendorProductId,
-    this.replacementMode,
-  );
+  const AdaptyAndroidSubscriptionUpdateParameters(this.oldSubVendorProductId, this.replacementMode);
 
   String toString() => '(oldSubVendorProductId: $oldSubVendorProductId, replacementMode: $replacementMode)';
 }

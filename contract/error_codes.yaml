@@ -99,7 +99,7 @@ codes:
     code: 23
     platforms: []
     reason: no native at the fixed refs returns it; kept as public API
-    source: 'lib/src/models/adapty_error_code.dart:66'
+    source: 'lib/src/models/adapty_error_code.dart:67'
   - name: currentSubscriptionToUpdateNotFoundInHistory
     code: 24
     platforms: [android]
@@ -109,7 +109,7 @@ codes:
     code: 25
     platforms: []
     reason: no native at the fixed refs returns it; kept as public API
-    source: 'lib/src/models/adapty_error_code.dart:70'
+    source: 'lib/src/models/adapty_error_code.dart:71'
   - name: billingServiceTimeout
     code: 97
     platforms: [android]
@@ -200,7 +200,7 @@ codes:
     code: 1011
     platforms: []
     reason: no native at the fixed refs returns it; kept as public API
-    source: 'lib/src/models/adapty_error_code.dart:113'
+    source: 'lib/src/models/adapty_error_code.dart:114'
   - name: fetchSubscriptionStatusFailed
     code: 1020
     platforms: [ios]

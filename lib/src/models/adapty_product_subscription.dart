@@ -59,7 +59,8 @@ class AdaptyProductSubscription {
   );
 
   @override
-  String toString() => '(groupIdentifier: $groupIdentifier, '
+  String toString() =>
+      '(groupIdentifier: $groupIdentifier, '
       'period: $period, '
       'localizedPeriod: $localizedPeriod, '
       'offer: $offer, '

@@ -73,8 +73,7 @@ class _Observer extends AdaptyUIFlowsEventsObserver {
     AdaptyUIFlowView view,
     AdaptyPaywallProduct product,
     AdaptyPurchaseResult purchaseResult,
-  ) =>
-      purchases.add(purchaseResult);
+  ) => purchases.add(purchaseResult);
 
   @override
   void flowViewDidFinishRestore(AdaptyUIFlowView view, AdaptyProfile profile) {}

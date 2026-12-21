@@ -9,7 +9,7 @@
   platforms: [ios]
   reason: an introductory offer without an id goes back with id null in a purchase
   finding: the schema has no null for the id of an introductory offer the SDK sends back
-  source: 'dart lib/src/models/private/adapty_subscription_offer_identifier_json_builder.dart:5 (unconditional); ignored: ios@4.8.0 Sources.AdaptyPlugin/Codable/AdaptySubscriptionOffer.Identifier+Codable.swift:21-25 (an introductory offer has no id); android always writes the id of an introductory offer: android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyProductSubscriptionDetailsTypeAdapterFactory.kt:34-40, and drops the offer of a request at :50'
+  source: 'dart lib/src/models/private/adapty_subscription_offer_identifier_json_builder.dart:4 (unconditional); ignored: ios@4.8.0 Sources.AdaptyPlugin/Codable/AdaptySubscriptionOffer.Identifier+Codable.swift:21-25 (an introductory offer has no id); android always writes the id of an introductory offer: android@4.8.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/AdaptyProductSubscriptionDetailsTypeAdapterFactory.kt:34-40, and drops the offer of a request at :50'
 - pointer: '#/$defs/AdaptyOnboarding/properties/remote_config'
   reason: an onboarding without a remote config is sent back with remote_config null
   finding: the schema has no null for the remote config of an onboarding the SDK sends back

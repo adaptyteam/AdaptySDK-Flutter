@@ -9,9 +9,7 @@ sealed class AdaptyOnboardingsInput {
 class AdaptyOnboardingsTextInput extends AdaptyOnboardingsInput {
   final String value;
 
-  const AdaptyOnboardingsTextInput({
-    required this.value,
-  });
+  const AdaptyOnboardingsTextInput({required this.value});
 
   @override
   String toString() => 'AdaptyOnboardingsTextInput(value: $value)';
@@ -21,9 +19,7 @@ class AdaptyOnboardingsTextInput extends AdaptyOnboardingsInput {
 class AdaptyOnboardingsEmailInput extends AdaptyOnboardingsInput {
   final String value;
 
-  const AdaptyOnboardingsEmailInput({
-    required this.value,
-  });
+  const AdaptyOnboardingsEmailInput({required this.value});
 
   @override
   String toString() => 'AdaptyOnboardingsEmailInput(value: $value)';
@@ -33,9 +29,7 @@ class AdaptyOnboardingsEmailInput extends AdaptyOnboardingsInput {
 class AdaptyOnboardingsNumberInput extends AdaptyOnboardingsInput {
   final double value;
 
-  const AdaptyOnboardingsNumberInput({
-    required this.value,
-  });
+  const AdaptyOnboardingsNumberInput({required this.value});
 
   @override
   String toString() => 'AdaptyOnboardingsNumberInput(value: $value)';

@@ -9,7 +9,7 @@ class AdaptyUIPermissionResult {
   const AdaptyUIPermissionResult.denied([this.detail]) : granted = false;
 
   Map<String, dynamic> get jsonValue => {
-        Argument.status: granted ? 'granted' : 'denied',
-        if (detail != null) Argument.detail: detail,
-      };
+    Argument.status: granted ? 'granted' : 'denied',
+    if (detail != null) Argument.detail: detail,
+  };
 }

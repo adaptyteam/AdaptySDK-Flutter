@@ -2,11 +2,11 @@ part of '../adapty_promoted_product.dart';
 
 extension AdaptyPromotedProductJSONBuilder on AdaptyPromotedProduct {
   dynamic get jsonValue => {
-        if (_purchaseIntentId != null) _Keys.purchaseIntentId: _purchaseIntentId,
-        _Keys.vendorProductId: vendorProductId,
-        if (subscription?.requestJsonValue case final subscriptionJson?) _Keys.subscription: subscriptionJson,
-        if (_payloadData != null) _Keys.payloadData: _payloadData,
-      };
+    if (_purchaseIntentId != null) _Keys.purchaseIntentId: _purchaseIntentId,
+    _Keys.vendorProductId: vendorProductId,
+    if (subscription?.requestJsonValue case final subscriptionJson?) _Keys.subscription: subscriptionJson,
+    if (_payloadData != null) _Keys.payloadData: _payloadData,
+  };
 
   static AdaptyPromotedProduct fromJsonValue(Map<String, dynamic> json) {
     return AdaptyPromotedProduct._(

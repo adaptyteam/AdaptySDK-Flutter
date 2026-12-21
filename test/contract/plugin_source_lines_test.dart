@@ -2,8 +2,8 @@
 /// `lib/<file>.dart:<lines>`, and every line of the iOS and Android host (`ios/adapty_flutter/<file>:<lines>`,
 /// `android/src/<file>:<lines>`), in the records under contract/ (the schema copy aside) and in the expectations of
 /// integration_test_app/ has a row below with the identifier of that code, as it is written there — a key, its
-/// constant, a type or a value of an enum, the name or the value of an error code, a call — and one of the named lines
-/// holds it. A record whose lines move away from the code fails here, and so does a row no record names any more.
+/// constant, a type or a value of an enum, the name or the value of an error code, a call — and one of the named
+/// lines holds it. A record whose lines move away from the code fails here, and so does a row no record names any more.
 library;
 
 import 'dart:io';
@@ -27,36 +27,36 @@ const _tokens = {
   'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:243-248': 'ui',
   'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:262-271': 'placement_id',
   'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:273-282': 'variation_id',
-  'lib/src/adapty.dart:234': 'Argument.parameters',
-  'lib/src/adapty.dart:450': 'Argument.parameters',
-  'lib/src/adapty.dart:730': 'Argument.filter',
-  'lib/src/adaptyui.dart:201': 'Argument.enableSafeAreaPaddings',
-  'lib/src/adaptyui.dart:212': 'Argument.productPurchaseParameters',
-  'lib/src/models/adapty_configuration.dart:24-33': 'AdaptyStoreMessagesHandling',
-  'lib/src/models/adapty_error_code.dart:66': 'invalidJson',
-  'lib/src/models/adapty_error_code.dart:70': 'pendingPurchase',
-  'lib/src/models/adapty_error_code.dart:113': 'receiveRestoredTransactionsFailed',
+  'lib/src/adapty.dart:200': 'Argument.parameters',
+  'lib/src/adapty.dart:389': 'Argument.parameters',
+  'lib/src/adapty.dart:599': 'Argument.filter',
+  'lib/src/adaptyui.dart:197': 'Argument.enableSafeAreaPaddings',
+  'lib/src/adaptyui.dart:205': 'Argument.productPurchaseParameters',
+  'lib/src/models/adapty_configuration.dart:20-29': 'AdaptyStoreMessagesHandling',
+  'lib/src/models/adapty_error_code.dart:67': 'invalidJson',
+  'lib/src/models/adapty_error_code.dart:71': 'pendingPurchase',
+  'lib/src/models/adapty_error_code.dart:114': 'receiveRestoredTransactionsFailed',
   'lib/src/models/adapty_profile_parameters.dart:54': 'customAttributes',
   'lib/src/models/private/adapty_configuration_json_builder.dart:38': '_Keys.storeMessagesHandling',
   'lib/src/models/private/adapty_customer_identity_json_builder.dart:5-6': '_Keys.appAccountToken',
-  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-34,42-58': '_Keys.platforms',
-  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:32-35,42-58': '_Keys.devices',
+  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:36-38,46-62': '_Keys.platforms',
+  'lib/src/models/private/adapty_flow_ui_schema_json_builder.dart:36-39,46-62': '_Keys.devices',
   'lib/src/models/private/adapty_ios_app_tracking_transparency_status_json_builder.dart:9-18':
       'AdaptyIOSAppTrackingTransparencyStatus.notDetermined',
   'lib/src/models/private/adapty_onboarding_json_builder.dart:10': '_Keys.remoteConfig',
   'lib/src/models/private/adapty_paywall_product_json_builder.dart:22-26': '_Keys.isFamilyShareable',
-  'lib/src/models/private/adapty_profile_parameters_json_builder.dart:18': '_Keys.appTrackingTransparencyStatus',
+  'lib/src/models/private/adapty_profile_parameters_json_builder.dart:18-19': '_Keys.appTrackingTransparencyStatus',
   'lib/src/models/private/adapty_subscription_json_builder.dart:15': '_Keys.vendorTransactionId',
   'lib/src/models/private/adapty_subscription_json_builder.dart:16': '_Keys.vendorOriginalTransactionId',
-  'lib/src/models/private/adapty_subscription_offer_identifier_json_builder.dart:5': '_Keys.id',
+  'lib/src/models/private/adapty_subscription_offer_identifier_json_builder.dart:4': '_Keys.id',
   'lib/src/platform_views/adaptyui_flow_platform_view.dart:249': 'Argument.enableSafeAreaPaddings',
-  'lib/src/platform_views/adaptyui_flow_platform_view.dart:265': 'Argument.productPurchaseParameters',
+  'lib/src/platform_views/adaptyui_flow_platform_view.dart:259': 'Argument.productPurchaseParameters',
   'lib/src/runtime/bridge.dart:33': 'emptyResult',
   'lib/src/runtime/bridge.dart:58-63': 'internalPluginError',
 };
 
-/// A source of the plugin — a file in lib/, or in the iOS or the Android host — with its lines: `N`, `N-M`, and several
-/// of them joined by commas. A path that only ends like one, inside the path of another file, is not one.
+/// A source of the plugin — a file in lib/, or in the iOS or the Android host — with its lines: `N`, `N-M`, and
+/// several of them joined by commas. A path that only ends like one, inside the path of another file, is not one.
 final _source = RegExp(
   r'(?<![A-Za-z0-9_./-])'
   r'(?:lib/[A-Za-z0-9_/.-]+\.dart|(?:ios/adapty_flutter|android/src)/[A-Za-z0-9_/.+-]+\.(?:swift|kt|java|m|h))'

@@ -26,7 +26,8 @@ class AdaptyUIOnboardingPlatformView extends StatefulWidget {
   final void Function(AdaptyUIOnboardingMeta, String)? onCloseAction; // meta, actionId
   final void Function(AdaptyUIOnboardingMeta, String)? onPaywallAction; // meta, actionId
   final void Function(AdaptyUIOnboardingMeta, String)? onCustomAction; // meta, actionId
-  final void Function(AdaptyUIOnboardingMeta, String, AdaptyOnboardingsStateUpdatedParams)? onStateUpdatedAction; // meta, elementId, params
+  final void Function(AdaptyUIOnboardingMeta, String, AdaptyOnboardingsStateUpdatedParams)?
+  onStateUpdatedAction; // meta, elementId, params
   final void Function(AdaptyUIOnboardingMeta, AdaptyOnboardingsAnalyticsEvent)? onAnalyticsEvent; // meta, event
 
   const AdaptyUIOnboardingPlatformView({
@@ -46,7 +47,8 @@ class AdaptyUIOnboardingPlatformView extends StatefulWidget {
   State<AdaptyUIOnboardingPlatformView> createState() => _AdaptyUIOnboardingPlatformViewState();
 }
 
-class _AdaptyUIOnboardingPlatformViewState extends State<AdaptyUIOnboardingPlatformView> implements AdaptyUIOnboardingsEventsObserver {
+class _AdaptyUIOnboardingPlatformViewState extends State<AdaptyUIOnboardingPlatformView>
+    implements AdaptyUIOnboardingsEventsObserver {
   String? _viewId;
 
   /// The runtime the observer was registered in; it is removed from the same one.
@@ -98,18 +100,12 @@ class _AdaptyUIOnboardingPlatformViewState extends State<AdaptyUIOnboardingPlatf
   }
 
   @override
-  void onboardingViewDidFailWithError(
-    AdaptyUIOnboardingView view,
-    AdaptyError error,
-  ) {
+  void onboardingViewDidFailWithError(AdaptyUIOnboardingView view, AdaptyError error) {
     widget.onDidFailWithError?.call(error);
   }
 
   @override
-  void onboardingViewDidFinishLoading(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-  ) {
+  void onboardingViewDidFinishLoading(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta) {
     widget.onDidFinishLoading?.call(meta);
   }
 
@@ -123,29 +119,17 @@ class _AdaptyUIOnboardingPlatformViewState extends State<AdaptyUIOnboardingPlatf
   }
 
   @override
-  void onboardingViewOnCloseAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {
+  void onboardingViewOnCloseAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {
     widget.onCloseAction?.call(meta, actionId);
   }
 
   @override
-  void onboardingViewOnCustomAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {
+  void onboardingViewOnCustomAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {
     widget.onCustomAction?.call(meta, actionId);
   }
 
   @override
-  void onboardingViewOnPaywallAction(
-    AdaptyUIOnboardingView view,
-    AdaptyUIOnboardingMeta meta,
-    String actionId,
-  ) {
+  void onboardingViewOnPaywallAction(AdaptyUIOnboardingView view, AdaptyUIOnboardingMeta meta, String actionId) {
     widget.onPaywallAction?.call(meta, actionId);
   }
 

@@ -3,11 +3,11 @@ part of '../adaptyui/adaptyui_onboarding_meta.dart';
 
 extension AdaptyUIOnboardingMetaJSONBuilder on AdaptyUIOnboardingMeta {
   dynamic get jsonValue => {
-        _Keys.onboardingId: onboardingId,
-        _Keys.screenClientId: screenClientId,
-        _Keys.screenIndex: screenIndex,
-        _Keys.screensTotal: screensTotal,
-      };
+    _Keys.onboardingId: onboardingId,
+    _Keys.screenClientId: screenClientId,
+    _Keys.screenIndex: screenIndex,
+    _Keys.screensTotal: screensTotal,
+  };
 
   static AdaptyUIOnboardingMeta fromJsonValue(Map<String, dynamic> json) {
     return AdaptyUIOnboardingMeta(

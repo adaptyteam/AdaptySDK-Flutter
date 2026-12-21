@@ -45,7 +45,8 @@ class AdaptySubscriptionPhase {
   );
 
   @override
-  String toString() => '(price: $price, '
+  String toString() =>
+      '(price: $price, '
       'identifier: $identifier, '
       'numberOfPeriods: $numberOfPeriods, '
       'paymentMode: $paymentMode, '

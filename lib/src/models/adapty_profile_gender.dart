@@ -7,8 +7,4 @@
 
 part 'private/adapty_profile_gender_json_builder.dart';
 
-enum AdaptyProfileGender {
-  female,
-  male,
-  other,
-}
+enum AdaptyProfileGender { female, male, other }

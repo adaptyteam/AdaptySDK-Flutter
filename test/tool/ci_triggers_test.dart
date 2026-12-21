@@ -14,6 +14,14 @@ YamlMap _workflow() => loadYaml(File(_workflowPath).readAsStringSync()) as YamlM
 /// The `on:` section; YAML 1.1 reads a bare `on` key as true.
 YamlMap _triggers() => (_workflow()['on'] ?? _workflow()[true]) as YamlMap;
 
+/// The path filters of the push and pull request triggers: with one, a pull request that changes no matching file never
+/// runs ci.yml, and a check required for merging (format) waits for it forever.
+List<String> _pathFilterProblems(YamlMap triggers) => [
+  for (final event in ['pull_request', 'push'])
+    for (final key in ['paths', 'paths-ignore'])
+      if (triggers[event] case final YamlMap on when on.containsKey(key)) '$event has $key',
+];
+
 void main() {
   test('pull requests into and pushes to dev, master, release and hotfix branches run ci.yml', () {
     for (final event in ['pull_request', 'push']) {
@@ -37,5 +45,23 @@ void main() {
     }
     expect(releaseLine, matches(RegExp(r'^\$\{\{ [^}]+ \}\}$')));
     expect(releaseLine, isNot(contains('&&')));
+  });
+
+  test('push and pull request triggers have no path filter, so a required check always gets a result', () {
+    expect(_pathFilterProblems(_triggers()), isEmpty);
+  });
+
+  test('a path filter of either trigger is a problem', () {
+    final triggers =
+        loadYaml('''
+pull_request:
+  branches: [dev]
+  paths: ['lib/**']
+push:
+  branches: [dev]
+  paths-ignore: ['**.md']
+''')
+            as YamlMap;
+    expect(_pathFilterProblems(triggers), ['pull_request has paths', 'push has paths-ignore']);
   });
 }

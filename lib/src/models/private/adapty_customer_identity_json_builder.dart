@@ -2,9 +2,9 @@ part of '../adapty_customer_identity.dart';
 
 extension AdaptyCustomerIdentityJSONBuilder on AdaptyCustomerIdentity {
   dynamic get jsonValue => {
-        if (appAccountToken != null) _Keys.appAccountToken: appAccountToken,
-        if (obfuscatedAccountId != null) _Keys.obfuscatedAccountId: obfuscatedAccountId,
-      };
+    if (appAccountToken != null) _Keys.appAccountToken: appAccountToken,
+    if (obfuscatedAccountId != null) _Keys.obfuscatedAccountId: obfuscatedAccountId,
+  };
 }
 
 class _Keys {

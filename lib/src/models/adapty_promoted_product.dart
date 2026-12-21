@@ -13,12 +13,14 @@ class AdaptyPromotedProduct {
 
   /// A description of the product.
   ///
-  /// The description's language is determined by the storefront that the user's device is connected to, not the preferred language set on the device.
+  /// The description's language is determined by the storefront that the user's device is connected to, not the
+  /// preferred language set on the device.
   final String localizedDescription;
 
   /// The name of the product.
   ///
-  /// The title's language is determined by the storefront that the user's device is connected to, not the preferred language set on the device.
+  /// The title's language is determined by the storefront that the user's device is connected to, not the preferred
+  /// language set on the device.
   final String localizedTitle;
 
   /// A Boolean value that indicates whether the product is available for family sharing in App Store Connect.
@@ -52,7 +54,8 @@ class AdaptyPromotedProduct {
   );
 
   @override
-  String toString() => '(vendorProductId: $vendorProductId, '
+  String toString() =>
+      '(vendorProductId: $vendorProductId, '
       'localizedDescription: $localizedDescription, '
       'localizedTitle: $localizedTitle, '
       'isFamilyShareable: $isFamilyShareable, '

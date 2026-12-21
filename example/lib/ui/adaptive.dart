@@ -98,9 +98,8 @@ class SectionHeader extends StatelessWidget {
             fontSize: 13,
             fontWeight: FontWeight.w600,
           )
-        : Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600);
+        : Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),

@@ -1,7 +1,7 @@
-// The jobs of ci.yml that build with the Flutter of the repository (api, android-unit, example-android) set its version
-// as a literal, while .fvmrc is what developers and the native probe workflow run. A literal left behind after .fvmrc
-// moves would compare the public API or build the Android plugin or the example on another Flutter, and every job would
-// still pass.
+// The jobs of ci.yml that build with the Flutter of the repository (api, android-unit, example-android, format) set
+// its version as a literal, while .fvmrc is what developers and the native probe workflow run. A literal left behind
+// after .fvmrc moves would compare the public API, build the Android plugin or the example, or check the format on
+// another Flutter, and every job would still pass.
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,7 +11,7 @@ import 'package:yaml/yaml.dart';
 const _action = 'subosito/flutter-action';
 
 /// The jobs that set the Flutter of the repository as a literal.
-const _literalJobs = ['api', 'android-unit', 'example-android'];
+const _literalJobs = ['api', 'android-unit', 'example-android', 'format'];
 
 /// The only job that may run on the floor of pubspec.yaml, and how it names it.
 const _floorJob = 'analyze-test-min';
@@ -112,6 +112,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: $version # keep in sync with .fvmrc
+  format:
+    steps:
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: $version # keep in sync with .fvmrc
 $extra''';
 
 void main() {
@@ -129,6 +134,7 @@ void main() {
         'api: flutter-version is 3.50.1, not 3.50.2 as in .fvmrc',
         'android-unit: flutter-version is 3.50.1, not 3.50.2 as in .fvmrc',
         'example-android: flutter-version is 3.50.1, not 3.50.2 as in .fvmrc',
+        'format: flutter-version is 3.50.1, not 3.50.2 as in .fvmrc',
       ]);
     });
 
@@ -144,6 +150,7 @@ void main() {
       expect(flutterVersionProblems(noStep, '3.50.1'), [
         'android-unit: no subosito/flutter-action step sets flutter-version as a literal',
         'example-android: no subosito/flutter-action step sets flutter-version as a literal',
+        'format: no subosito/flutter-action step sets flutter-version as a literal',
       ]);
     });
 
@@ -188,6 +195,7 @@ void main() {
         'api: flutter-version is 3.5, not 3.50.1 as in .fvmrc',
         'android-unit: flutter-version is 3.5, not 3.50.1 as in .fvmrc',
         'example-android: flutter-version is 3.5, not 3.50.1 as in .fvmrc',
+        'format: flutter-version is 3.5, not 3.50.1 as in .fvmrc',
       ]);
     });
   });

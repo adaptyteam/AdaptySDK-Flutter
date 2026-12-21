@@ -1,7 +1,7 @@
-/// What the SDK logs and reports when a flow in Observer mode starts a purchase or a restore: a warning when no resolver
-/// is set, a report to the error sink when the resolver throws or the event can't be read. The native side gets nothing
-/// in any of these cases: no call, and a null reply to the event. A request with an empty event_id is answered with that
-/// event_id, as in 4.4.1.
+/// What the SDK logs and reports when a flow in Observer mode starts a purchase or a restore: a warning when no
+/// resolver is set, a report to the error sink when the resolver throws or the event can't be read. The native side
+/// gets nothing in any of these cases: no call, and a null reply to the event. A request with an empty event_id is
+/// answered with that event_id, as in 4.4.1.
 ///
 /// A test that needs the resolver sets it in its body, right after it installs its runtime; whether it throws is set by
 /// [_throwing].

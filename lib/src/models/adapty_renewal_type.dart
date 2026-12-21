@@ -7,7 +7,4 @@
 
 part 'private/adapty_renewal_type_json_builder.dart';
 
-enum AdaptyRenewalType {
-  prepaid,
-  autorenewable,
-}
+enum AdaptyRenewalType { prepaid, autorenewable }

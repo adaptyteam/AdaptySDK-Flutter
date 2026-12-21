@@ -9,24 +9,24 @@ part of '../adapty_paywall_product.dart';
 
 extension AdaptyPaywallProductJSONBuilder on AdaptyPaywallProduct {
   dynamic get jsonValue => {
-        _Keys.vendorProductId: vendorProductId,
-        if (flowProductId != null) _Keys.flowProductId: flowProductId,
-        _Keys.adaptyProductId: _adaptyProductId,
-        _Keys.paywallVariationId: paywallVariationId,
-        _Keys.paywallABTestName: paywallABTestName,
-        _Keys.paywallName: paywallName,
-        if (subscription?.requestJsonValue case final subscriptionJson?) _Keys.subscription: subscriptionJson,
-        _Keys.paywallProductIndex: paywallProductIndex,
-        _Keys.accessLevelId: accessLevelId,
-        _Keys.productType: productType,
-        _Keys.localizedDescription: localizedDescription,
-        _Keys.localizedTitle: localizedTitle,
-        if (regionCode != null) _Keys.regionCode: regionCode,
-        _Keys.isFamilyShareable: isFamilyShareable,
-        _Keys.price: price.jsonValue,
-        if (_payloadData != null) _Keys.payloadData: _payloadData,
-        if (_webPurchaseUrl != null) _Keys.webPurchaseUrl: _webPurchaseUrl,
-      };
+    _Keys.vendorProductId: vendorProductId,
+    if (flowProductId != null) _Keys.flowProductId: flowProductId,
+    _Keys.adaptyProductId: _adaptyProductId,
+    _Keys.paywallVariationId: paywallVariationId,
+    _Keys.paywallABTestName: paywallABTestName,
+    _Keys.paywallName: paywallName,
+    if (subscription?.requestJsonValue case final subscriptionJson?) _Keys.subscription: subscriptionJson,
+    _Keys.paywallProductIndex: paywallProductIndex,
+    _Keys.accessLevelId: accessLevelId,
+    _Keys.productType: productType,
+    _Keys.localizedDescription: localizedDescription,
+    _Keys.localizedTitle: localizedTitle,
+    if (regionCode != null) _Keys.regionCode: regionCode,
+    _Keys.isFamilyShareable: isFamilyShareable,
+    _Keys.price: price.jsonValue,
+    if (_payloadData != null) _Keys.payloadData: _payloadData,
+    if (_webPurchaseUrl != null) _Keys.webPurchaseUrl: _webPurchaseUrl,
+  };
 
   static AdaptyPaywallProduct fromJsonValue(Map<String, dynamic> json) {
     return AdaptyPaywallProduct._(
