@@ -151,10 +151,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.xctest == 'true'
     runs-on: macos-26
-    # The step limits and 5 minutes for the steps without one, which took at most 1.7 minutes: 76 + 5 with the release
-    # build, 46 + 5 without it, so that a step without a limit that hangs fails soon on the other pull requests
-    # (test/tool/l2a_workflow_test.dart).
-    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 85 || 55 }}
+    # The step limits and 5 minutes for the steps without one, which took at most 3.1 minutes (run 50843053622): 76 + 5
+    # with the release build, 46 + 5 without it, so that a step without a limit that hangs fails soon on the other pull
+    # requests (test/tool/l2a_workflow_test.dart).
+    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 81 || 51 }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -179,8 +179,8 @@ jobs:
           path: ~/xctest-derived-data/SourcePackages
           key: xctest-spm-${{ runner.os }}-${{ hashFiles('ios/adapty_flutter/Package.swift') }}
 
-      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs. 0.6 minutes at most in
-      # runs 50697665664 and 50820831041.
+      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs. 0.8 minutes at most in
+      # runs 50697665664, 50820831041, 50843053622 and 50843063574.
       - name: Prepare the iOS project of the example
         working-directory: example
         timeout-minutes: 5
@@ -188,7 +188,7 @@ jobs:
 
       # Created on the newest available iOS runtime, as the probe creates its own, so that both run on the same one, and
       # booted as the probe boots it: a simulator created a moment ago failed to launch the app under test. 5.7 minutes
-      # at most (run 50820831041).
+      # at most (run 50820831041 of the same four).
       - name: Create the simulator
         id: simulator
         timeout-minutes: 18
@@ -200,8 +200,8 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
 
-      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it. 7.4
-      # minutes at most (run 50820831041).
+      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it. 9.4
+      # minutes at most (run 50843053622 of the same four).
       - name: Run the XCTests
         working-directory: example/ios
         timeout-minutes: 23

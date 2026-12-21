@@ -207,8 +207,8 @@ jobs:
   example-android:
     name: example-android
     runs-on: ubuntu-latest
-    # The build step's limit and 5 minutes for the rest.
-    timeout-minutes: 30
+    # The build step's limit and 5 minutes for the rest (test/tool/ci_example_build_test.dart).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
