@@ -207,8 +207,8 @@ jobs:
   example-android:
     name: example-android
     runs-on: ubuntu-latest
-    # The build step's limit and 5 minutes for the rest.
-    timeout-minutes: 30
+    # The build step's limit and 5 minutes for the rest (test/tool/ci_example_build_test.dart).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -226,10 +226,10 @@ jobs:
           flutter-version: 3.50.1 # keep in sync with .fvmrc
           cache: true
 
-      # Not measured yet. Every run installs NDK 28.2, which the Flutter Gradle plugin requires and the ubuntu image
-      # does not have, and downloads the release engine and the R8 and lint dependencies, which the shared cache does
-      # not keep; a cold run also downloads Gradle and the Android Gradle plugin. Recalibrate to about 3 times the
-      # longest green run, at least 5 minutes.
+      # 3.4 to 6.7 minutes in runs 50843053649, 50850481889, 50863778154 and 50900692230; the limit is about 3 times
+      # the longest. Every run installs NDK 28.2, which the Flutter Gradle plugin requires and the ubuntu image does not
+      # have, and downloads the release engine and the R8 and lint dependencies, which the shared cache does not keep; a
+      # cold run also downloads Gradle and the Android Gradle plugin. Recalibrate when a longer green run shows up.
       - name: Build the example as a release APK
         working-directory: example
         timeout-minutes: 20

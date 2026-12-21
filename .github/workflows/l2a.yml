@@ -1,7 +1,7 @@
 # The native probe: the plugins of both platforms answer the requests of the contract on a simulator and an
-# emulator before activation (tool/l2a/ci/). l2a-gate is the one check to require: it is green when the change
-# filter ran and every job passed or was skipped. Third-party actions are fixed to the commit of the release tag
-# named next to them.
+# emulator before activation (tool/l2a/ci/). l2a-gate sums the workflow up in one check: it is green when the change
+# filter ran and every job passed or was skipped. No branch requires it; the check meant to be required is format of
+# ci.yml. Third-party actions are fixed to the commit of the release tag named next to them.
 name: l2a
 
 on:
@@ -23,8 +23,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its earlier run; every other run (a push to a release or hotfix branch, the
+# schedule, a manual or nightly run) gets a group of its own, so none is cancelled or dropped while it waits
+# (test/tool/ci_concurrency_test.dart).
 concurrency:
-  group: l2a-${{ github.ref }}
+  group: l2a-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -45,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         if: github.event_name == 'pull_request'
         with:
@@ -104,7 +107,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '26.6'
 
@@ -148,16 +151,16 @@ jobs:
     needs: changes
     if: needs.changes.outputs.xctest == 'true'
     runs-on: macos-26
-    # The step limits and 5 minutes for the steps without one, which took at most 1.7 minutes: 76 + 5 with the release
-    # build, 46 + 5 without it, so that a step without a limit that hangs fails soon on the other pull requests
-    # (test/tool/l2a_workflow_test.dart).
-    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 85 || 55 }}
+    # The step limits and 5 minutes for the steps without one, which took at most 3.1 minutes (run 50843053622): 64 + 5
+    # with the release build, 51 + 5 without it, so that a step without a limit that hangs fails soon on the other pull
+    # requests (test/tool/l2a_workflow_test.dart).
+    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 69 || 56 }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '26.6'
 
@@ -176,8 +179,8 @@ jobs:
           path: ~/xctest-derived-data/SourcePackages
           key: xctest-spm-${{ runner.os }}-${{ hashFiles('ios/adapty_flutter/Package.swift') }}
 
-      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs. 0.6 minutes at most in
-      # runs 50697665664 and 50820831041.
+      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs. 0.8 minutes at most in
+      # runs 50697665664, 50820831041, 50843053622 and 50843063574.
       - name: Prepare the iOS project of the example
         working-directory: example
         timeout-minutes: 5
@@ -185,7 +188,7 @@ jobs:
 
       # Created on the newest available iOS runtime, as the probe creates its own, so that both run on the same one, and
       # booted as the probe boots it: a simulator created a moment ago failed to launch the app under test. 5.7 minutes
-      # at most (run 50820831041).
+      # at most (run 50820831041 of the same four).
       - name: Create the simulator
         id: simulator
         timeout-minutes: 18
@@ -197,11 +200,11 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
 
-      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it. 7.4
-      # minutes at most (run 50820831041).
+      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it. 9.4
+      # minutes at most (run 50843053622 of the same four); the limit is about 3 times that.
       - name: Run the XCTests
         working-directory: example/ios
-        timeout-minutes: 23
+        timeout-minutes: 28
         env:
           UDID: ${{ steps.simulator.outputs.udid }}
         run: |
@@ -231,13 +234,13 @@ jobs:
 
       # The device SDK, the optimizer and the Dart compiled ahead of time; on other pull requests the Debug build of the
       # tests stands for it. After the simulator is gone, so that the build has the runner to itself; it resolves the
-      # Swift packages into example/build, which no cache keeps. Not measured yet: recalibrate to about 3 times the
-      # longest green run.
+      # Swift packages into example/build, which no cache keeps. 4.1 minutes in run 50843063574, the only run so far;
+      # the limit is about 3 times that: recalibrate when a longer green run shows up.
       - name: Build the example for release without signing
         id: release
         if: needs.changes.outputs.iosrelease == 'true'
         working-directory: example
-        timeout-minutes: 30
+        timeout-minutes: 13
         run: flutter build ios --release --no-codesign
 
       # The result bundle shows a failed or stopped test run. Once the release build has run, the tests had passed: its
@@ -299,7 +302,7 @@ jobs:
 
       - name: Create the emulator snapshot
         if: steps.avd.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36
           target: google_apis
@@ -310,7 +313,7 @@ jobs:
           script: echo "the snapshot is created"
 
       - name: Run the native probe
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36
           target: google_apis
@@ -383,7 +386,7 @@ jobs:
           key: l2a-gradle-${{ hashFiles('integration_test_app/android/**/*.gradle.kts', 'integration_test_app/android/gradle/wrapper/gradle-wrapper.properties', 'android/build.gradle', '.fvmrc') }}
 
       - name: Run the native probe with a plain FlutterActivity
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36
           target: google_apis

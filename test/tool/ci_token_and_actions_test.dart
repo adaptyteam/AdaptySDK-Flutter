@@ -107,7 +107,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # a comment between the steps
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
   # a comment before the next job
   android-unit:
     steps:
@@ -116,7 +116,7 @@ jobs:
 
     test('end where the next job starts, so that its actions do not count', () {
       final api = thirdPartyUses(_jobLines(workflow, 'api'));
-      expect(api, ['- uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2']);
+      expect(api, ['- uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0']);
       expect(api.single, matches(fixedToCommit));
       expect(thirdPartyUses(_jobLines(workflow, 'android-unit')).single, isNot(matches(fixedToCommit)));
     });
@@ -125,8 +125,11 @@ jobs:
       expect(_jobLines(workflow, 'analyze-test'), isEmpty);
     });
 
-    test('name an action by commit only with the full commit and its tag next to it', () {
+    // A major tag such as v2 moves to every later release, so next to a fixed commit it soon names another one.
+    test('name an action by commit only with the full commit and its exact release tag next to it', () {
       expect('uses: a/b@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0', matches(fixedToCommit));
+      expect('uses: a/b@1a449444c387b1966244ae4d4f8c696479add0b2 # v2', isNot(matches(fixedToCommit)));
+      expect('uses: a/b@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23', isNot(matches(fixedToCommit)));
       expect('uses: a/b@1a449444c387b1966244ae4d4f8c696479add0b2', isNot(matches(fixedToCommit)));
       expect('uses: a/b@1a449444 # v2', isNot(matches(fixedToCommit)));
       expect('uses: a/b@v2', isNot(matches(fixedToCommit)));

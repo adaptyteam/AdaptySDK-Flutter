@@ -735,9 +735,9 @@ fi
         List<YamlMap> limits(List<int> minutes) => [
           for (final (i, m) in minutes.indexed) loadYaml('{name: s$i, timeout-minutes: $m}') as YamlMap,
         ];
-        expect(limitProblems(job, limits([5, 18, 23, 30]), 85), isEmpty);
-        expect(limitProblems(job, limits([5, 18, 23, 35]), 85), [
-          '$job: the step limits (81) and 5 spare minutes exceed the job timeout (85)',
+        expect(limitProblems(job, limits([5, 18, 23, 30]), 81), isEmpty);
+        expect(limitProblems(job, limits([5, 18, 23, 35]), 81), [
+          '$job: the step limits (81) and 5 spare minutes exceed the job timeout (81)',
         ]);
       });
     });

@@ -77,6 +77,20 @@ void main() {
       expect(limitProblems('j', steps('[{name: a, timeout-minutes: 20}, {name: b, timeout-minutes: 5}]'), 30), isEmpty);
     });
 
+    // A shorter limit fails a step on a runner that is only a little slow.
+    test('do not fit when a build step has a limit under 5 minutes', () {
+      expect(limitProblems('j', steps('[{name: a, timeout-minutes: 4}, {name: b, timeout-minutes: 20}]'), 29), [
+        'j: the step a has a limit under 5 minutes (4)',
+      ]);
+    });
+
+    // Minutes beyond the step limits and the spare ones are explained by no comment and let a hang run longer.
+    test('do not fit when the job keeps more than the step limits and 5 minutes', () {
+      expect(limitProblems('j', steps('[{name: a, timeout-minutes: 20}]'), 30), [
+        'j: the job timeout (30) is more than the step limits (20) and 5 spare minutes',
+      ]);
+    });
+
     test('do not fit when a build step has none or they leave less than 5 minutes', () {
       expect(limitProblems('j', steps('[{name: a}]'), 30), ['j: the step a has no timeout-minutes']);
       expect(limitProblems('j', steps('[{name: a, timeout-minutes: 21}]'), 25), [
