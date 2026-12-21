@@ -2,14 +2,18 @@
 // the Flutter of .fvmrc (ci_flutter_version_test keeps the literal), because other formatter versions format some
 // files differently. The formatter takes the language version of a file from its package config, so the three
 // packages are resolved before the check; and only tracked files are checked, because build/ holds copies of the
-// plugin and the cases of the integration test app are generated. The job has no if: and no concurrency of its own,
-// so every pushed commit gets a result (the check is meant to be required for merging).
+// plugin and the cases of the integration test app are generated. The job has no if:, no strategy and no concurrency
+// of its own, and no step before the check can be skipped, so every pushed commit gets a result named format (the
+// check is meant to be required for merging).
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
 const _job = 'format';
+
+/// The longest the job may take: it took 30 seconds, and a few minutes more with a cold Flutter cache.
+const _maxTimeout = 15;
 const _action = 'subosito/flutter-action';
 const _check = "git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed";
 
@@ -30,11 +34,16 @@ List<String> _formatJobProblems(YamlMap job) {
   if (job['name'] != _job) problems.add('name is ${job['name']}, not $_job');
   if (job['runs-on'] != 'ubuntu-latest') problems.add('runs-on is ${job['runs-on']}, not ubuntu-latest');
   final timeout = job['timeout-minutes'];
-  if (timeout is! int || timeout <= 0) problems.add('no timeout-minutes');
+  if (timeout is! int || timeout <= 0) {
+    problems.add('no timeout-minutes');
+  } else if (timeout > _maxTimeout) {
+    problems.add('timeout-minutes is $timeout, more than $_maxTimeout');
+  }
   if (job.containsKey('if')) problems.add('has an if: and could be skipped');
   if (job.containsKey('concurrency')) problems.add('has a concurrency of its own');
   if (job.containsKey('needs')) problems.add('has needs: and could be skipped');
   if (job.containsKey('continue-on-error')) problems.add('has continue-on-error and could not fail');
+  if (job.containsKey('strategy')) problems.add('has a strategy: its check would not be named $_job');
 
   final steps = job['steps'];
   if (steps is! YamlList) return [...problems, 'no steps'];
@@ -53,8 +62,11 @@ List<String> _formatJobProblems(YamlMap job) {
       if (step.containsKey('if')) problems.add('the check step has an if: and could be skipped');
       if (step.containsKey('continue-on-error'))
         problems.add('the check step has continue-on-error and could not fail');
+      if (step.containsKey('working-directory'))
+        problems.add('the check step has a working-directory and misses files');
       continue;
     }
+    if (step.containsKey('if')) problems.add('the step ${step['name'] ?? run} has an if: and could be skipped');
     for (final line in run.split('\n')) {
       final package = _resolved(line, step['working-directory'] as String?);
       if (package != '') resolvedAt.putIfAbsent(package, () => index);
@@ -157,6 +169,35 @@ void main() {
 
     test('fails on continue-on-error of the job', () {
       expect(_problems(_jobYaml(extra: 'continue-on-error: true')), ['has continue-on-error and could not fail']);
+    });
+
+    test('fails on a strategy, which renames its check and leaves the required format pending', () {
+      expect(_problems(_jobYaml(extra: 'strategy:\n  matrix:\n    a: [1]')), [
+        'has a strategy: its check would not be named $_job',
+      ]);
+    });
+
+    test('fails on a timeout above $_maxTimeout minutes', () {
+      expect(_problems(_jobYaml().replaceFirst('timeout-minutes: 10', 'timeout-minutes: 360')), [
+        'timeout-minutes is 360, more than $_maxTimeout',
+      ]);
+    });
+
+    test('fails on an if: of a step that resolves the packages', () {
+      final resolve = '''
+      - name: Resolve the packages
+        if: github.event_name == 'push'
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+          (cd integration_test_app && flutter pub get)
+''';
+      expect(_problems(_jobYaml(resolve: resolve)), ['the step Resolve the packages has an if: and could be skipped']);
+    });
+
+    test('fails on a working-directory of the check step, which checks only the files below it', () {
+      final check = '$_check\n        working-directory: example';
+      expect(_problems(_jobYaml(check: check)), ['the check step has a working-directory and misses files']);
     });
 
     test('fails on an if: or continue-on-error of the check step', () {

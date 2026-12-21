@@ -14,12 +14,28 @@ YamlMap _workflow() => loadYaml(File(_workflowPath).readAsStringSync()) as YamlM
 /// The `on:` section; YAML 1.1 reads a bare `on` key as true.
 YamlMap _triggers() => (_workflow()['on'] ?? _workflow()[true]) as YamlMap;
 
-/// The path filters of the push and pull request triggers: with one, a pull request that changes no matching file never
-/// runs ci.yml, and a check required for merging (format) waits for it forever.
-List<String> _pathFilterProblems(YamlMap triggers) => [
+/// The pull request types GitHub runs on by default: a restriction that leaves one out gives later pushes to a pull
+/// request no run.
+const _defaultTypes = ['opened', 'synchronize', 'reopened'];
+
+/// The entries of a trigger key, which YAML may give as one string or a list.
+Set<String> _listed(Object? value) => {
+  if (value is YamlList) ...value.map((entry) => '$entry') else if (value != null) '$value',
+};
+
+/// The filters of the push and pull request triggers beyond their branches: a path filter, a restriction of the pull
+/// request types, an ignored or a negated branch. With one, a pull request or push that it leaves out never runs
+/// ci.yml, and a check required for merging (format) waits for it forever.
+List<String> _filterProblems(YamlMap triggers) => [
   for (final event in ['pull_request', 'push'])
-    for (final key in ['paths', 'paths-ignore'])
-      if (triggers[event] case final YamlMap on when on.containsKey(key)) '$event has $key',
+    if (triggers[event] case final YamlMap on) ...[
+      for (final key in ['paths', 'paths-ignore', 'branches-ignore'])
+        if (on.containsKey(key)) '$event has $key',
+      if (on.containsKey('types') && !_listed(on['types']).containsAll(_defaultTypes))
+        '$event has types without ${_defaultTypes.where((type) => !_listed(on['types']).contains(type)).join(', ')}',
+      for (final branch in _listed(on['branches']))
+        if (branch.startsWith('!')) '$event excludes the branch $branch',
+    ],
 ];
 
 void main() {
@@ -47,8 +63,29 @@ void main() {
     expect(releaseLine, isNot(contains('&&')));
   });
 
-  test('push and pull request triggers have no path filter, so a required check always gets a result', () {
-    expect(_pathFilterProblems(_triggers()), isEmpty);
+  test(
+    'push and pull request triggers have no filter beyond their branches, so a required check always gets a result',
+    () {
+      expect(_filterProblems(_triggers()), isEmpty);
+    },
+  );
+
+  test('a restriction of the pull request types, an ignored or negated branch is a problem', () {
+    final triggers =
+        loadYaml('''
+pull_request:
+  branches: [dev]
+  types: [opened]
+push:
+  branches: [master, '!dev']
+  branches-ignore: ['release/**']
+''')
+            as YamlMap;
+    expect(_filterProblems(triggers), [
+      'pull_request has types without synchronize, reopened',
+      'push has branches-ignore',
+      'push excludes the branch !dev',
+    ]);
   });
 
   test('a path filter of either trigger is a problem', () {
@@ -62,6 +99,6 @@ push:
   paths-ignore: ['**.md']
 ''')
             as YamlMap;
-    expect(_pathFilterProblems(triggers), ['pull_request has paths', 'push has paths-ignore']);
+    expect(_filterProblems(triggers), ['pull_request has paths', 'push has paths-ignore']);
   });
 }
