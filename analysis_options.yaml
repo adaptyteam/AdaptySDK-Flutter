@@ -1,10 +1,8 @@
+formatter:
+  page_width: 120
+
 analyzer:
   exclude:
     - build/**
     - android/**
     - ios/**
-  # ... other analyzer settings ...
-
-dart_code_metrics:
-  rules:
-  line_length: 120
