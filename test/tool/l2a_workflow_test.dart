@@ -688,6 +688,16 @@ void main() {
         expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
         expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
         expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 1s without a result'));
+        expect('${result.stderr}', isEmpty);
+      });
+
+      test('kills what is left of a command that ignores TERM once the grace has passed', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step("trap '' TERM; sleep 60 & echo \$! > ${pid.path}; wait");
+
+        expect(result.exitCode, 124);
+        final child = pid.readAsStringSync().trim();
+        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
       });
 
       test('names the step and prints the end of its log into the output of the run', () async {
@@ -701,23 +711,38 @@ void main() {
         expect(out, matches(RegExp(r'line 60\nslow: rc=124, 1 attempts, \d+s\n$')));
       });
 
-      test('is stopped with the processes it started when the run script is stopped', () async {
-        final pid = File('${dir.path}/pid');
-        final script = await Process.start('bash', [
-          '-c',
-          '. $_common; l2a_init ios local ${dir.path}/out > /dev/null; trap l2a_stop_step EXIT; '
-              "trap 'exit 130' INT TERM; "
-              'L2A_STEP_LIMIT=60 l2a_step slow probe 1 bash -c ${_quote('sleep 60 & echo \$! > ${pid.path}; wait')}',
-        ]);
-        for (var i = 0; i < 100 && (!pid.existsSync() || pid.readAsStringSync().trim().isEmpty); i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-        }
-        final child = pid.readAsStringSync().trim();
-        script.kill();
-        expect(await script.exitCode.timeout(const Duration(seconds: 10)), 130);
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
-      });
+      // The EXIT trap of each run script, as the script defines it: ios_cleanup of ios.sh, l2a_cleanup of common.sh.
+      final traps = {
+        'ios.sh': (
+          name: 'ios_cleanup',
+          define: _codeLines(_iosScript).skipWhile((l) => l != 'ios_cleanup() {').takeWhile((l) => l != '}').join('\n'),
+        ),
+        'android.sh': (name: 'l2a_cleanup', define: ''),
+      };
+      for (final MapEntry(key: script, value: (:name, :define)) in traps.entries) {
+        test('is stopped, also when it ignores TERM, by the exit trap of $script when the script is stopped', () async {
+          expect(_codeLines('tool/l2a/ci/$script'), contains('trap $name EXIT'));
+          final pid = File('${dir.path}/pid');
+          final command = "trap '' TERM; sleep 60 & echo \$! > ${pid.path}; wait";
+          final run = await Process.start(
+            'bash',
+            [
+              '-c',
+              '. $_common; ${define.isEmpty ? '' : '$define\n}\n'}l2a_init ios local ${dir.path}/out > /dev/null; '
+                  "trap $name EXIT; trap 'exit 130' INT TERM; "
+                  'L2A_STEP_LIMIT=60 l2a_step slow probe 1 bash -c ${_quote(command)}',
+            ],
+            environment: {'L2A_EXIT_GRACE': '1'},
+          );
+          for (var i = 0; i < 100 && (!pid.existsSync() || pid.readAsStringSync().trim().isEmpty); i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+          }
+          final child = pid.readAsStringSync().trim();
+          run.kill();
+          expect(await run.exitCode.timeout(const Duration(seconds: 15)), 130);
+          expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
+        });
+      }
 
       test('keeps the exit code and the output of a command that ends in time', () async {
         final result = await step('echo done; exit 3', limit: 30);

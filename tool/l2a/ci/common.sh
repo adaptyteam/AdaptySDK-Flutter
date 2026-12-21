@@ -103,43 +103,58 @@ l2a_step() {
 
 # l2a_run_limited <seconds> <log> <command...>: runs the command from the repository root in the background with its
 # output appended to <log>, and returns its exit code. When it is still running after <seconds>, stops it and every
-# process it started: TERM, then KILL after $L2A_STOP_GRACE (10) seconds to what is left; sets L2A_STEP_STOPPED.
+# process it started (l2a_kill_tree, with a grace of $L2A_STOP_GRACE, 10, seconds) and sets L2A_STEP_STOPPED.
 # Background and sleep, so that it needs no timeout command (macOS has none).
 l2a_run_limited() {
-  local limit=$1 log=$2 start=$SECONDS pids i
+  local limit=$1 log=$2 rc
   shift 2
   (cd "$L2A_ROOT" && "$@") >> "$log" 2>&1 &
   L2A_STEP_PID=$!
-  while kill -0 "$L2A_STEP_PID" 2> /dev/null; do
-    if [ $((SECONDS - start)) -ge "$limit" ]; then
-      L2A_STEP_STOPPED=1
-      pids=$(l2a_process_tree "$L2A_STEP_PID")
-      # shellcheck disable=SC2086 # one pid per word
-      kill -TERM $pids 2> /dev/null
-      i=0
-      # shellcheck disable=SC2086
-      while kill -0 $pids 2> /dev/null && [ $i -lt "${L2A_STOP_GRACE:-10}" ]; do
-        sleep 1
-        i=$((i + 1))
-      done
-      # shellcheck disable=SC2086
-      kill -KILL $pids 2> /dev/null
-      break
-    fi
-    sleep 1
-  done
-  wait "$L2A_STEP_PID" 2> /dev/null
-  local rc=$?
+  # Without the output of the shell here: it reports a stopped command as "Terminated" with a line of this file.
+  l2a_wait_limited "$limit" 2> /dev/null
+  rc=$?
   L2A_STEP_PID=""
   return $rc
 }
 
-# l2a_stop_step: stops a step with a time limit that is still running, with every process it started: for the EXIT
-# trap of a run script, since an interrupt of the script does not stop a command in the background.
+# l2a_wait_limited <seconds>: waits for the command of l2a_run_limited and returns its exit code, stopping it at the
+# limit.
+l2a_wait_limited() {
+  local start=$SECONDS
+  while kill -0 "$L2A_STEP_PID"; do
+    if [ $((SECONDS - start)) -ge "$1" ]; then
+      L2A_STEP_STOPPED=1
+      l2a_kill_tree "$L2A_STEP_PID" "${L2A_STOP_GRACE:-10}"
+      break
+    fi
+    sleep 1
+  done
+  wait "$L2A_STEP_PID"
+}
+
+# l2a_kill_tree <pid> <seconds>: stops the process and every process it started, and theirs: TERM, then KILL to
+# what is still running after <seconds>.
+l2a_kill_tree() {
+  local pids i=0
+  pids=$(l2a_process_tree "$1")
+  # shellcheck disable=SC2086 # one pid per word
+  kill -TERM $pids 2> /dev/null
+  # shellcheck disable=SC2086
+  while kill -0 $pids 2> /dev/null && [ $i -lt "$2" ]; do
+    sleep 1
+    i=$((i + 1))
+  done
+  # shellcheck disable=SC2086
+  kill -KILL $pids 2> /dev/null
+  return 0
+}
+
+# l2a_stop_step: stops a step with a time limit that is still running, with every process it started, as the limit
+# does but with a grace of $L2A_EXIT_GRACE (3) seconds: for the EXIT trap of a run script, since an interrupt of the
+# script does not stop a command in the background.
 l2a_stop_step() {
   [ -n "${L2A_STEP_PID:-}" ] || return 0
-  # shellcheck disable=SC2046 # one pid per word
-  kill -TERM $(l2a_process_tree "$L2A_STEP_PID") 2> /dev/null
+  l2a_kill_tree "$L2A_STEP_PID" "${L2A_EXIT_GRACE:-3}" 2> /dev/null
   L2A_STEP_PID=""
 }
 
