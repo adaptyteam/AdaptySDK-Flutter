@@ -476,8 +476,9 @@ jobs:
             exit 0
           fi
           if [ -z "$number" ]; then
-            # The label only marks the issue; without it the issue is still made, and the error of gh shows why.
-            gh label create ci-nightly --color B60205 --description 'The nightly l2a run on dev fails' ||
+            # The label only marks the issue; without it the issue is still made, and the error of gh shows why. --force
+            # also updates a label that exists, which is no failure.
+            gh label create ci-nightly --color B60205 --description 'The nightly l2a run on dev fails' --force ||
               echo '::warning::could not create the label ci-nightly'
             gh issue create --title "$title" --label ci-nightly --body "The nightly run failed: $RUN_URL" ||
               gh issue create --title "$title" --body "The nightly run failed: $RUN_URL"

@@ -198,7 +198,12 @@ void main() {
       group('keeps one issue', () {
         /// The step, run as Actions runs `shell: bash`, with a fake gh that logs its calls, lists [issues] (number,
         /// title, state) through the --jq it is given, and fails each call whose arguments match [fail].
-        Future<(int, List<String>)> report(String gate, List<(int, String, String)> issues, {String? fail}) async {
+        Future<(int, List<String>, String)> report(
+          String gate,
+          List<(int, String, String)> issues, {
+          String? fail,
+          bool labelExists = false,
+        }) async {
           final dir = Directory.systemTemp.createTempSync('l2a_nightly_');
           addTearDown(() => dir.deleteSync(recursive: true));
           final log = File('${dir.path}/log')..writeAsStringSync('');
@@ -213,6 +218,11 @@ void main() {
 line=$(IFS=$'\t'; printf '%s' "$*")
 printf '%s\n' "$line" >> "$FAKE_LOG"
 if [ -n "$FAKE_FAIL" ] && printf '%s' "$line" | grep -qE -- "$FAKE_FAIL"; then exit 1; fi
+# As gh does: creating a label that exists fails unless --force updates it.
+if [ "$1 $2" = 'label create' ] && [ -n "$FAKE_LABEL_EXISTS" ] && [[ " $* " != *' --force '* ]]; then
+  echo "label with name \"$3\" already exists; use \`--force\` to update its color and description" >&2
+  exit 1
+fi
 if [ "$1 $2" = 'issue list' ]; then
   while [ $# -gt 0 ]; do
     if [ "$1" = --jq ]; then expression=$2; fi
@@ -232,6 +242,7 @@ fi
               'FAKE_LOG': log.path,
               'FAKE_ISSUES': list.path,
               'FAKE_FAIL': ?fail,
+              if (labelExists) 'FAKE_LABEL_EXISTS': '1',
             },
           );
           final calls = log.readAsLinesSync();
@@ -241,7 +252,7 @@ fi
             expect(args[args.indexOf('--search') + 1], 'in:title "$title"', reason: call);
             expect(args, isNot(contains('--label')), reason: call);
           }
-          return (result.exitCode, calls.where((c) => !c.startsWith('issue\tlist\t')).toList());
+          return (result.exitCode, calls.where((c) => !c.startsWith('issue\tlist\t')).toList(), '${result.stdout}');
         }
 
         String call(List<String> args) => args.join('\t');
@@ -259,13 +270,13 @@ fi
         final label = startsWith(call(['label', 'create', 'ci-nightly']));
 
         test('a red run with no issue creates it with its label', () async {
-          final (code, calls) = await report('failure', []);
+          final (code, calls, _) = await report('failure', []);
           expect(code, 0);
           expect(calls, [label, create]);
         });
 
         test('a red run reopens the closed issue, with or without its label, and comments', () async {
-          final (code, calls) = await report('failure', [(7, title, 'CLOSED')]);
+          final (code, calls, _) = await report('failure', [(7, title, 'CLOSED')]);
           expect(code, 0);
           expect(calls, [
             call(['issue', 'reopen', '7']),
@@ -274,7 +285,7 @@ fi
         });
 
         test('a red run comments on the open issue', () async {
-          final (code, calls) = await report('failure', [(7, title, 'OPEN')]);
+          final (code, calls, _) = await report('failure', [(7, title, 'OPEN')]);
           expect(code, 0);
           expect(calls, [
             call(['issue', 'comment', '7', '--body', 'Still failing: $runUrl']),
@@ -282,29 +293,37 @@ fi
         });
 
         test('a red run keeps to the oldest issue when there are two', () async {
-          final (_, calls) = await report('failure', [(12, title, 'OPEN'), (7, title, 'CLOSED')]);
+          final (_, calls, _) = await report('failure', [(12, title, 'OPEN'), (7, title, 'CLOSED')]);
           expect(calls.first, call(['issue', 'reopen', '7']));
         });
 
         test('a red run creates the issue when only another title contains its title', () async {
-          final (_, calls) = await report('failure', [(7, '$title (old)', 'OPEN')]);
+          final (_, calls, _) = await report('failure', [(7, '$title (old)', 'OPEN')]);
           expect(calls, [label, create]);
         });
 
         test('a red run creates the issue without its label when the label cannot be set', () async {
-          final (code, calls) = await report('failure', [], fail: 'issue\tcreate.*--label');
+          final (code, calls, _) = await report('failure', [], fail: 'issue\tcreate.*--label');
           expect(code, 0);
           expect(calls, [label, create, createBare]);
         });
 
         test('a red run still creates the issue when the label cannot be created', () async {
-          final (code, calls) = await report('failure', [], fail: '^label\tcreate');
+          final (code, calls, out) = await report('failure', [], fail: '^label\tcreate');
           expect(code, 0);
           expect(calls, [label, create]);
+          expect(out, contains('::warning::could not create the label ci-nightly'));
+        });
+
+        test('a red run warns of nothing when the label exists already', () async {
+          final (code, calls, out) = await report('failure', [], labelExists: true);
+          expect(code, 0);
+          expect(calls, [label, create]);
+          expect(out, isNot(contains('::warning::')));
         });
 
         test('a green run comments on the open issue and closes it', () async {
-          final (code, calls) = await report('success', [(7, title, 'OPEN')]);
+          final (code, calls, _) = await report('success', [(7, title, 'OPEN')]);
           expect(code, 0);
           expect(calls, [
             call(['issue', 'close', '7', '--comment', 'Green again: $runUrl']),
@@ -316,14 +335,14 @@ fi
             [(7, title, 'CLOSED')],
             <(int, String, String)>[],
           ]) {
-            final (code, calls) = await report('success', issues);
+            final (code, calls, _) = await report('success', issues);
             expect(code, 0);
             expect(calls, isEmpty);
           }
         });
 
         test('a run that cannot list the issues fails and creates none', () async {
-          final (code, calls) = await report('failure', [], fail: '^issue\tlist');
+          final (code, calls, _) = await report('failure', [], fail: '^issue\tlist');
           expect(code, isNot(0));
           expect(calls, isEmpty);
         });
