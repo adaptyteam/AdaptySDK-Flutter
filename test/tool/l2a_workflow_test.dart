@@ -870,6 +870,13 @@ void main() {
         expect(await startLost([_ddsLost], guard: _guardRejected.replaceAll('IPv4', 'IPv6')), isNull);
       });
 
+      test('not when the run was stopped at its time limit, which leaves no time for a second run', () async {
+        for (final run in [_ddsLost, _logReaderStopped, _noDevice]) {
+          expect(await startLost(['$run\n# stopped after 1000s without a result']), isNull, reason: run);
+        }
+        expect(await startLost(['$_ddsLost\n# stopped after 1000s without a result', _ddsLost]), isNotNull);
+      });
+
       test('not when a test of the file ran, whatever adb printed', () async {
         expect(await startLost([_testFailedThenOffline]), isNull);
         expect(await startLost(['$_ddsLost\nL2A_VIEW {"id":"flow_platform_view/default"}']), isNull);

@@ -298,14 +298,15 @@ L2A_APP_CRASH='FATAL EXCEPTION|Fatal signal'
 # run of a test in its log (the output after the last header of l2a_step) did not start because adb lost the device:
 # its file failed to load or flutter found no device, so that no test of it ran; a line of L2A_LOST_DEVICE is there;
 # no line of a test body is (an L2A_ line, a passed test); the guard saw no packet the app sent off the device; and
-# the native log of the run shows no crash of the app (L2A_APP_CRASH), which flutter reports the same way. Anything
-# else, a test that failed, a file that did not compile, a packet that left the device, a crash, is the result of
-# the run.
+# the native log of the run shows no crash of the app (L2A_APP_CRASH), which flutter reports the same way; and the run
+# was not stopped at its time limit (l2a_step), which leaves the job no time for a second run. Anything else, a test
+# that failed, a file that did not compile, a packet that left the device, a crash, a hang, is the result of the run.
 l2a_start_lost() {
   local run marker
   [ -f "$1" ] || return 1
   grep -qE "$L2A_APP_CRASH" "$3" 2> /dev/null && return 1
   run=$(awk 'index($0, "# command (repository ") == 1 { run = "" } { run = run $0 "\n" } END { printf "%s", run }' "$1")
+  printf '%s\n' "$run" | grep -q '^# stopped after ' && return 1
   printf '%s\n' "$run" | grep -qE 'Failed to load "|No supported devices found' || return 1
   printf '%s\n' "$run" | grep -qE 'L2A_[A-Z_]+ \{|✅|^[0-9]+:[0-9]+ \+[1-9]' && return 1
   grep -qE '(^|[^0-9])[1-9][0-9]* IPv[46] packets rejected' "$2" 2> /dev/null && return 1
