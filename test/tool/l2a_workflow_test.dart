@@ -364,38 +364,73 @@ void main() {
       });
 
       group('the check that the tests ran', () {
-        // The step, run where the job runs it, with an xcrun that prints [summary] as the result of the tests.
-        Future<int> check(Map<String, Object> summary) async {
+        const tests = 'example/ios/RunnerTests/RunnerTests.swift';
+
+        // The step, run where the job runs it, with an xcrun that prints [summary] as the result of the tests. With
+        // [swift], it runs in a folder whose RunnerTests.swift holds that text instead of the one of the example.
+        Future<ProcessResult> check(Map<String, Object> summary, {String? swift}) async {
           final step = _steps(job).singleWhere((s) => '${s['run']}'.contains('xcresulttool'));
           final bin = Directory.systemTemp.createTempSync('l2a_xcrun_');
           addTearDown(() => bin.deleteSync(recursive: true));
           final xcrun = File('${bin.path}/xcrun')
             ..writeAsStringSync("#!/bin/bash\ncat <<'JSON'\n${jsonEncode(summary)}\nJSON\n");
           Process.runSync('chmod', ['+x', xcrun.path]);
-          final result = await Process.run(
+          if (swift != null) {
+            File('${bin.path}/$tests')
+              ..createSync(recursive: true)
+              ..writeAsStringSync(swift);
+          }
+          return Process.run(
             'bash',
             ['-eo', 'pipefail', '-c', step['run'] as String],
+            workingDirectory: swift == null ? null : bin.path,
             environment: {'PATH': '${bin.path}:${Platform.environment['PATH']}', 'RUNNER_TEMP': bin.path},
           );
-          return result.exitCode;
         }
 
-        Map<String, Object> summary({int passed = 2, int failed = 0, int skipped = 0}) => {
-          'totalTestCount': passed + failed + skipped,
-          'passedTests': passed,
+        // The tests of the example, counted as the step counts them, so that adding one doesn't need this test.
+        final expected = RegExp(
+          r'^\s*func test\w*\(\)',
+          multiLine: true,
+        ).allMatches(File(tests).readAsStringSync()).length;
+
+        Map<String, Object> summary({int? passed, int failed = 0, int skipped = 0}) => {
+          'totalTestCount': (passed ?? expected) + failed + skipped,
+          'passedTests': passed ?? expected,
           'failedTests': failed,
           'skippedTests': skipped,
         };
 
+        Matcher failsExpecting(int count) => isA<ProcessResult>()
+            .having((r) => r.exitCode, 'exitCode', 1)
+            .having((r) => '${r.stdout}', 'stdout', contains('::error::expected $count passed XCTests'));
+
         test('passes when every test of RunnerTests.swift passed', () async {
-          expect(await check(summary()), 0);
+          expect(expected, greaterThan(0));
+          expect((await check(summary())).exitCode, 0);
         });
 
         test('fails when no test ran, a test failed or was skipped, or fewer passed than the file has', () async {
-          expect(await check(summary(passed: 0)), isNot(0));
-          expect(await check(summary(passed: 1, failed: 1)), isNot(0));
-          expect(await check(summary(skipped: 1)), isNot(0));
-          expect(await check(summary(passed: 1)), isNot(0));
+          expect(await check(summary(passed: 0)), failsExpecting(expected));
+          expect(await check(summary(passed: expected - 1, failed: 1)), failsExpecting(expected));
+          expect(await check(summary(skipped: 1)), failsExpecting(expected));
+          expect(await check(summary(passed: expected - 1)), failsExpecting(expected));
+        });
+
+        test('counts the tests of the file it reads, without the commented-out ones', () async {
+          const swift = """
+  func testOne() async throws {}
+  func testTwo() throws {}
+  func testThree() {}
+  // func testCommentedOut() {}
+  func helperTest() {}
+""";
+          expect((await check(summary(passed: 3), swift: swift)).exitCode, 0);
+          expect(await check(summary(passed: 2), swift: swift), failsExpecting(3));
+        });
+
+        test('fails when the file has no test, even if the result reports none failed', () async {
+          expect(await check(summary(passed: 0), swift: '// func testCommentedOut() {}\n'), failsExpecting(0));
         });
       });
 
