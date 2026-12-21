@@ -420,7 +420,7 @@ void main() {
           expect(await check(summary(passed: expected - 1)), failsExpecting(expected));
         });
 
-        test('counts the tests of the file it reads, without the commented-out ones', () async {
+        test('counts the tests of the file it reads, not a fixed number', () async {
           const swift = """
   func testOne() async throws {}
   func testTwo() throws {}
@@ -1211,7 +1211,7 @@ void main() {
     /// The timeout of [job], in seconds.
     int jobTimeout(String job) => ((_jobs()[job] as YamlMap)['timeout-minutes'] as int) * 60;
 
-    test('is about three times the longest green run of the test seen on CI', () {
+    test('is about three times the longest green run of the test seen on CI, and at least 5 minutes', () {
       // Longest green runs on CI from 12-09 to 12-20 (steps.tsv of the runs): iOS probe 644 s and views 196 s, with
       // the build of the app for the test; Android probe 327 s, views 44 s and flutter_activity 22 s.
       expect(limit(_iosScript, 'probe'), 1800);
@@ -1222,9 +1222,11 @@ void main() {
     });
 
     test('of the tests of a run together leave the job time for the rest of the run', () {
+      // The rest of a job on CI from 12-09 to 12-20, at most: iOS about 800 s before the tests (setup, device,
+      // pub-get, bundle, packages, build) and 90 s after; Android about 200 s before and after.
       expect(_jobsRunning(_iosScript), ['ios']);
       expect(_jobsRunning(_androidScript), ['android', 'android-flutter-activity']);
-      expect(limit(_iosScript, 'probe') + limit(_iosScript, 'views'), lessThan(jobTimeout('ios') - 600));
+      expect(limit(_iosScript, 'probe') + limit(_iosScript, 'views'), lessThan(jobTimeout('ios') - 900));
       expect(limit(_androidScript, 'probe') + limit(_androidScript, 'views'), lessThan(jobTimeout('android') - 300));
       expect(
         limit(_androidScript, 'probe') + limit(_androidScript, 'flutter_activity'),
