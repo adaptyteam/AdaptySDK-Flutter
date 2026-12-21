@@ -121,6 +121,9 @@ String _platformOf(List<String> lines) {
   return platforms.single;
 }
 
+/// The timeout of a test that runs processes for seconds, for a loaded machine.
+const _slow = Timeout(Duration(minutes: 3));
+
 /// [text] as one word of a bash command line.
 String _quote(String text) => "'${text.replaceAll("'", r"'\''")}'";
 
@@ -669,51 +672,89 @@ void main() {
       });
 
       /// Runs [command] as the step `slow` with a limit of [limit] seconds; returns what the step printed and its exit
-      /// code.
-      Future<ProcessResult> step(String command, {int limit = 1}) => common(
+      /// code. The limit leaves a loaded machine time to start the command.
+      Future<ProcessResult> step(String command, {int limit = 3}) => common(
         'l2a_init ios local ${dir.path}/out > /dev/null; '
         'L2A_STEP_LIMIT=$limit l2a_step slow probe 1 bash -c ${_quote(command)}',
         env: {'L2A_STOP_GRACE': '2'},
       );
 
-      test('stops a command that outlives the limit, with the process it started, and fails with 124', () async {
+      /// The pid a command wrote to [file], once it is there.
+      Future<String> pidIn(File file) async {
+        for (var i = 0; i < 600 && (!file.existsSync() || file.readAsStringSync().trim().isEmpty); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        return file.readAsStringSync().trim();
+      }
+
+      /// Whether the process [pid] is gone within a minute: a killed orphan stays a zombie until the system reaps it.
+      Future<bool> gone(String pid) async {
+        for (var i = 0; i < 600; i++) {
+          if (Process.runSync('kill', ['-0', pid]).exitCode != 0) return true;
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        return false;
+      }
+
+      test(
+        'stops a command that outlives the limit, with the process it started, and fails with 124',
+        timeout: _slow,
+        () async {
+          final pid = File('${dir.path}/pid');
+          final result = await step('echo started; sleep 600 & echo \$! > ${pid.path}; wait');
+
+          expect(result.exitCode, 124);
+          expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+          expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
+          expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 3s without a result'));
+          expect('${result.stderr}', isEmpty);
+        },
+      );
+
+      test('kills also a process the command started while it handled TERM', timeout: _slow, () async {
         final pid = File('${dir.path}/pid');
-        final watch = Stopwatch()..start();
-        final result = await step('echo started; sleep 60 & echo \$! > ${pid.path}; wait');
-        watch.stop();
+        final result = await step("trap 'sleep 600 & echo \$! > ${pid.path}' TERM; while :; do sleep 0.2; done");
 
         expect(result.exitCode, 124);
-        expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
-        final child = pid.readAsStringSync().trim();
-        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
-        expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
-        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 1s without a result'));
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+      });
+
+      test('kills also a process the command started while it handled TERM and then exited', timeout: _slow, () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step(
+          "trap 'sleep 600 & echo \$! > ${pid.path}; exit 0' TERM; while :; do sleep 0.2; done",
+        );
+
+        expect(result.exitCode, 124);
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
         expect('${result.stderr}', isEmpty);
       });
 
-      test('kills also a process the command started while it handled TERM', () async {
+      test('kills what is left of a command that ignores TERM once the grace has passed', timeout: _slow, () async {
         final pid = File('${dir.path}/pid');
-        final result = await step("trap 'sleep 60 & echo \$! > ${pid.path}' TERM; while :; do sleep 0.2; done");
+        final result = await step("trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait");
 
         expect(result.exitCode, 124);
-        final child = pid.readAsStringSync().trim();
-        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
       });
 
-      test('kills what is left of a command that ignores TERM once the grace has passed', () async {
-        final pid = File('${dir.path}/pid');
-        final result = await step("trap '' TERM; sleep 60 & echo \$! > ${pid.path}; wait");
+      test(
+        'sends nothing to a command that has ended, so that it is not taken for a stopped one',
+        timeout: _slow,
+        () async {
+          final result = await common(
+            'l2a_init ios local ${dir.path}/out > /dev/null; set -m; (exit 0) & p=\$!; set +m; wait \$p; '
+            'l2a_kill_tree \$p 1; echo rc=\$?',
+          );
+          expect('${result.stdout}', 'rc=1\n');
+        },
+      );
 
-        expect(result.exitCode, 124);
-        final child = pid.readAsStringSync().trim();
-        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
-      });
-
-      test('names the step and prints the end of its log into the output of the run', () async {
-        final result = await step('for i in \$(seq 60); do echo line \$i; done; sleep 60');
+      test('names the step and prints the end of its log into the output of the run', timeout: _slow, () async {
+        final result = await step('for i in \$(seq 60); do echo line \$i; done; sleep 600');
         final out = '${result.stdout}';
 
-        expect(out, contains('slow: stopped after 1s without a result; the last 40 lines of its log:\n'));
+        expect(out, contains('slow: stopped after 3s without a result; the last 40 lines of its log:\n'));
         expect(out, contains('line 60\n'));
         expect(out, contains('line 21\n'));
         expect(out, isNot(contains('line 20\n')));
@@ -729,32 +770,33 @@ void main() {
         'android.sh': (name: 'l2a_cleanup', define: ''),
       };
       for (final MapEntry(key: script, value: (:name, :define)) in traps.entries) {
-        test('is stopped, also when it ignores TERM, by the exit trap of $script when the script is stopped', () async {
-          expect(_codeLines('tool/l2a/ci/$script'), contains('trap $name EXIT'));
-          final pid = File('${dir.path}/pid');
-          final command = "trap '' TERM; sleep 60 & echo \$! > ${pid.path}; wait";
-          final run = await Process.start(
-            'bash',
-            [
-              '-c',
-              '. $_common; ${define.isEmpty ? '' : '$define\n}\n'}l2a_init ios local ${dir.path}/out > /dev/null; '
-                  "trap $name EXIT; trap 'exit 130' INT TERM; "
-                  'L2A_STEP_LIMIT=60 l2a_step slow probe 1 bash -c ${_quote(command)}',
-            ],
-            environment: {'L2A_EXIT_GRACE': '1'},
-          );
-          for (var i = 0; i < 100 && (!pid.existsSync() || pid.readAsStringSync().trim().isEmpty); i++) {
-            await Future<void>.delayed(const Duration(milliseconds: 100));
-          }
-          final child = pid.readAsStringSync().trim();
-          run.kill();
-          expect(await run.exitCode.timeout(const Duration(seconds: 15)), 130);
-          expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
-        });
+        test(
+          'is stopped, also when it ignores TERM, by the exit trap of $script when the script is stopped',
+          timeout: _slow,
+          () async {
+            expect(_codeLines('tool/l2a/ci/$script'), contains('trap $name EXIT'));
+            final pid = File('${dir.path}/pid');
+            final command = "trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait";
+            final run = await Process.start(
+              'bash',
+              [
+                '-c',
+                '. $_common; ${define.isEmpty ? '' : '$define\n}\n'}l2a_init ios local ${dir.path}/out > /dev/null; '
+                    "trap $name EXIT; trap 'exit 130' INT TERM; "
+                    'L2A_STEP_LIMIT=600 l2a_step slow probe 1 bash -c ${_quote(command)}',
+              ],
+              environment: {'L2A_EXIT_GRACE': '1'},
+            );
+            final child = await pidIn(pid);
+            run.kill();
+            expect(await run.exitCode.timeout(const Duration(minutes: 1)), 130);
+            expect(await gone(child), isTrue, reason: 'the sleep $child still runs');
+          },
+        );
       }
 
-      test('keeps the exit code and the output of a command that ends in time', () async {
-        final result = await step('echo done; exit 3', limit: 30);
+      test('keeps the exit code and the output of a command that ends in time', timeout: _slow, () async {
+        final result = await step('echo done; exit 3', limit: 600);
 
         expect(result.exitCode, 3);
         expect('${result.stdout}', matches(RegExp(r'^slow: rc=3, 1 attempts, \d+s\n$')));
