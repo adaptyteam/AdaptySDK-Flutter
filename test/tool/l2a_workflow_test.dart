@@ -725,6 +725,13 @@ void main() {
         expect('${result.stderr}', isEmpty);
       });
 
+      test('gives a command that handles TERM the grace to clean up before KILL', () async {
+        final result = await step("trap 'sleep 1; echo cleaned up; exit 0' TERM; while :; do sleep 0.2; done");
+
+        expect(result.exitCode, 124);
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('cleaned up\n'));
+      });
+
       test('kills what is left of a command that ignores TERM once the grace has passed', () async {
         final pid = File('${dir.path}/pid');
         final result = await step("trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait");
