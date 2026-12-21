@@ -58,7 +58,7 @@ l2a_info() {
 # l2a_step <name> <infra|probe> <attempts> <command...>: runs the command from the repository root up to
 # <attempts> times, appends its output to <name>.log under a header, and records the step. Returns its exit code.
 # With L2A_STEP_LIMIT set to a number of seconds (L2A_STEP_LIMIT=<seconds> l2a_step ...), an attempt that has not
-# ended by then is stopped with every process it started (l2a_run_limited), and the step fails with 124 and prints its
+# ended by then is stopped with its process group (l2a_run_limited), and the step fails with 124 and prints its
 # name and the end of its log (without the "# " lines of the step), so that a hang shows in the output of the run
 # instead of running into the timeout of the job. A command that has ended when the limit comes keeps its own exit
 # code.
@@ -107,7 +107,7 @@ l2a_step() {
 # l2a_run_limited <seconds> <log> <command...>: runs the command from the repository root in the background, in a
 # process group of its own (job control on for that start; stdin from /dev/null, which job control no longer sets),
 # with its output appended to <log>, and returns its exit code. When it is still running after <seconds>, stops its
-# group and every process it started (l2a_kill_tree, with a grace of $L2A_STOP_GRACE, 10, seconds) and sets
+# group (l2a_kill_group, with a grace of $L2A_STOP_GRACE, 10, seconds) and sets
 # L2A_STEP_STOPPED. Background and sleep, so that it needs no timeout command (macOS has none).
 l2a_run_limited() {
   local limit=$1 log=$2 rc
@@ -128,7 +128,7 @@ l2a_wait_limited() {
   local start=$SECONDS
   while kill -0 "$L2A_STEP_PID"; do
     if [ $((SECONDS - start)) -ge "$1" ]; then
-      l2a_kill_tree "$L2A_STEP_PID" "${L2A_STOP_GRACE:-10}" && L2A_STEP_STOPPED=1
+      l2a_kill_group "$L2A_STEP_PID" "${L2A_STOP_GRACE:-10}" && L2A_STEP_STOPPED=1
       break
     fi
     sleep 1
@@ -136,51 +136,33 @@ l2a_wait_limited() {
   wait "$L2A_STEP_PID"
 }
 
-# l2a_kill_tree <pid> <seconds>: stops the process group of <pid> (started by l2a_run_limited, whose pid is its id)
-# and every process <pid> started, and theirs, also one that left the group: TERM, then KILL to what is still running
-# after <seconds>, the processes read again first, so that what they started while handling TERM goes too. Fails, and
-# sends nothing more, when nothing was left to stop: the command had ended. Without a group of its own (job control
-# unavailable), <pid> and the processes it started are stopped all the same.
-l2a_kill_tree() {
-  local pids pid more="" i=0
-  # The group first, before the processes are read: a command that ends right now is not taken for a stopped one.
-  if ! kill -TERM -- "-$1" 2> /dev/null; then
-    kill -0 "$1" 2> /dev/null || return 1
+# l2a_kill_group <pid> <seconds>: stops the process group of <pid> (started by l2a_run_limited, whose pid is its id):
+# TERM, then KILL to what is still running in it after <seconds>. A process that left the group is not reached. Fails,
+# and sends nothing more, when nothing of the group was left to stop: the command had ended. Without a group of its
+# own (job control unavailable), <pid> alone is stopped.
+l2a_kill_group() {
+  local target=-$1 i=0
+  # A command that ends right now is not taken for a stopped one: TERM fails when nothing of it is left.
+  if ! kill -TERM -- "$target" 2> /dev/null; then
+    kill -TERM "$1" 2> /dev/null || return 1
+    target=$1
   fi
-  pids=$(l2a_process_tree "$1")
-  # shellcheck disable=SC2086 # one pid per word
-  kill -TERM $pids 2> /dev/null
-  # shellcheck disable=SC2086
-  while { kill -0 -- "-$1" || kill -0 $pids; } 2> /dev/null && [ $i -lt "$2" ]; do
+  while kill -0 -- "$target" 2> /dev/null && [ $i -lt "$2" ]; do
     sleep 1
     i=$((i + 1))
   done
-  for pid in $pids; do
-    more="$more $(l2a_process_tree "$pid")"
-  done
-  kill -KILL -- "-$1" 2> /dev/null
-  # shellcheck disable=SC2086
-  kill -KILL $pids $more 2> /dev/null
+  kill -KILL -- "$target" 2> /dev/null
   return 0
 }
 
-# l2a_stop_step: stops a step with a time limit that is still running, with every process it started, as the limit
+# l2a_stop_step: stops a step with a time limit that is still running, with its process group, as the limit
 # does but with a grace of $L2A_EXIT_GRACE (3) seconds: for the EXIT trap of a run script, since an interrupt of the
 # script does not stop a command in the background.
 l2a_stop_step() {
   [ -n "${L2A_STEP_PID:-}" ] || return 0
-  l2a_kill_tree "$L2A_STEP_PID" "${L2A_EXIT_GRACE:-3}" 2> /dev/null
+  l2a_kill_group "$L2A_STEP_PID" "${L2A_EXIT_GRACE:-3}" 2> /dev/null
   L2A_STEP_PID=""
   return 0
-}
-
-# l2a_process_tree <pid>: the pid and the pids of all the processes it started, and theirs, one per line.
-l2a_process_tree() {
-  local child
-  echo "$1"
-  for child in $(pgrep -P "$1"); do
-    l2a_process_tree "$child"
-  done
 }
 
 # l2a_onboarding_views <platform> <output of bundle_cases.dart>: the number of onboarding views of the platform in

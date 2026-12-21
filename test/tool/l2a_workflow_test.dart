@@ -736,7 +736,7 @@ void main() {
       test('sends nothing to a command that has ended, so that it is not taken for a stopped one', () async {
         final result = await common(
           'l2a_init ios local ${dir.path}/out > /dev/null; set -m; (exit 0) & p=\$!; set +m; wait \$p; '
-          'l2a_kill_tree \$p 1; echo rc=\$?',
+          'l2a_kill_group \$p 1; echo rc=\$?',
         );
         expect('${result.stdout}', 'rc=1\n');
       });
