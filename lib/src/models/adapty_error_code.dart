@@ -113,7 +113,8 @@ class AdaptyErrorCode {
   static const int receiveRestoredTransactionsFailed = 1011;
 
   /// iOS only. StoreKit couldn't return the subscription status needed to check whether the user can take a
-  /// win-back offer of a product.
+  /// win-back offer of a product. On iOS 18 and later, `Adapty().getPaywallProducts()` fails with it for a paywall with
+  /// such an offer.
   static const int fetchSubscriptionStatusFailed = 1020;
 
   /// iOS only. A transaction had no identifier. The SDK doesn't return this code to Flutter.

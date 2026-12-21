@@ -79,7 +79,8 @@ class AdaptyUIFlowPlatformView extends StatefulWidget {
 
   /// How long the SDK waits for the view configuration of the flow before it loads it another way, 5 seconds by
   /// default; less than 1 second counts as 1. It isn't a limit on the whole load: after that time the flow can still
-  /// appear. Except for test users, a configuration cached on the device is used without waiting.
+  /// appear. Except for test users, a configuration the SDK already has on the device, saved from an earlier load or
+  /// found in the fallback file, is used without waiting.
   ///
   /// Like every other creation parameter of this widget, it is read once when the native view is created. Changing
   /// it on a mounted widget has no effect — rebuild the widget under a different [Key] to use another value.
