@@ -1,7 +1,7 @@
 # The native probe: the plugins of both platforms answer the requests of the contract on a simulator and an
-# emulator before activation (tool/l2a/ci/). l2a-gate is the one check to require: it is green when the change
-# filter ran and every job passed or was skipped. Third-party actions are fixed to the commit of the release tag
-# named next to them.
+# emulator before activation (tool/l2a/ci/). l2a-gate sums the workflow up in one check: it is green when the change
+# filter ran and every job passed or was skipped. No branch requires it; the check meant to be required is format of
+# ci.yml. Third-party actions are fixed to the commit of the release tag named next to them.
 name: l2a
 
 on:
