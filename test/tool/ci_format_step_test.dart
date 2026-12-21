@@ -33,6 +33,8 @@ List<String> _formatJobProblems(YamlMap job) {
   if (timeout is! int || timeout <= 0) problems.add('no timeout-minutes');
   if (job.containsKey('if')) problems.add('has an if: and could be skipped');
   if (job.containsKey('concurrency')) problems.add('has a concurrency of its own');
+  if (job.containsKey('needs')) problems.add('has needs: and could be skipped');
+  if (job.containsKey('continue-on-error')) problems.add('has continue-on-error and could not fail');
 
   final steps = job['steps'];
   if (steps is! YamlList) return [...problems, 'no steps'];
@@ -48,6 +50,9 @@ List<String> _formatJobProblems(YamlMap job) {
     if (run.contains('dart format')) {
       checkAt = index;
       if (run.trim() != _check) problems.add('the check runs "${run.trim()}", not "$_check"');
+      if (step.containsKey('if')) problems.add('the check step has an if: and could be skipped');
+      if (step.containsKey('continue-on-error'))
+        problems.add('the check step has continue-on-error and could not fail');
       continue;
     }
     for (final line in run.split('\n')) {
@@ -144,6 +149,21 @@ void main() {
 
     test('fails on a concurrency of its own', () {
       expect(_problems(_jobYaml(extra: 'concurrency: format')), ['has a concurrency of its own']);
+    });
+
+    test('fails on needs:, which skips it when the job it needs fails', () {
+      expect(_problems(_jobYaml(extra: 'needs: api')), ['has needs: and could be skipped']);
+    });
+
+    test('fails on continue-on-error of the job', () {
+      expect(_problems(_jobYaml(extra: 'continue-on-error: true')), ['has continue-on-error and could not fail']);
+    });
+
+    test('fails on an if: or continue-on-error of the check step', () {
+      final check = '$_check\n        if: github.event_name == \'push\'';
+      expect(_problems(_jobYaml(check: check)), ['the check step has an if: and could be skipped']);
+      final lenient = '$_check\n        continue-on-error: true';
+      expect(_problems(_jobYaml(check: lenient)), ['the check step has continue-on-error and could not fail']);
     });
   });
 }
