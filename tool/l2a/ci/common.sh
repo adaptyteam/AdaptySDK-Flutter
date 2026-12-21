@@ -133,9 +133,9 @@ l2a_wait_limited() {
 }
 
 # l2a_kill_tree <pid> <seconds>: stops the process and every process it started, and theirs: TERM, then KILL to
-# what is still running after <seconds>.
+# what is still running after <seconds>, read again first, so that what they started while handling TERM goes too.
 l2a_kill_tree() {
-  local pids i=0
+  local pids pid more="" i=0
   pids=$(l2a_process_tree "$1")
   # shellcheck disable=SC2086 # one pid per word
   kill -TERM $pids 2> /dev/null
@@ -144,8 +144,11 @@ l2a_kill_tree() {
     sleep 1
     i=$((i + 1))
   done
+  for pid in $pids; do
+    more="$more $(l2a_process_tree "$pid")"
+  done
   # shellcheck disable=SC2086
-  kill -KILL $pids 2> /dev/null
+  kill -KILL $pids $more 2> /dev/null
   return 0
 }
 

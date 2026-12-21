@@ -691,6 +691,15 @@ void main() {
         expect('${result.stderr}', isEmpty);
       });
 
+      test('kills also a process the command started while it handled TERM', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step("trap 'sleep 60 & echo \$! > ${pid.path}' TERM; while :; do sleep 0.2; done");
+
+        expect(result.exitCode, 124);
+        final child = pid.readAsStringSync().trim();
+        expect(Process.runSync('kill', ['-0', child]).exitCode, isNot(0), reason: 'the sleep $child still runs');
+      });
+
       test('kills what is left of a command that ignores TERM once the grace has passed', () async {
         final pid = File('${dir.path}/pid');
         final result = await step("trap '' TERM; sleep 60 & echo \$! > ${pid.path}; wait");
