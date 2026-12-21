@@ -1,0 +1,7 @@
+# The commits that only reformat code; git blame skips them with --ignore-revs-file (GitHub reads this file itself).
+
+# style: format the Dart code with dart format
+0c1a50927b73662e832e02026b75239b1207d6a4
+
+# docs: wrap the comments longer than 120 characters
+e2e37de1cdba66a2d6b2d409401ba2568ae87895
