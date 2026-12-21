@@ -17,7 +17,8 @@ class AdaptyAccessLevel {
   /// Unique identifier of the access level configured by you in Adapty Dashboard.
   final String id;
 
-  /// `true` if this access level is active. Generally, you can check this property to determine wether a user has an access to premium features.
+  /// `true` if this access level is active. Generally, you can check this property to determine wether a user has an
+  /// access to premium features.
   final bool isActive;
 
   /// An identifier of a product in a store that unlocked this access level.
@@ -34,7 +35,8 @@ class AdaptyAccessLevel {
   /// Time when this access level was activated.
   final DateTime activatedAt;
 
-  /// Time when the access level was renewed. It can be `null` if the purchase was first in chain or it is non-renewing subscription / non-consumable (e.g. lifetime)
+  /// Time when the access level was renewed. It can be `null` if the purchase was first in chain or it is non-renewing
+  /// subscription / non-consumable (e.g. lifetime)
   ///
   /// [Nullable]
   final DateTime? renewedAt;
@@ -47,7 +49,8 @@ class AdaptyAccessLevel {
   /// `true` if this access level is active for a lifetime (no expiration date).
   final bool isLifetime;
 
-  /// A type of an active introductory offer. If the value is not `null`, it means that the offer was applied during the current subscription period.
+  /// A type of an active introductory offer. If the value is not `null`, it means that the offer was applied during the
+  /// current subscription period.
   ///
   /// Possible values:
   /// - `free_trial`
@@ -55,7 +58,8 @@ class AdaptyAccessLevel {
   /// - `pay_up_front`
   final String? activeIntroductoryOfferType;
 
-  ///  A type of an active promotional offer. If the value is not `null`, it means that the offer was applied during the current subscription period.
+  ///  A type of an active promotional offer. If the value is not `null`, it means that the offer was applied during the
+  /// current subscription period.
   ///
   /// Possible values:
   /// - `free_trial`
@@ -87,8 +91,8 @@ class AdaptyAccessLevel {
   /// `true` if this auto-renewable subscription is in the grace period.
   final bool isInGracePeriod;
 
-  /// Time when the auto-renewable subscription was cancelled. Subscription can still be active, it just means that auto-renewal turned off.
-  /// Will be set to `null` if the user reactivates the subscription.
+  /// Time when the auto-renewable subscription was cancelled. Subscription can still be active, it just means that
+  /// auto-renewal turned off. Will be set to `null` if the user reactivates the subscription.
   ///
   /// [Nullable]
   final DateTime? unsubscribedAt;

@@ -80,7 +80,8 @@ abstract class AdaptyUIFlowsEventsObserver {
   /// **Parameters**
   /// - [view]: an [AdaptyUIFlowView] within which the event occurred.
   /// - [product]: an [AdaptyPaywallProduct] of the purchase.
-  /// - [purchaseResult]: an [AdaptyPurchaseResult] object containing the information about successful purchase or it cancellation.
+  /// - [purchaseResult]: an [AdaptyPurchaseResult] object containing the information about successful purchase or it
+  /// cancellation.
   void flowViewDidFinishPurchase(
     AdaptyUIFlowView view,
     AdaptyPaywallProduct product,

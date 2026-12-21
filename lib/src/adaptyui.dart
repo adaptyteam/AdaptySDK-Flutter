@@ -91,7 +91,8 @@ class AdaptyUI {
     AdaptyRuntime.current.ui.eventsProxy.onboardingsEventsObserver = observer;
   }
 
-  /// Right after receiving ``AdaptyFlow``, you can create the corresponding ``AdaptyUIFlowView`` to present it afterwards.
+  /// Right after receiving ``AdaptyFlow``, you can create the corresponding ``AdaptyUIFlowView`` to present it
+  /// afterwards.
   ///
   /// Flows require iOS 16 or later; below that the call fails with
   /// [AdaptyErrorCode.platformNotSupported].
@@ -120,7 +121,8 @@ class AdaptyUI {
   /// wait for them.
   /// - [loadTimeout]: how long the SDK waits for the view configuration of the flow before it loads it another way,
   /// 5 seconds by default; less than 1 second counts as 1.
-  /// - [androidEnableSafeArea]: Android only. If `true`, the flow view applies the safe-area insets as paddings. Has no effect on iOS. Defaults to `true`.
+  /// - [androidEnableSafeArea]: Android only. If `true`, the flow view applies the safe-area insets as paddings. Has no
+  /// effect on iOS. Defaults to `true`.
   /// - [customTags]: the text for each custom tag of the flow, by tag name.
   /// A tag whose name starts with `VC_` shows the balance of a virtual currency of the user, and the text you pass for
   /// it is not used.
@@ -129,7 +131,8 @@ class AdaptyUI {
   /// encoded fails the call with an [AdaptyError] with [AdaptyErrorCode.wrongParam] before anything is sent.
   /// On iOS, a Flutter asset that isn't found also fails the call with [AdaptyErrorCode.wrongParam].
   /// - [productPurchaseParams]: A map that contains purchase parameters for specific products.
-  /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific configuration.
+  /// The key is an [AdaptyProductIdentifier] and the value is [AdaptyPurchaseParameters] containing purchase-specific
+  /// configuration.
   /// - [startPayload]: data for the script of the flow, which reads it from `SDKEnv.startPayload` when the flow
   /// starts. It holds JSON values: `null`, `bool`, finite numbers, `String`, and lists and maps with `String` keys of
   /// these. A payload that can't be encoded fails the call with an [AdaptyError] with

@@ -100,10 +100,10 @@ class Adapty {
     return await _invokeMethod<bool>(NativeMethod.isActivated, (data) => data as bool, null);
   }
 
-  /// Use this method to initialize the plugin after hot restart. Please check isActivated before calling this method. Don't use this method in release builds.
-  /// Until it or [activate] is called, no event of the native side reaches the plugin, for example profile updates,
-  /// promoted purchases, installation details and the events of flows and onboardings, the load errors of embedded
-  /// flow views included.
+  /// Use this method to initialize the plugin after hot restart. Please check isActivated before calling this method.
+  /// Don't use this method in release builds. Until it or [activate] is called, no event of the native side reaches the
+  /// plugin, for example profile updates, promoted purchases, installation details and the events of flows and
+  /// onboardings, the load errors of embedded flow views included.
   void setupAfterHotRestart() {
     AdaptyLogger.write(AdaptyLogLevel.verbose, 'Adapty.setupAfterHotRestart()');
     final rt = AdaptyRuntime.current;
@@ -152,15 +152,18 @@ class Adapty {
     }, null);
   }
 
-  /// The main function for getting a user profile. Allows you to define the level of access, as well as other parameters.
+  /// The main function for getting a user profile. Allows you to define the level of access, as well as other
+  /// parameters.
   ///
   /// The getProfile method provides the most up-to-date result as it always tries to query the API.
-  /// If for some reason (e.g. no internet connection), the Adapty SDK fails to retrieve information from the server, the data from cache will be returned.
-  /// It is also important to note that the Adapty SDK updates AdaptyProfile cache on a regular basis, in order to keep this information as up-to-date as possible.
+  /// If for some reason (e.g. no internet connection), the Adapty SDK fails to retrieve information from the server,
+  /// the data from cache will be returned. It is also important to note that the Adapty SDK updates AdaptyProfile cache
+  /// on a regular basis, in order to keep this information as up-to-date as possible.
   ///
   /// **Returns:**
   /// - the result containing a [AdaptyProfile] object.
-  /// This model contains info about access levels, subscriptions, and non-subscription purchases. Generally, you have to check only access level status to determine whether the user has premium access to the app.
+  /// This model contains info about access levels, subscriptions, and non-subscription purchases. Generally, you have
+  /// to check only access level status to determine whether the user has premium access to the app.
   Future<AdaptyProfile> getProfile() {
     return _invokeMethod<AdaptyProfile>(NativeMethod.getProfile, (data) {
       final profileMap = data as Map<String, dynamic>;
@@ -180,12 +183,15 @@ class Adapty {
   /// Use this method for identifying user with it’s user id in your system.
   ///
   /// If you don’t have a user id on SDK configuration, you can set it later at any time with `.identify()` method.
-  /// The most common cases are after registration/authorization when the user switches from being an anonymous user to an authenticated user.
+  /// The most common cases are after registration/authorization when the user switches from being an anonymous user to
+  /// an authenticated user.
   ///
   /// **Parameters:**
   /// - [customerUserId]: User identifier in your system.
-  /// - [iosAppAccountToken]: iOS App Account Token, a UUID string. On iOS any other value makes [identify] fail with [AdaptyErrorCode.decodingFailed] (2006) and the user is not identified. Android ignores it.
-  /// - [androidObfuscatedAccountId]: The obfuscated account identifier (use for Android), [read more](https://developer.android.com/google/play/billing/developer-payload#attribute).
+  /// - [iosAppAccountToken]: iOS App Account Token, a UUID string. On iOS any other value makes [identify] fail with
+  /// [AdaptyErrorCode.decodingFailed] (2006) and the user is not identified. Android ignores it.
+  /// - [androidObfuscatedAccountId]: The obfuscated account identifier (use for Android),
+  /// [read more](https://developer.android.com/google/play/billing/developer-payload#attribute).
   Future<void> identify(String customerUserId, {String? iosAppAccountToken, String? androidObfuscatedAccountId}) {
     final parameters = AdaptyCustomerIdentity(iosAppAccountToken, androidObfuscatedAccountId);
 
@@ -195,16 +201,19 @@ class Adapty {
     });
   }
 
-  /// This method enables you to retrieve the paywall from the Default Audience without having to wait for the Adapty SDK to send all the user information required for segmentation to the server.
+  /// This method enables you to retrieve the paywall from the Default Audience without having to wait for the Adapty
+  /// SDK to send all the user information required for segmentation to the server.
   ///
   /// **Parameters:**
-  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the placement in the Adapty Dashboard.
+  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the
+  /// placement in the Adapty Dashboard.
   /// - [locale]: has no effect. Starting with 4.0.0 a flow is localized when its view is built,
   /// so pass `preferredLocales` to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
   /// - [fetchPolicy]: the fetch policy of the paywall.
   ///
   /// **Returns:**
-  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload, and several other properties.
+  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload,
+  /// and several other properties.
   Future<AdaptyFlow> getFlowForDefaultAudience({
     required String placementId,
     @Deprecated(
@@ -223,19 +232,23 @@ class Adapty {
   }
 
   /// Adapty allows you remotely configure the products that will be displayed in your app.
-  /// This way you don’t have to hardcode the products and can dynamically change offers or run A/B tests without app releases.
+  /// This way you don’t have to hardcode the products and can dynamically change offers or run A/B tests without app
+  /// releases.
   ///
   /// Read more on the [Adapty Documentation](https://adapty.io/docs/fetch-paywalls-and-products-flutter)
   ///
   /// **Parameters:**
-  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the placement in the Adapty Dashboard.
+  /// - [placementId]: the identifier of the desired placement. This is the value you specified when you created the
+  /// placement in the Adapty Dashboard.
   /// - [locale]: has no effect. Starting with 4.0.0 a flow is localized when its view is built,
   /// so pass `preferredLocales` to `AdaptyUI.createFlowView` or `AdaptyUIFlowPlatformView` instead.
-  /// - [fetchPolicy]: by default SDK will try to load data from server and will return cached data in case of failure. Otherwise use `.returnCacheDataElseLoad` to return cached data if it exists.
+  /// - [fetchPolicy]: by default SDK will try to load data from server and will return cached data in case of failure.
+  /// Otherwise use `.returnCacheDataElseLoad` to return cached data if it exists.
   /// - [loadTimeout]: the timeout for the paywall loading.
   ///
   /// **Returns:**
-  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload, and several other properties.
+  /// - the [AdaptyFlow] object. This model contains the list of the products ids, flow’s identifier, custom payload,
+  /// and several other properties.
   Future<AdaptyFlow> getFlow({
     required String placementId,
     @Deprecated(
@@ -403,8 +416,9 @@ class Adapty {
   /// To restore purchases, you have to call this method.
   ///
   /// **Returns:**
-  /// - A result containing the AdaptyProfile object. This model contains info about access levels, subscriptions, and non-subscription purchases.
-  /// Generally, you have to check only access level status to determine whether the user has premium access to the app.
+  /// - A result containing the AdaptyProfile object. This model contains info about access levels, subscriptions, and
+  /// non-subscription purchases. Generally, you have to check only access level status to determine whether the user
+  /// has premium access to the app.
   Future<AdaptyProfile> restorePurchases() {
     return _invokeMethod<AdaptyProfile>(NativeMethod.restorePurchases, (data) {
       final profileMap = data as Map<String, dynamic>;
@@ -452,8 +466,9 @@ class Adapty {
   ///
   /// Adapty helps you to measure the performance of the paywalls.
   /// We automatically collect all the metrics related to purchases except for paywall views.
-  /// This is because only you know when the flow was shown to a customer. Whenever you show a flow to your user, call .logShowFlow(flow: flow) to log the event, and it will be accumulated in the flow metrics.
-  /// Read more on the [Adapty Documentation](https://adapty.io/docs/present-remote-config-paywalls-flutter)
+  /// This is because only you know when the flow was shown to a customer. Whenever you show a flow to your user, call
+  /// .logShowFlow(flow: flow) to log the event, and it will be accumulated in the flow metrics. Read more on the
+  /// [Adapty Documentation](https://adapty.io/docs/present-remote-config-paywalls-flutter)
   ///
   /// **Parameters:**
   /// - [flow]: An [AdaptyFlow] object.
@@ -462,15 +477,21 @@ class Adapty {
   }
 
   /// In Observer mode, Adapty SDK doesn’t know, where the purchase was made from.
-  /// If you display products using our [Paywalls](https://adapty.io/docs/paywalls) or [A/B Tests](https://adapty.io/docs/ab-tests), you can manually assign variation to the purchase.
-  /// After doing this, you’ll be able to see metrics in Adapty Dashboard.
+  /// If you display products using our [Paywalls](https://adapty.io/docs/paywalls) or
+  /// [A/B Tests](https://adapty.io/docs/ab-tests), you can manually assign variation to the purchase. After doing this,
+  /// you’ll be able to see metrics in Adapty Dashboard.
   ///
   /// On iOS, also pass the signed StoreKit 2 transaction as [appleJwsTransaction] when your
   /// purchase library provides it.
   ///
   /// **Parameters:**
-  /// - [transactionId]: A string identifier of your purchased transaction [SKPaymentTransaction](https://developer.apple.com/documentation/storekit/skpaymenttransaction) (SK1) or [Transaction](https://developer.apple.com/documentation/storekit/transaction) (SK2) for iOS or string identifier (`purchase.getOrderId()`) of the purchase, where the purchase is an instance of the billing library Purchase class for Android.
-  /// - [variationId]: A string identifier of variation. You can get it using the variationId property of AdaptyFlow / AdaptyFlowPaywall.
+  /// - [transactionId]: A string identifier of your purchased transaction
+  /// [SKPaymentTransaction](https://developer.apple.com/documentation/storekit/skpaymenttransaction) (SK1) or
+  /// [Transaction](https://developer.apple.com/documentation/storekit/transaction) (SK2) for iOS or string identifier
+  /// (`purchase.getOrderId()`) of the purchase, where the purchase is an instance of the billing library Purchase class
+  /// for Android.
+  /// - [variationId]: A string identifier of variation. You can get it using the variationId property of AdaptyFlow /
+  /// AdaptyFlowPaywall.
   /// - [appleJwsTransaction]: iOS only. The JWS (`VerificationResult.jwsRepresentation`) of the
   /// same StoreKit 2 transaction as [transactionId]. Sent as is; ignored on other platforms.
   Future<void> reportTransaction({required String transactionId, String? variationId, String? appleJwsTransaction}) {
@@ -481,10 +502,12 @@ class Adapty {
     });
   }
 
-  /// To set fallback paywalls, use this method. You should pass exactly the same payload you’re getting from Adapty backend. You can copy it from Adapty Dashboard.
+  /// To set fallback paywalls, use this method. You should pass exactly the same payload you’re getting from Adapty
+  /// backend. You can copy it from Adapty Dashboard.
   ///
-  /// Adapty allows you to provide fallback paywalls that will be used when a user opens the app for the first time and there’s no internet connection or in the rare case when Adapty backend is down and there’s no cache on the device.
-  /// Read more on the [Adapty Documentation](https://adapty.io/docs/flutter-use-fallback-paywalls)
+  /// Adapty allows you to provide fallback paywalls that will be used when a user opens the app for the first time and
+  /// there’s no internet connection or in the rare case when Adapty backend is down and there’s no cache on the
+  /// device. Read more on the [Adapty Documentation](https://adapty.io/docs/flutter-use-fallback-paywalls)
   ///
   /// **Parameters:**
   /// - [assetId]: a path to the asset file with fallback paywalls. iOS always looks it up among the Flutter assets; on

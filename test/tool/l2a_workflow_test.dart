@@ -684,9 +684,9 @@ fi
       });
 
       // The Debug build of the tests stands for the release build on most pull requests. Only the iOS code can build
-      // differently in Release (the optimizer, #if DEBUG, the device SDK, the Release settings of the Xcode project), so
-      // pull requests that change it, pushes to release and hotfix branches, manual runs and the nightly run also build
-      // the example for release without signing, as the release checklist does by hand.
+      // differently in Release (the optimizer, #if DEBUG, the device SDK, the Release settings of the Xcode project),
+      // so pull requests that change it, pushes to release and hotfix branches, manual runs and the nightly run also
+      // build the example for release without signing, as the release checklist does by hand.
       test('build the example for release without signing on pull requests that change iOS code and outside them', () {
         final steps = _steps(job);
         final release = steps.singleWhere((s) => '${s['run']}'.contains('flutter build ios --release'));

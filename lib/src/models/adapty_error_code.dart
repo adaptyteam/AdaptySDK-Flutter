@@ -40,7 +40,8 @@ class AdaptyErrorCode {
   /// Error code indicating that the user has not yet acknowledged Apple’s privacy policy.
   static const int privacyAcknowledgementRequired = 9;
 
-  /// Error code indicating that the app is attempting to use a property for which it does not have the required entitlement.
+  /// Error code indicating that the app is attempting to use a property for which it does not have the required
+  /// entitlement.
   static const int unauthorizedRequestData = 10;
 
   /// Error code indicating that the offer identifier is invalid.

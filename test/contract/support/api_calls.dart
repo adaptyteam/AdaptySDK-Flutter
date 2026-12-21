@@ -762,7 +762,8 @@ final List<ApiCall> apiCalls = [
       }, source: _profileParametersDecoders),
     ),
   ),
-  // The codes of the other two genders, as both natives write theirs: Sources/Profile/Entities/AdaptyProfile.Gender.swift:30-32,
+  // The codes of the other two genders, as both natives write theirs:
+  // Sources/Profile/Entities/AdaptyProfile.Gender.swift:30-32,
   // adapty/src/main/java/com/adapty/models/AdaptyProfile.kt:402-407 (Android reads the parameter as the code itself).
   ApiCall(
     'update_profile',

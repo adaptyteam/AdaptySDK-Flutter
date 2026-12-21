@@ -30,8 +30,8 @@ enum AdaptyInternalErrorKind {
   /// way, and the log line names it.
   unknownEventValue,
 
-  /// An error of an embedded flow view that no widget listened for — one yet to register or one already removed — was
-  /// dropped to make room for the error of another view. The error is the id of that view.
+  /// An error of an embedded flow view that no widget listened for — one yet to register or one already removed —
+  /// was dropped to make room for the error of another view. The error is the id of that view.
   pendingErrorDropped,
 }
 
