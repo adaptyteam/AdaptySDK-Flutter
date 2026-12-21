@@ -3,8 +3,11 @@
 ### ✨ Added
 
 - `AdaptyErrorCode.unidentifiedUserLogout`: the code `Adapty().logout()` fails with when no customer user id is set, that is, the user was never identified or has already logged out.
-- New `AdaptyErrorCode` constants for the other codes of the native SDKs: `billingNetworkError` (Android) and `fetchSubscriptionStatusFailed` (iOS), and `unknownTransactionId`, `paymentPendingError`, `activateOnce` and `platformView`, which you aren't expected to get from this version.
-- `loadTimeout` and `preloadProducts` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`. In this widget `preloadProducts` has an effect on Android only.
+- [Android] `AdaptyErrorCode.billingNetworkError`, a new constant for a code of the native SDK.
+- [iOS] `AdaptyErrorCode.fetchSubscriptionStatusFailed`, a new constant for a code of the native SDK.
+- New `AdaptyErrorCode` constants for the other codes of the native SDKs: `unknownTransactionId`, `paymentPendingError`, `activateOnce` and `platformView`, which you aren't expected to get from this version.
+- `loadTimeout` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`.
+- [Android] `preloadProducts` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`.
 - `title` and `content` of `AdaptyUI().showDialog()`, `AdaptyUIFlowView.showDialog()` and the deprecated `AdaptyUIOnboardingView.showDialog()` are optional: leave them out for a dialog without a title or text. A class of your own, such as a test fake or a generated mock, that overrides one of these methods needs the new signature.
 
 # 4.8.0
