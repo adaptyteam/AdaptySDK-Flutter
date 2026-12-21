@@ -166,11 +166,6 @@ for test in "${tests[@]}"; do
   failed=$L2A_FAILED
   run_test "$test"
   lost=$(l2a_start_lost "$L2A_OUT/$test.log" "$L2A_OUT/$test.egress.log" "$L2A_OUT/$test.native.log") || continue
-  if ! limit=$(rerun_limit "$test"); then
-    echo "# $test did not start on the device ($lost), and the job has no time left to run it once more" \
-      >> "$L2A_OUT/$test.log"
-    continue
-  fi
   echo "# $test did not start on the device ($lost): it runs once more unless its app sent a packet" \
     >> "$L2A_OUT/$test.log"
   mv "$L2A_OUT/$test.egress.log" "$L2A_OUT/$test.egress.first.log"
@@ -178,6 +173,12 @@ for test in "${tests[@]}"; do
   l2a_step "$test-device" infra "$L2A_ATTEMPTS" l2a_set_up_device "$serial" "" 1 || l2a_finish
   l2a_step "$test-first-egress" probe 1 l2a_close_first_guard "$serial" "$package" "$L2A_OUT/$test.egress.first.log" ||
     continue
+  # Counted only now, after the device and the first guard took their time.
+  if ! limit=$(rerun_limit "$test"); then
+    echo "# $test did not start on the device ($lost), and the job has no time left to run it once more" \
+      >> "$L2A_OUT/$test.log"
+    continue
+  fi
   l2a_info retried "$test ($lost)"
   L2A_FAILED=$failed
   run_test "$test" "$limit"

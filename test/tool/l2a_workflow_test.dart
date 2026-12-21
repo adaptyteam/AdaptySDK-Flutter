@@ -1527,7 +1527,15 @@ void main() {
       final code = await run('drop,pass', env: {'L2A_RUN_BUDGET': '0'});
       expect(code, 1);
       expect(flutterRuns('views'), 1);
-      expect(viewsSteps(), ['views-guard-ready 0', 'views 1', 'views-egress 1', 'views-native-log 1']);
+      // The limit of the second run is counted after the device is set up again and the first guard is closed.
+      expect(viewsSteps(), [
+        'views-guard-ready 0',
+        'views 1',
+        'views-egress 1',
+        'views-native-log 1',
+        'views-device 0',
+        'views-first-egress 0',
+      ]);
       expect(
         File('${out.path}/views.log').readAsStringSync(),
         contains('the job has no time left to run it once more'),
