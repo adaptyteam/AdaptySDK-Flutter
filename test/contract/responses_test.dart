@@ -899,6 +899,17 @@ _projected = [
     expected: {
       'collectingRefundDataConsent': true,
       'appDefaultCollectingRefundDataConsent': false,
+      'refundPreference': 'grant',
+    },
+  ),
+  (
+    method: 'get_server_refund_saver_settings',
+    caseName: 'grant_prorated',
+    platform: ios,
+    project: _refundSaverSettingsOf,
+    expected: {
+      'collectingRefundDataConsent': true,
+      'appDefaultCollectingRefundDataConsent': false,
       'refundPreference': 'grant_prorated',
     },
   ),

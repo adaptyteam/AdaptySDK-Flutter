@@ -118,7 +118,8 @@ class AdaptyUI {
   /// loaded or failed to load, so prices show as soon as the view is presented. A failure does
   /// not fail the call; the view loads them again when it appears. With `false` the call does not
   /// wait for them.
-  /// - [loadTimeout]: the longest the SDK waits for the view configuration of the flow to load, sent in seconds.
+  /// - [loadTimeout]: how long the SDK waits for the view configuration of the flow before it loads it another way,
+  /// 5 seconds by default; less than 1 second counts as 1.
   /// - [androidEnableSafeArea]: Android only. If `true`, the flow view applies the safe-area insets as paddings. Has no effect on iOS. Defaults to `true`.
   /// - [customTags]: the text for each custom tag of the flow, by tag name.
   /// A tag whose name starts with `VC_` shows the balance of a virtual currency of the user, and the text you pass for
@@ -382,14 +383,15 @@ class AdaptyUI {
   /// never completes.
   ///
   /// **Parameters**
-  /// - [title]: The title of the dialog.
-  /// - [content]: Descriptive text that provides additional details about the reason for the dialog.
-  /// - [primaryActionTitle]: The action title to display as part of the dialog. If you provide two actions, be sure the `defaultAction` cancels the operation and leaves things unchanged.
+  /// - [title]: The title of the dialog; leave it out for a dialog without a title.
+  /// - [content]: The text of the dialog; leave it out for a dialog without text.
+  /// - [primaryActionTitle]: The action title to display as part of the dialog. If you provide two actions, be sure
+  /// [primaryActionTitle] cancels the operation and leaves things unchanged.
   /// - [secondaryActionTitle]: The secondary action title to display as part of the dialog.
   Future<AdaptyUIDialogActionType> showDialog(
     String viewId, {
-    required String title,
-    required String content,
+    String? title,
+    String? content,
     required String primaryActionTitle,
     String? secondaryActionTitle,
   }) async {

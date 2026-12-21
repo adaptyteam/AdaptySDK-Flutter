@@ -37,6 +37,7 @@ jobs:
       pull-requests: read
     outputs:
       native: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.native == 'true' }}
+      xctest: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.xctest == 'true' }}
     steps:
       - uses: actions/checkout@v5
         if: github.event_name == 'pull_request'
@@ -55,11 +56,16 @@ jobs:
               - 'integration_test_app/**'
               - 'tool/l2a/**'
               - 'tool/contract/**'
-              - 'lib/src/models/**'
-              - 'lib/src/platform_views/**'
-              - 'lib/src/runtime/adapty_native_transport.dart'
-              - 'lib/src/constants/method.dart'
-              - 'lib/src/adaptyui_events_proxy.dart'
+              - 'lib/**'
+              - 'pubspec.yaml'
+              - '.fvmrc'
+              - '.github/workflows/l2a.yml'
+            # The XCTests of the example test the Swift of the plugin only: lib/, tool/kids/ and
+            # integration_test_app/ are left out on purpose.
+            xctest:
+              - 'ios/**'
+              - 'example/ios/**'
+              - 'example/pubspec.yaml'
               - 'pubspec.yaml'
               - '.fvmrc'
               - '.github/workflows/l2a.yml'
@@ -100,7 +106,7 @@ jobs:
         id: fvm
         run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ steps.fvm.outputs.flutter }}
           cache: true
@@ -126,6 +132,92 @@ jobs:
         with:
           name: l2a-ios
           path: build/l2a/ios
+
+  # The XCTests of the iOS plugin (example/ios/RunnerTests), next to the probe, on its runner, Xcode and runtime rule.
+  ios-unit:
+    name: ios-unit
+    needs: changes
+    if: needs.changes.outputs.xctest == 'true'
+    runs-on: macos-26
+    # One cold build of the example with the iOS SDK, about half of what the probe needs for its two builds.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: '26.6'
+
+      - name: Read the Flutter version
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          cache: true
+
+      - name: Cache the Swift packages
+        uses: actions/cache@v5
+        with:
+          path: ~/xctest-derived-data/SourcePackages
+          key: xctest-spm-${{ runner.os }}-${{ hashFiles('ios/adapty_flutter/Package.swift') }}
+
+      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs.
+      - name: Prepare the iOS project of the example
+        working-directory: example
+        run: flutter pub get && flutter build ios --config-only --simulator --debug
+
+      # Created on the newest available iOS runtime, as the probe creates its own, so that both run on the same one, and
+      # booted as the probe boots it: a simulator created a moment ago failed to launch the app under test.
+      - name: Create the simulator
+        id: simulator
+        run: |
+          runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)]
+            | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          udid=$(xcrun simctl create XCT-iPhone-ci "iPhone 17 Pro" "$runtime")
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+
+      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it.
+      - name: Run the XCTests
+        working-directory: example/ios
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$HOME/xctest-derived-data" \
+            -resultBundlePath "$RUNNER_TEMP/RunnerTests.xcresult" -only-testing:RunnerTests \
+            -parallel-testing-enabled NO FLUTTER_TARGET=lib/main.dart COMPILER_INDEX_STORE_ENABLE=NO
+
+      # -only-testing with a renamed target passes while it runs nothing: every test of the file has to pass.
+      - name: Check that the tests ran
+        run: |
+          summary=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/RunnerTests.xcresult")
+          echo "$summary"
+          expected=$(grep -vE '^[[:space:]]*//' example/ios/RunnerTests/RunnerTests.swift |
+            grep -cE '^[[:space:]]*func test[A-Za-z0-9_]*\(\)' || true)
+          echo "$summary" | jq -e --argjson expected "${expected:-0}" \
+            '$expected > 0 and .failedTests == 0 and .skippedTests == 0 and .passedTests >= $expected' > /dev/null || {
+            echo "::error::expected $expected passed XCTests, with none failed or skipped"
+            exit 1
+          }
+
+      - name: Delete the simulator
+        if: always() && steps.simulator.outputs.udid != ''
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: xcrun simctl delete "$UDID"
+
+      - name: Keep the test results
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unit
+          path: ${{ runner.temp }}/RunnerTests.xcresult
 
   android:
     name: android
@@ -153,7 +245,7 @@ jobs:
         id: fvm
         run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ steps.fvm.outputs.flutter }}
           cache: true
@@ -247,7 +339,7 @@ jobs:
         id: fvm
         run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ steps.fvm.outputs.flutter }}
           cache: true
@@ -293,7 +385,7 @@ jobs:
 
   l2a-gate:
     name: l2a-gate
-    needs: [changes, dispatch-dev, ios, android, android-flutter-activity]
+    needs: [changes, dispatch-dev, ios, ios-unit, android, android-flutter-activity]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

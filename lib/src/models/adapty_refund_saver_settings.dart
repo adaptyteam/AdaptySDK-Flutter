@@ -17,7 +17,8 @@ class AdaptyRefundSaverSettings {
   /// [collectingRefundDataConsent] is `null`.
   final bool appDefaultCollectingRefundDataConsent;
 
-  /// The refund preference of the user; [AdaptyRefundPreference.noPreference] if it was never set.
+  /// The refund preference of the user; [AdaptyRefundPreference.noPreference] if it was never set. A stored
+  /// [AdaptyRefundPreference.grantProrated] is returned as [AdaptyRefundPreference.grant].
   final AdaptyRefundPreference refundPreference;
 
   const AdaptyRefundSaverSettings._(

@@ -251,13 +251,13 @@ void main() {
   });
 
   group('the code, the message and the detail of a native error reach the app, whether the code has a name or not', () {
-    // Codes with a constant in this version (contract/error_codes.yaml): 0 `unknown`, 2003 `badRequest`, 3201
-    // `operationInProgress`, 3202 `resolverFailure`; and 3020 (logout of an anonymous profile), a code of the natives
-    // without one. Each is answered on a call that can raise it.
+    // Codes with a constant in this version (contract/error_codes.yaml): 0 `unknown`, 2003 `badRequest`, 3020
+    // `unidentifiedUserLogout`, 3201 `operationInProgress`, 3202 `resolverFailure`. Each is answered on a call that
+    // can raise it.
     final named = <({String method, int code, Future<Object?> Function() call})>[
       (method: 'get_profile', code: AdaptyErrorCode.unknown, call: () => Adapty().getProfile()),
       (method: 'get_flow', code: AdaptyErrorCode.badRequest, call: () => Adapty().getFlow(placementId: 'no_such')),
-      (method: 'logout', code: 3020, call: () => Adapty().logout()),
+      (method: 'logout', code: AdaptyErrorCode.unidentifiedUserLogout, call: () => Adapty().logout()),
       (
         method: 'show_store_messages',
         code: AdaptyErrorCode.operationInProgress,

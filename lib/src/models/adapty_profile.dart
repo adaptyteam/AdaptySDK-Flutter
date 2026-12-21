@@ -47,7 +47,10 @@ class AdaptyProfile {
 
   /// The balances of the user's virtual currencies, by currency id. Ids are case-sensitive.
   ///
-  /// Empty when the user has none.
+  /// A profile from Adapty lists every currency of your app, with an [AdaptyVirtualCurrencyBalance.available] of 0
+  /// for a currency the user has none of. Until the SDK has such a profile (on iOS, for example, when the app starts
+  /// offline), the map can be empty or miss a currency, so treat a missing currency as an unknown balance, not as 0.
+  /// A balance is the one of the last profile the SDK received and can be behind the balance in Adapty.
   final Map<String, AdaptyVirtualCurrencyBalance> virtualCurrencies;
 
   /// External attribution providers applied to the profile and available for segmentation.

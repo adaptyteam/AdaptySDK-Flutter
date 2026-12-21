@@ -9,7 +9,7 @@
     "success": {
       "collecting_refund_data_consent": true,
       "collecting_refund_data_default": false,
-      "refund_preference": "grant_prorated"
+      "refund_preference": "grant"
     }
   }
 }

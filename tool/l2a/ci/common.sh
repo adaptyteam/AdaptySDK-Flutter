@@ -57,10 +57,15 @@ l2a_info() {
 
 # l2a_step <name> <infra|probe> <attempts> <command...>: runs the command from the repository root up to
 # <attempts> times, appends its output to <name>.log under a header, and records the step. Returns its exit code.
+# With L2A_STEP_LIMIT set to a number of seconds (L2A_STEP_LIMIT=<seconds> l2a_step ...), an attempt that has not
+# ended by then is stopped with its process group (l2a_run_limited), and the step fails with 124 and prints its
+# name and the end of its log (without the "# " lines of the step), so that a hang shows in the output of the run
+# instead of running into the timeout of the job. A command that has ended when the limit comes keeps its own exit
+# code.
 l2a_step() {
   local name=$1 kind=$2 attempts=$3
   shift 3
-  local log="$L2A_OUT/$name.log" rc=1 try=0 start=$SECONDS
+  local log="$L2A_OUT/$name.log" rc=1 try=0 start=$SECONDS limit=${L2A_STEP_LIMIT:-}
   {
     echo "# command (repository $(basename "$L2A_ROOT") @ $L2A_COMMIT): $*"
     echo "# device: ${L2A_DEVICE:-none}"
@@ -68,17 +73,96 @@ l2a_step() {
   } >> "$log"
   while [ $try -lt "$attempts" ]; do
     try=$((try + 1))
-    (cd "$L2A_ROOT" && "$@") >> "$log" 2>&1
-    rc=$?
+    L2A_STEP_STOPPED=""
+    if [ -n "$limit" ]; then
+      # Without the output of the shell: whatever its version, it may report a stopped command as "Terminated" with a
+      # line of this file. The output of the command goes to its log.
+      l2a_run_limited "$limit" "$log" "$@" 2> /dev/null
+      rc=$?
+    else
+      (cd "$L2A_ROOT" && "$@") >> "$log" 2>&1
+      rc=$?
+    fi
+    if [ -n "$L2A_STEP_STOPPED" ]; then
+      rc=124
+      echo "# stopped after ${limit}s without a result" >> "$log"
+    fi
     [ $rc -eq 0 ] && break
     [ $try -lt "$attempts" ] && echo "# attempt $try ended with rc=$rc, trying again" >> "$log"
   done
   local seconds=$((SECONDS - start))
   echo "# finished: rc=$rc ${seconds}s" >> "$log"
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$kind" "$rc" "$try" "$seconds" >> "$L2A_OUT/steps.tsv"
+  if [ -n "$L2A_STEP_STOPPED" ]; then
+    local error=""
+    [ "$L2A_MODE" = ci ] && error="::error::"
+    echo "$error$name: stopped after ${limit}s without a result; the last 40 lines of its log:"
+    grep -v '^# ' "$log" | tail -n 40
+  fi
   echo "$name: rc=$rc, $try attempts, ${seconds}s"
   [ $rc -eq 0 ] || L2A_FAILED=1
   return $rc
+}
+
+# l2a_run_limited <seconds> <log> <command...>: runs the command from the repository root in the background, in a
+# process group of its own (job control on for that start; stdin from /dev/null, which job control no longer sets),
+# with its output appended to <log>, and returns its exit code. When it is still running after <seconds>, stops its
+# group (l2a_kill_group, with a grace of $L2A_STOP_GRACE, 10, seconds) and sets
+# L2A_STEP_STOPPED. Background and sleep, so that it needs no timeout command (macOS has none).
+l2a_run_limited() {
+  local limit=$1 log=$2 rc
+  shift 2
+  set -m
+  (cd "$L2A_ROOT" && "$@") < /dev/null >> "$log" 2>&1 &
+  L2A_STEP_PID=$!
+  set +m
+  l2a_wait_limited "$limit"
+  rc=$?
+  L2A_STEP_PID=""
+  return $rc
+}
+
+# l2a_wait_limited <seconds>: waits for the command of l2a_run_limited and returns its exit code, stopping it at the
+# limit if anything of it is still running then.
+l2a_wait_limited() {
+  local start=$SECONDS
+  while kill -0 "$L2A_STEP_PID"; do
+    if [ $((SECONDS - start)) -ge "$1" ]; then
+      l2a_kill_group "$L2A_STEP_PID" "${L2A_STOP_GRACE:-10}" && L2A_STEP_STOPPED=1
+      break
+    fi
+    sleep 1
+  done
+  wait "$L2A_STEP_PID"
+}
+
+# l2a_kill_group <pid> <seconds>: stops the process group of <pid> (started by l2a_run_limited, whose pid is its id):
+# TERM, then KILL to what is still running in it after <seconds>. A process that left the group is not reached. Fails,
+# and sends nothing more, when nothing of the group was left to stop: the command had ended. Without a group of its
+# own (job control unavailable), <pid> alone is stopped.
+l2a_kill_group() {
+  local target=-$1 i=0
+  # A command that ends right now is not taken for a stopped one: TERM fails when nothing of it is left.
+  if ! kill -TERM -- "$target" 2> /dev/null; then
+    kill -TERM "$1" 2> /dev/null || return 1
+    target=$1
+  fi
+  while kill -0 -- "$target" 2> /dev/null && [ $i -lt "$2" ]; do
+    sleep 1
+    i=$((i + 1))
+  done
+  kill -KILL -- "$target" 2> /dev/null
+  return 0
+}
+
+# l2a_stop_step: stops a step with a time limit that is still running, with its process group, as the limit
+# does but with a grace of $L2A_EXIT_GRACE (3) seconds: for the EXIT trap of a run script, since an interrupt of the
+# script does not stop a command in the background.
+l2a_stop_step() {
+  [ -n "${L2A_STEP_PID:-}" ] || return 0
+  l2a_kill_group "$L2A_STEP_PID" "${L2A_EXIT_GRACE:-3}" 2> /dev/null
+  L2A_STEP_PID=""
+  return 0
 }
 
 # l2a_onboarding_views <platform> <output of bundle_cases.dart>: the number of onboarding views of the platform in
@@ -173,12 +257,13 @@ l2a_set_up_device() {
   return 1
 }
 
-# l2a_cleanup: the EXIT trap of a run script: stops a guard still running and an emulator the script started
-# (L2A_STARTED_EMULATOR, process L2A_EMULATOR_PID). The emulator saves its quick boot snapshot before it exits, which
-# takes a while: the cleanup waits for its process (up to 90 s), so that the next run does not start the same AVD
-# beside it.
+# l2a_cleanup: the EXIT trap of android.sh: stops a guard still running, a step still running (l2a_stop_step) and an
+# emulator the script started (L2A_STARTED_EMULATOR, process L2A_EMULATOR_PID). The emulator saves its quick boot
+# snapshot before it exits, which takes a while: the cleanup waits for its process (up to 90 s), so that the next run
+# does not start the same AVD beside it.
 l2a_cleanup() {
   l2a_stop_guard
+  l2a_stop_step
   if [ -n "${L2A_STARTED_EMULATOR:-}" ]; then
     "$ADB" -s "$L2A_STARTED_EMULATOR" emu kill > /dev/null 2>&1
     local i=0
@@ -211,14 +296,15 @@ L2A_APP_CRASH='FATAL EXCEPTION|Fatal signal'
 # run of a test in its log (the output after the last header of l2a_step) did not start because adb lost the device:
 # its file failed to load or flutter found no device, so that no test of it ran; a line of L2A_LOST_DEVICE is there;
 # no line of a test body is (an L2A_ line, a passed test); the guard saw no packet the app sent off the device; and
-# the native log of the run shows no crash of the app (L2A_APP_CRASH), which flutter reports the same way. Anything
-# else, a test that failed, a file that did not compile, a packet that left the device, a crash, is the result of
-# the run.
+# the native log of the run shows no crash of the app (L2A_APP_CRASH), which flutter reports the same way; and the run
+# was not stopped at its time limit (l2a_step), which leaves the job no time for a second run. Anything else, a test
+# that failed, a file that did not compile, a packet that left the device, a crash, a hang, is the result of the run.
 l2a_start_lost() {
   local run marker
   [ -f "$1" ] || return 1
   grep -qE "$L2A_APP_CRASH" "$3" 2> /dev/null && return 1
   run=$(awk 'index($0, "# command (repository ") == 1 { run = "" } { run = run $0 "\n" } END { printf "%s", run }' "$1")
+  printf '%s\n' "$run" | grep -q '^# stopped after ' && return 1
   printf '%s\n' "$run" | grep -qE 'Failed to load "|No supported devices found' || return 1
   printf '%s\n' "$run" | grep -qE 'L2A_[A-Z_]+ \{|✅|^[0-9]+:[0-9]+ \+[1-9]' && return 1
   grep -qE '(^|[^0-9])[1-9][0-9]* IPv[46] packets rejected' "$2" 2> /dev/null && return 1

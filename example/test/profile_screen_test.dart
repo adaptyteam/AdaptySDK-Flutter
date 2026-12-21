@@ -117,7 +117,7 @@ void main() {
     );
   });
 
-  testWidgets('a profile without balances shows None', (tester) async {
+  testWidgets('a profile without balances says none are in the profile', (tester) async {
     controller.profile = AdaptyProfileJSONBuilder.fromJsonValue({
       'profile_id': 'profile-1',
       'segment_hash': 'segment-hash',
@@ -128,7 +128,9 @@ void main() {
     await _pumpProfileScreen(tester, controller);
 
     expect(
-      find.byWidgetPredicate((w) => w is InfoRow && w.title == 'Virtual Currencies' && w.subtitle == 'None'),
+      find.byWidgetPredicate(
+        (w) => w is InfoRow && w.title == 'Virtual Currencies' && w.subtitle == 'None in the profile',
+      ),
       findsOneWidget,
     );
   });

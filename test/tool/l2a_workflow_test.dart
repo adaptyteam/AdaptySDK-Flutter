@@ -2,8 +2,11 @@
 // (tool/l2a/ci/): the decisions behind them, which a workflow run on GitHub would only show by failing, and the
 // behaviour of the parts that run on a machine without devices (the gate, the egress guard on a fake adb).
 @TestOn('mac-os || linux')
+// The tests run scripts that sleep and wait for processes: a loaded machine needs more than the default 30 s.
+@Timeout(Duration(minutes: 3))
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -35,10 +38,18 @@ List<String> _jobsRunning(String script) => [
     if ('${(value as YamlMap)['steps']}'.contains(script)) key as String,
 ];
 
-/// The paths of the change filter that decides whether the devices run.
-Set<Object?> _nativeFilter() {
+/// The paths of the change filter [name]: `native` decides whether the devices run, `xctest` whether the XCTests of
+/// the example run.
+Set<Object?> _filter(String name) {
   final filter = (_steps('changes').singleWhere((s) => s['id'] == 'filter')['with'] as YamlMap)['filters'];
-  return ((loadYaml(filter as String) as YamlMap)['native'] as YamlList).toSet();
+  return ((loadYaml(filter as String) as YamlMap)[name] as YamlList).toSet();
+}
+
+/// The expression that picks the newest available iOS runtime in `ios.sh`, with its whitespace collapsed.
+String _iosRuntimeQuery(String text) {
+  final match = RegExp(r"simctl list runtimes -j \| jq -r '([^']*)'").firstMatch(text);
+  expect(match, isNotNull, reason: 'no query of the iOS runtimes');
+  return match![1]!.replaceAll(RegExp(r'\s+'), ' ');
 }
 
 /// Whether the change filter [paths] covers [path]: one of them names it or ends with `/**` under a folder above it.
@@ -112,6 +123,9 @@ String _platformOf(List<String> lines) {
   return platforms.single;
 }
 
+/// [text] as one word of a bash command line.
+String _quote(String text) => "'${text.replaceAll("'", r"'\''")}'";
+
 /// Runs [script] with bash, with [env], and returns its result.
 Future<ProcessResult> _bash(String script, {Map<String, String> env = const {}}) =>
     Process.run('bash', ['-c', script], environment: env);
@@ -167,10 +181,15 @@ void main() {
     });
 
     test('the Flutter version comes from .fvmrc, never from a literal', () {
-      expect(
-        File(_workflowPath).readAsStringSync(),
-        isNot(matches(RegExp(r'flutter.*\d+\.\d+\.\d+', caseSensitive: false))),
-      );
+      // The release tag next to the commit of subosito/flutter-action is the version of the action, not of Flutter.
+      final lines = [
+        for (final line in File(_workflowPath).readAsLinesSync())
+          if (!fixedToCommit.hasMatch(line.trim())) line,
+      ];
+      expect(lines, isNotEmpty);
+      for (final line in lines) {
+        expect(line, isNot(matches(RegExp(r'flutter.*\d+\.\d+\.\d+', caseSensitive: false))));
+      }
       var found = 0;
       for (final MapEntry(key: job, value: _) in _jobs().entries) {
         final steps = _steps(job as String);
@@ -266,22 +285,35 @@ void main() {
     });
 
     test('the change filter covers every input of the native probe', () {
-      expect(_nativeFilter(), {
+      expect(_filter('native'), {
         'ios/**',
         'android/**',
         'contract/**',
         'integration_test_app/**',
         'tool/l2a/**',
         'tool/contract/**',
-        'lib/src/models/**',
-        'lib/src/platform_views/**',
-        'lib/src/runtime/adapty_native_transport.dart',
-        'lib/src/constants/method.dart',
-        'lib/src/adaptyui_events_proxy.dart',
+        'lib/**',
         'pubspec.yaml',
         '.fvmrc',
         '.github/workflows/l2a.yml',
       });
+    });
+
+    // Nearly every file of the plugin builds a request or routes a native event, and a list of single files has
+    // already missed the two that build every request (adapty.dart, adaptyui.dart).
+    test('the change filter covers every Dart file of the plugin', () {
+      final listed = Process.runSync('git', ['ls-files', 'lib']);
+      if (listed.exitCode != 0) fail('git ls-files lib failed: ${listed.stderr}');
+      final files = [
+        for (final path in '${listed.stdout}'.split('\n'))
+          if (path.endsWith('.dart')) path,
+      ];
+      if (files.isEmpty) fail('git ls-files lib lists no Dart file');
+      final filter = _filter('native');
+      expect([
+        for (final file in files)
+          if (!_filterCovers(filter, file)) file,
+      ], isEmpty);
     });
 
     test('the change filter covers every file of the plugin that the integration test app imports', () {
@@ -292,7 +324,7 @@ void main() {
           if (path.endsWith('.dart')) path,
       ];
       if (files.isEmpty) fail('git ls-files integration_test_app lists no Dart file');
-      final filter = _nativeFilter();
+      final filter = _filter('native');
       final uncovered = [
         for (final file in files)
           if (File(file).existsSync())
@@ -312,6 +344,144 @@ void main() {
       expect(_filterCovers(filter, 'lib/src/constants/method.dart.bak'), isFalse);
       expect(_filterCovers(filter, 'lib/src/models_extra.dart'), isFalse);
       expect(_filterCovers(filter, 'lib/src/adaptyui_events_proxy.dart'), isFalse);
+    });
+
+    group('the XCTests of the example', () {
+      const job = 'ios-unit';
+
+      test('run on a simulator, and the run fails when none ran', () {
+        final steps = _steps(job);
+        final run = [for (final step in steps) '${step['run']}'];
+        expect(run.where((r) => r.contains('flutter build ios --config-only')), hasLength(1));
+        final test = run.indexWhere((r) => r.contains('xcodebuild test'));
+        expect(test, isNot(-1));
+        for (final flag in ['-only-testing:RunnerTests', '-parallel-testing-enabled NO', '-resultBundlePath']) {
+          expect(run[test], contains(flag));
+        }
+        final guard = run.indexWhere((r) => r.contains('xcresulttool'));
+        expect(guard, greaterThan(test));
+        for (final key in ['passedTests', 'failedTests', 'skippedTests']) {
+          expect(run[guard], contains(key));
+        }
+        final upload = steps.singleWhere((s) => '${s['uses']}'.startsWith('actions/upload-artifact'));
+        expect(upload['if'], 'failure() || cancelled()');
+        expect((upload['with'] as YamlMap)['path'], r'${{ runner.temp }}/RunnerTests.xcresult');
+      });
+
+      group('the check that the tests ran', () {
+        const tests = 'example/ios/RunnerTests/RunnerTests.swift';
+
+        // The step, run where the job runs it, with an xcrun that prints [summary] as the result of the tests. With
+        // [swift], it runs in a folder whose RunnerTests.swift holds that text instead of the one of the example.
+        Future<ProcessResult> check(Map<String, Object> summary, {String? swift}) async {
+          final step = _steps(job).singleWhere((s) => '${s['run']}'.contains('xcresulttool'));
+          final bin = Directory.systemTemp.createTempSync('l2a_xcrun_');
+          addTearDown(() => bin.deleteSync(recursive: true));
+          final xcrun = File('${bin.path}/xcrun')
+            ..writeAsStringSync("#!/bin/bash\ncat <<'JSON'\n${jsonEncode(summary)}\nJSON\n");
+          Process.runSync('chmod', ['+x', xcrun.path]);
+          if (swift != null) {
+            File('${bin.path}/$tests')
+              ..createSync(recursive: true)
+              ..writeAsStringSync(swift);
+          }
+          return Process.run(
+            'bash',
+            ['-eo', 'pipefail', '-c', step['run'] as String],
+            workingDirectory: swift == null ? null : bin.path,
+            environment: {'PATH': '${bin.path}:${Platform.environment['PATH']}', 'RUNNER_TEMP': bin.path},
+          );
+        }
+
+        // The tests of the example, counted as the step counts them, so that adding one doesn't need this test.
+        final expected = RegExp(
+          r'^\s*func test\w*\(\)',
+          multiLine: true,
+        ).allMatches(File(tests).readAsStringSync()).length;
+
+        Map<String, Object> summary({int? passed, int failed = 0, int skipped = 0}) => {
+          'totalTestCount': (passed ?? expected) + failed + skipped,
+          'passedTests': passed ?? expected,
+          'failedTests': failed,
+          'skippedTests': skipped,
+        };
+
+        Matcher failsExpecting(int count) => isA<ProcessResult>()
+            .having((r) => r.exitCode, 'exitCode', 1)
+            .having((r) => '${r.stdout}', 'stdout', contains('::error::expected $count passed XCTests'));
+
+        test('passes when every test of RunnerTests.swift passed', () async {
+          expect(expected, greaterThan(0));
+          expect((await check(summary())).exitCode, 0);
+        });
+
+        test('fails when no test ran, a test failed or was skipped, or fewer passed than the file has', () async {
+          expect(await check(summary(passed: 0)), failsExpecting(expected));
+          expect(await check(summary(passed: expected - 1, failed: 1)), failsExpecting(expected));
+          expect(await check(summary(skipped: 1)), failsExpecting(expected));
+          expect(await check(summary(passed: expected - 1)), failsExpecting(expected));
+        });
+
+        test('counts the tests of the file it reads, not a fixed number', () async {
+          const swift = """
+  func testOne() async throws {}
+  func testTwo() throws {}
+  func testThree() {}
+  // func testCommentedOut() {}
+  func helperTest() {}
+""";
+          expect((await check(summary(passed: 3), swift: swift)).exitCode, 0);
+          expect(await check(summary(passed: 2), swift: swift), failsExpecting(3));
+        });
+
+        test('fails when the file has no test, even if the result reports none failed', () async {
+          expect(await check(summary(passed: 0), swift: '// func testCommentedOut() {}\n'), failsExpecting(0));
+        });
+      });
+
+      test('run on the runner and Xcode of the iOS probe, on a simulator made by its rule', () {
+        final probe = _jobsRunning(_iosScript).single;
+        expect((_jobs()[job] as YamlMap)['runs-on'], (_jobs()[probe] as YamlMap)['runs-on']);
+        String xcode(String job) =>
+            '${(_steps(job).singleWhere((s) => '${s['uses']}'.startsWith('maxim-lobanov/setup-xcode'))['with'] as YamlMap)['xcode-version']}';
+        expect(xcode(job), xcode(probe));
+        final run = [for (final step in _steps(job)) '${step['run']}'];
+        final simulator = run.singleWhere((r) => r.contains('simctl create'));
+        expect(_iosRuntimeQuery(simulator), _iosRuntimeQuery(File(_iosScript).readAsStringSync()));
+        // A simulator created a moment ago failed to launch the app under test until it had booted once.
+        expect(simulator, contains('simctl boot "\$udid"'));
+        expect(simulator, contains('simctl bootstatus "\$udid" -b'));
+        final test = run.singleWhere((r) => r.contains('xcodebuild test'));
+        expect(test, contains('platform=iOS Simulator,id='));
+        expect(test, isNot(contains('OS=latest')));
+        expect(run.where((r) => r.contains('simctl delete')), hasLength(1));
+      });
+
+      test('cache the Swift packages of the folder they build in', () {
+        final cache = _steps(job).singleWhere((s) => '${s['uses']}'.startsWith('actions/cache@'));
+        final paths = _cachePaths(job, cache);
+        expect(paths, hasLength(1));
+        expect(paths.single, endsWith('/SourcePackages'));
+        final folder = paths.single.substring(0, paths.single.length - '/SourcePackages'.length);
+        expect(folder, startsWith('~/'));
+        final test = _steps(job).singleWhere((s) => '${s['run']}'.contains('xcodebuild test'))['run'] as String;
+        expect(test, contains('-derivedDataPath "\$HOME/${folder.substring(2)}"'));
+      });
+
+      test('run when the iOS plugin or the iOS project of the example changes', () {
+        expect(_filter('xctest'), {
+          'ios/**',
+          'example/ios/**',
+          'example/pubspec.yaml',
+          'pubspec.yaml',
+          '.fvmrc',
+          '.github/workflows/l2a.yml',
+        });
+        final outputs = (_jobs()['changes'] as YamlMap)['outputs'] as YamlMap;
+        expect(outputs['xctest'], '${outputs['native']}'.replaceAll('outputs.native', 'outputs.xctest'));
+        expect((_jobs()[job] as YamlMap)['needs'], 'changes');
+        expect((_jobs()[job] as YamlMap)['if'], "needs.changes.outputs.xctest == 'true'");
+      });
     });
 
     test('checkouts keep no credentials and third-party actions are fixed to a commit', () {
@@ -492,6 +662,142 @@ void main() {
       });
     });
 
+    group('a step with a time limit', () {
+      late Directory dir;
+
+      setUp(() {
+        dir = Directory.systemTemp.createTempSync('l2a_limit_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+      });
+
+      /// Runs [command] as the step `slow` with a limit of [limit] seconds; returns what the step printed and its exit
+      /// code. The limit leaves a loaded machine time to start the command.
+      Future<ProcessResult> step(String command, {int limit = 3}) => common(
+        'l2a_init ios local ${dir.path}/out > /dev/null; '
+        'L2A_STEP_LIMIT=$limit l2a_step slow probe 1 bash -c ${_quote(command)}',
+        env: {'L2A_STOP_GRACE': '2'},
+      );
+
+      /// The pid a command wrote to [file], once it is there.
+      Future<String> pidIn(File file) async {
+        for (var i = 0; i < 600 && (!file.existsSync() || file.readAsStringSync().trim().isEmpty); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        return file.readAsStringSync().trim();
+      }
+
+      /// Whether the process [pid] is gone within a minute: a killed orphan stays a zombie until the system reaps it.
+      Future<bool> gone(String pid) async {
+        for (var i = 0; i < 600; i++) {
+          if (Process.runSync('kill', ['-0', pid]).exitCode != 0) return true;
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        return false;
+      }
+
+      test('stops a command that outlives the limit, with the process it started, and fails with 124', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step('echo started; sleep 600 & echo \$! > ${pid.path}; wait');
+
+        expect(result.exitCode, 124);
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+        expect(File('${dir.path}/out/steps.tsv').readAsStringSync(), startsWith('slow\tprobe\t124\t1\t'));
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('# stopped after 3s without a result'));
+        expect('${result.stderr}', isEmpty);
+      });
+
+      test('kills also a process the command started while it handled TERM', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step("trap 'sleep 600 & echo \$! > ${pid.path}' TERM; while :; do sleep 0.2; done");
+
+        expect(result.exitCode, 124);
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+      });
+
+      test('kills also a process the command started while it handled TERM and then exited', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step(
+          "trap 'sleep 600 & echo \$! > ${pid.path}; exit 0' TERM; while :; do sleep 0.2; done",
+        );
+
+        expect(result.exitCode, 124);
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+        expect('${result.stderr}', isEmpty);
+      });
+
+      test('gives a command that handles TERM the grace to clean up before KILL', () async {
+        final result = await step("trap 'sleep 1; echo cleaned up; exit 0' TERM; while :; do sleep 0.2; done");
+
+        expect(result.exitCode, 124);
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('cleaned up\n'));
+      });
+
+      test('kills what is left of a command that ignores TERM once the grace has passed', () async {
+        final pid = File('${dir.path}/pid');
+        final result = await step("trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait");
+
+        expect(result.exitCode, 124);
+        expect(await gone(await pidIn(pid)), isTrue, reason: 'the sleep still runs');
+      });
+
+      test('sends nothing to a command that has ended, so that it is not taken for a stopped one', () async {
+        final result = await common(
+          'l2a_init ios local ${dir.path}/out > /dev/null; set -m; (exit 0) & p=\$!; set +m; wait \$p; '
+          'l2a_kill_group \$p 1; echo rc=\$?',
+        );
+        expect('${result.stdout}', 'rc=1\n');
+      });
+
+      test('names the step and prints the end of its log into the output of the run', () async {
+        final result = await step('for i in \$(seq 60); do echo line \$i; done; sleep 600');
+        final out = '${result.stdout}';
+
+        expect(out, contains('slow: stopped after 3s without a result; the last 40 lines of its log:\n'));
+        expect(out, contains('line 60\n'));
+        expect(out, contains('line 21\n'));
+        expect(out, isNot(contains('line 20\n')));
+        expect(out, matches(RegExp(r'line 60\nslow: rc=124, 1 attempts, \d+s\n$')));
+      });
+
+      // The EXIT trap of each run script, as the script defines it: ios_cleanup of ios.sh, l2a_cleanup of common.sh.
+      final traps = {
+        'ios.sh': (
+          name: 'ios_cleanup',
+          define: _codeLines(_iosScript).skipWhile((l) => l != 'ios_cleanup() {').takeWhile((l) => l != '}').join('\n'),
+        ),
+        'android.sh': (name: 'l2a_cleanup', define: ''),
+      };
+      for (final MapEntry(key: script, value: (:name, :define)) in traps.entries) {
+        test('is stopped, also when it ignores TERM, by the exit trap of $script when the script is stopped', () async {
+          expect(_codeLines('tool/l2a/ci/$script'), contains('trap $name EXIT'));
+          final pid = File('${dir.path}/pid');
+          final command = "trap '' TERM; sleep 600 & echo \$! > ${pid.path}; wait";
+          final run = await Process.start(
+            'bash',
+            [
+              '-c',
+              '. $_common; ${define.isEmpty ? '' : '$define\n}\n'}l2a_init ios local ${dir.path}/out > /dev/null; '
+                  "trap $name EXIT; trap 'exit 130' INT TERM; "
+                  'L2A_STEP_LIMIT=600 l2a_step slow probe 1 bash -c ${_quote(command)}',
+            ],
+            environment: {'L2A_EXIT_GRACE': '1'},
+          );
+          final child = await pidIn(pid);
+          run.kill();
+          expect(await run.exitCode.timeout(const Duration(minutes: 1)), 130);
+          expect(await gone(child), isTrue, reason: 'the sleep $child still runs');
+        });
+      }
+
+      test('keeps the exit code and the output of a command that ends in time', () async {
+        final result = await step('echo done; exit 3', limit: 600);
+
+        expect(result.exitCode, 3);
+        expect('${result.stdout}', matches(RegExp(r'^slow: rc=3, 1 attempts, \d+s\n$')));
+        expect(File('${dir.path}/out/slow.log').readAsStringSync(), contains('done\n'));
+      });
+    });
+
     test('starts the output of each run of a step in its log the way the summary finds the last run', () async {
       final dir = Directory.systemTemp.createTempSync('l2a_run_');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -607,6 +913,13 @@ void main() {
       test('not when the app sent a packet off the device, which no second run may hide', () async {
         expect(await startLost([_ddsLost], guard: _guardRejected), isNull);
         expect(await startLost([_ddsLost], guard: _guardRejected.replaceAll('IPv4', 'IPv6')), isNull);
+      });
+
+      test('not when the run was stopped at its time limit, which leaves no time for a second run', () async {
+        for (final run in [_ddsLost, _logReaderStopped, _noDevice]) {
+          expect(await startLost(['$run\n# stopped after 1000s without a result']), isNull, reason: run);
+        }
+        expect(await startLost(['$_ddsLost\n# stopped after 1000s without a result', _ddsLost]), isNotNull);
       });
 
       test('not when a test of the file ran, whatever adb printed', () async {
@@ -928,6 +1241,98 @@ void main() {
     expect(result.stdout, 'gone\n');
   });
 
+  group('the time limit of each test', () {
+    /// The limit in seconds that `test_limit` of [script] gives [test].
+    int limit(String script, String test) {
+      final result = Process.runSync('bash', [
+        '-c',
+        '${_codeLines(script).skipWhile((l) => l != 'test_limit() {').takeWhile((l) => l != '}').join('\n')}\n}\n'
+            'test_limit $test',
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      return int.parse('${result.stdout}'.trim());
+    }
+
+    /// The timeout of [job], in seconds.
+    int jobTimeout(String job) => ((_jobs()[job] as YamlMap)['timeout-minutes'] as int) * 60;
+
+    test('pins the limit of each test, which the scripts derive from the green runs they cite', () {
+      // The rule and the runs it is taken from are in the comments of test_limit in ios.sh and android.sh.
+      expect(limit(_iosScript, 'probe'), 1500);
+      expect(limit(_iosScript, 'views'), 690);
+      expect(limit(_androidScript, 'probe'), 900);
+      expect(limit(_androidScript, 'views'), 300);
+      expect(limit(_androidScript, 'flutter_activity'), 300);
+    });
+
+    test('of a run that hangs in every test leave the job 5 minutes for its summary and artifacts', () {
+      // The longest time of a job outside its tests on CI from 12-09 to 12-21 (job logs): iOS 1013 s (setup, device,
+      // pub-get, bundle, packages, build, the steps after the tests), Android 260 s; and the grace of each stop.
+      const outside = {'ios': 1013, 'android': 260, 'android-flutter-activity': 260};
+      const grace = 10, spare = 300;
+      expect(_jobsRunning(_iosScript), ['ios']);
+      expect(_jobsRunning(_androidScript), ['android', 'android-flutter-activity']);
+      for (final (job, script, tests) in [
+        ('ios', _iosScript, ['probe', 'views']),
+        ('android', _androidScript, ['probe', 'views']),
+        ('android-flutter-activity', _androidScript, ['probe', 'flutter_activity']),
+      ]) {
+        final hang = outside[job]! + [for (final test in tests) limit(script, test) + grace].reduce((a, b) => a + b);
+        expect(hang + spare, lessThanOrEqualTo(jobTimeout(job)), reason: job);
+      }
+      // A second run after a lost device gets only what is left of the budget of the run of android.sh, counted from
+      // the start of the script, which already spends part of the time outside the tests.
+      final budget = int.parse(
+        RegExp(r'L2A_RUN_BUDGET:-(\d+)').firstMatch(File(_androidScript).readAsStringSync())![1]!,
+      );
+      for (final job in ['android', 'android-flutter-activity']) {
+        expect(budget + outside[job]! + spare, lessThanOrEqualTo(jobTimeout(job)), reason: job);
+      }
+    });
+
+    test('applies to every flutter test a script runs', () {
+      for (final script in [_iosScript, _androidScript]) {
+        final lines = _codeLines(script);
+        final tests = [
+          for (final (i, line) in lines.indexed)
+            if (line.contains("'\$FLUTTER' test ")) i,
+        ];
+        expect(tests, isNotEmpty, reason: script);
+        // android.sh passes a second run the time the job has left; its first run gets the limit of the test.
+        final limit = script == _androidScript ? r'$limit' : r'$(test_limit "$test")';
+        for (final i in tests) {
+          expect(lines[i].trimLeft(), startsWith('bash -c '), reason: '$script:${i + 1}');
+          expect(lines[i - 1].trimLeft(), 'L2A_STEP_LIMIT=$limit l2a_step "\$test" probe 1 \\', reason: '$script:$i');
+        }
+      }
+      expect(_codeLines(_androidScript), contains(r'  local test=$1 limit=${2:-$(test_limit "$1")} counts=()'));
+      expect(_codeLines(_androidScript), contains(r'  run_test "$test"'));
+      expect(_codeLines(_androidScript), contains(r'  run_test "$test" "$limit"'));
+    });
+
+    test('of a second run on Android is what the job has left after the tests to come, and none under a minute', () {
+      final lines = _codeLines(_androidScript);
+      String function(String name) =>
+          '${lines.skipWhile((l) => l != '$name() {').takeWhile((l) => l != '}').join('\n')}\n}\n';
+      String? rerun(String test, int seconds, {String variant = 'probe views'}) {
+        final result = Process.runSync('bash', [
+          '-c',
+          '${function('test_limit')}${function('rerun_limit')}tests=($variant); SECONDS=$seconds; rerun_limit $test',
+        ]);
+        return result.exitCode == 0 ? '${result.stdout}'.trim() : null;
+      }
+
+      // 1240 s for the run: a probe that did not start after 300 s gets 1240 - 300 - (300 + 10) - 10 = 620 s.
+      expect(rerun('probe', 300), '620');
+      expect(rerun('probe', 0), '900');
+      expect(rerun('views', 300), '300');
+      expect(rerun('views', 1000), '230');
+      expect(rerun('flutter_activity', 1000, variant: 'probe flutter_activity'), '230');
+      expect(rerun('probe', 870), isNull);
+      expect(rerun('views', 1171), isNull);
+    });
+  });
+
   test('android.sh runs each test under the guard and decides on its result and on the native log', () {
     final lines = _codeLines(_androidScript);
     final start = lines.indexWhere((l) => l == 'run_test() {');
@@ -1069,7 +1474,7 @@ void main() {
     /// (as `drop`, after the app sent a packet off the device), `crash` (the
     /// app crashes at its start), `fail` (a test of the file fails), `leak` (the app does not start and sends a
     /// packet off the device). Returns the exit code of the script.
-    Future<int> run(String views) async {
+    Future<int> run(String views, {Map<String, String> env = const {}}) async {
       final result = await Process.run(
         'bash',
         [_androidScript, 'ci', out.path],
@@ -1082,8 +1487,9 @@ void main() {
           'FAKE_VIEWS': views,
           'L2A_STABLE_SECONDS': '1',
           'L2A_SET_UP_PAUSE': '0',
+          ...env,
         },
-      ).timeout(const Duration(minutes: 2));
+      ).timeout(const Duration(minutes: 3));
       File('${dir.path}/script.out').writeAsStringSync('${result.stdout}${result.stderr}');
       return result.exitCode;
     }
@@ -1116,6 +1522,25 @@ void main() {
       final file = File('${dir.path}/flutter-$test');
       return file.existsSync() ? int.parse(file.readAsStringSync().trim()) : 0;
     }
+
+    test('does not run a test that did not start once more when the job has no time left for it', () async {
+      final code = await run('drop,pass', env: {'L2A_RUN_BUDGET': '0'});
+      expect(code, 1);
+      expect(flutterRuns('views'), 1);
+      // The limit of the second run is counted after the device is set up again and the first guard is closed.
+      expect(viewsSteps(), [
+        'views-guard-ready 0',
+        'views 1',
+        'views-egress 1',
+        'views-native-log 1',
+        'views-device 0',
+        'views-first-egress 0',
+      ]);
+      expect(
+        File('${out.path}/views.log').readAsStringSync(),
+        contains('the job has no time left to run it once more'),
+      );
+    });
 
     test('runs a test that did not start once more on the device set up again, and passes with it', () async {
       final code = await run('drop,pass');
@@ -1365,7 +1790,7 @@ echo "Running Gradle task 'assembleDebug'...                             12.1s"
 echo '✓ Built build/app/outputs/flutter-apk/app-debug.apk'
 uid=$(( $(cat "$d/uid" 2> /dev/null || echo 10215) + 1 )); echo $uid > "$d/uid"; echo $uid > "$d/installed"
 echo 'Installing build/app/outputs/flutter-apk/app-debug.apk...          643ms'
-for _ in $(seq 100); do [ -f "$FAKE_OUT/$test.egress.log.armed" ] && break; sleep 0.1; done
+for _ in $(seq 600); do [ -f "$FAKE_OUT/$test.egress.log.armed" ] && break; sleep 0.1; done
 file=$PWD/$2
 case $mode in
   pass)
