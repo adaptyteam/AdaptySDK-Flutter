@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its earlier run; every push to a branch gets a run of its own, so none is
+# cancelled or dropped while it waits (test/tool/ci_concurrency_test.dart).
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Stage 1 runs on Linux only (no iOS toolchain), so it can exercise the plugin +
 # example only on Flutter where SwiftPM "just works" — i.e. 3.44+, where SwiftPM is
 # the default. Our declared floor (Flutter 3.32) can't be validated here: an
