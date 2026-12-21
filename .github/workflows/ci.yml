@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its earlier run; every push to a branch gets a run of its own, so none is
+# cancelled or dropped while it waits (test/tool/ci_concurrency_test.dart).
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Stage 1 runs on Linux only (no iOS toolchain), so it can exercise the plugin +
 # example only on Flutter where SwiftPM "just works" — i.e. 3.44+, where SwiftPM is
 # the default. Our declared floor (Flutter 3.32) can't be validated here: an
@@ -193,3 +199,38 @@ jobs:
           files=(example/build/adapty_flutter/test-results/testDebugUnitTest/TEST-*.xml)
           [ -e "${files[0]}" ] || { echo "no unit test results (NO-SOURCE?)"; exit 1; }
           grep -hE '<testsuite [^>]*tests="[1-9]' "${files[@]}" >/dev/null || { echo "no unit tests ran"; exit 1; }
+
+  # The example app as a release APK: its Kotlin, the merge of the manifests, the registration of the plugins, the Dart
+  # compiled ahead of time against the public API, lintVitalRelease, and R8, which the Flutter Gradle plugin turns on
+  # for release builds (missing classes fail the build; keep rules only fail when the app runs, which no job does).
+  # android-unit only compiles the plugin (test/tool/ci_example_build_test.dart keeps this job).
+  example-android:
+    name: example-android
+    runs-on: ubuntu-latest
+    # The build step's limit and 5 minutes for the rest.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # The same setup as android-unit, so that both jobs share one Gradle cache.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.50.1 # keep in sync with .fvmrc
+          cache: true
+
+      # Not measured yet. Every run installs NDK 28.2, which the Flutter Gradle plugin requires and the ubuntu image
+      # does not have, and downloads the release engine and the R8 and lint dependencies, which the shared cache does
+      # not keep; a cold run also downloads Gradle and the Android Gradle plugin. Recalibrate to about 3 times the
+      # longest green run, at least 5 minutes.
+      - name: Build the example as a release APK
+        working-directory: example
+        timeout-minutes: 20
+        run: flutter pub get && flutter build apk --release

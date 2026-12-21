@@ -1,12 +1,14 @@
-// The android-unit job of ci.yml runs the JVM tests of the Android plugin through the Gradle of the example app. Without
-// a cache every run downloads the Gradle distribution and the Android Gradle plugin with its dependencies again, which
-// takes most of the time the job is given, and the job would still pass until a slow runner hits its timeout.
+// The android-unit job of ci.yml runs the JVM tests of the Android plugin through the Gradle of the example app, and
+// example-android builds the example app with the same Gradle. Without a cache every run downloads the Gradle
+// distribution and the Android Gradle plugin with its dependencies again, which takes most of the time the jobs are
+// given, and the jobs would still pass until a slow runner hits its timeout. Both set up Java with the same inputs, so
+// they share one cache entry instead of filling the cache of the repository with a second one.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-const _job = 'android-unit';
+const _jobs = ['android-unit', 'example-android'];
 
 /// Whether [step] keeps the Gradle caches between runs: actions/setup-java with `cache: gradle`, or actions/cache with
 /// the Gradle caches among its paths.
@@ -28,9 +30,30 @@ List<YamlMap> _steps(String text, String job) {
 }
 
 void main() {
-  test('the android-unit job keeps the Gradle caches between runs', () {
-    final steps = _steps(File('.github/workflows/ci.yml').readAsStringSync(), _job);
-    expect(steps.where(_keepsGradleCaches).toList(), isNotEmpty, reason: '$_job: no step keeps the Gradle caches');
+  test('the jobs that run the Gradle of the example keep the Gradle caches between runs', () {
+    final text = File('.github/workflows/ci.yml').readAsStringSync();
+    for (final job in _jobs) {
+      expect(
+        _steps(text, job).where(_keepsGradleCaches).toList(),
+        isNotEmpty,
+        reason: '$job: no step keeps the caches',
+      );
+    }
+  });
+
+  test('the jobs that run the Gradle of the example set up Java alike, so that they share one cache entry', () {
+    final text = File('.github/workflows/ci.yml').readAsStringSync();
+    final inputs = {
+      for (final job in _jobs)
+        job: [
+          for (final step in _steps(text, job))
+            if ('${step['uses']}'.startsWith('actions/setup-java@')) '${step['uses']} ${step['with']}',
+        ],
+    };
+    for (final job in _jobs) {
+      expect(inputs[job], hasLength(1), reason: '$job: not exactly one setup-java step');
+    }
+    expect(inputs[_jobs.last], inputs[_jobs.first]);
   });
 
   group('a step', () {
