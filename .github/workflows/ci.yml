@@ -234,3 +234,32 @@ jobs:
         working-directory: example
         timeout-minutes: 20
         run: flutter pub get && flutter build apk --release
+
+  # The format of the Dart code at the width of analysis_options.yaml, on the Flutter of .fvmrc: other formatter
+  # versions format some files differently, so the floating stable channel of analyze-test cannot be the check
+  # (test/tool/ci_format_step_test.dart keeps this job).
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.50.1 # keep in sync with .fvmrc
+          cache: true
+
+      # The formatter takes the language version of a file from its package config: without pub get it formats
+      # in another style.
+      - name: Resolve the packages
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+          (cd integration_test_app && flutter pub get)
+
+      # Only tracked files: build/ holds copies of the plugin and the cases of the integration test app are generated.
+      - name: Check the formatting of the Dart code
+        run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed

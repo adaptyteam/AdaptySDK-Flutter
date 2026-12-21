@@ -1,0 +1,149 @@
+// The format job of ci.yml: every tracked Dart file must be formatted at the width of analysis_options.yaml. It runs the
+// Flutter of .fvmrc (ci_flutter_version_test keeps the literal), because other formatter versions format some files
+// differently. The formatter takes the language version of a file from its package config, so the three packages are
+// resolved before the check; and only tracked files are checked, because build/ holds copies of the plugin and the
+// cases of the integration test app are generated. The job has no if: and no concurrency of its own, so every pushed
+// commit gets a result (the check is meant to be required for merging).
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yaml/yaml.dart';
+
+const _job = 'format';
+const _action = 'subosito/flutter-action';
+const _check = "git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed";
+
+/// The packages to resolve: the root (null) and the two apps.
+const _packages = <String?>[null, 'example', 'integration_test_app'];
+
+/// The package a line of a run resolves in [directory], or '' when the line resolves nothing.
+String? _resolved(String line, String? directory) {
+  final trimmed = line.trim();
+  if (trimmed == 'flutter pub get') return directory;
+  final match = RegExp(r'^\(cd ([\w/.-]+) && flutter pub get\)$').firstMatch(trimmed);
+  return match == null ? '' : match.group(1);
+}
+
+/// What is wrong with the format [job].
+List<String> _formatJobProblems(YamlMap job) {
+  final problems = <String>[];
+  if (job['name'] != _job) problems.add('name is ${job['name']}, not $_job');
+  if (job['runs-on'] != 'ubuntu-latest') problems.add('runs-on is ${job['runs-on']}, not ubuntu-latest');
+  final timeout = job['timeout-minutes'];
+  if (timeout is! int || timeout <= 0) problems.add('no timeout-minutes');
+  if (job.containsKey('if')) problems.add('has an if: and could be skipped');
+  if (job.containsKey('concurrency')) problems.add('has a concurrency of its own');
+
+  final steps = job['steps'];
+  if (steps is! YamlList) return [...problems, 'no steps'];
+  if (!steps.any((step) => step is YamlMap && '${step['uses']}'.startsWith('$_action@'))) {
+    problems.add('no $_action step');
+  }
+
+  final resolvedAt = <String?, int>{};
+  int? checkAt;
+  for (final (index, step) in steps.indexed) {
+    if (step is! YamlMap || step['run'] == null) continue;
+    final run = '${step['run']}';
+    if (run.contains('dart format')) {
+      checkAt = index;
+      if (run.trim() != _check) problems.add('the check runs "${run.trim()}", not "$_check"');
+      continue;
+    }
+    for (final line in run.split('\n')) {
+      final package = _resolved(line, step['working-directory'] as String?);
+      if (package != '') resolvedAt.putIfAbsent(package, () => index);
+    }
+  }
+  if (checkAt == null) return [...problems, 'no step runs dart format'];
+  for (final package in _packages) {
+    if (!resolvedAt.containsKey(package)) problems.add('no step resolves ${package ?? 'the root'}');
+  }
+  if (resolvedAt.values.any((index) => index > checkAt!)) problems.add('a package is resolved after the check');
+  return problems;
+}
+
+YamlMap _ciJob(String name) =>
+    ((loadYaml(File('.github/workflows/ci.yml').readAsStringSync()) as YamlMap)['jobs'] as YamlMap)[name] as YamlMap;
+
+/// A format job, with [timeout], [extra] job keys, the [resolve] step and the [check] command.
+String _jobYaml({
+  String extra = '',
+  String resolve = '''
+      - name: Resolve the packages
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+          (cd integration_test_app && flutter pub get)
+''',
+  String check = _check,
+  bool resolveFirst = true,
+}) {
+  final checkStep =
+      '''
+      - name: Check the formatting of the Dart code
+        run: $check
+''';
+  return '''
+name: format
+runs-on: ubuntu-latest
+timeout-minutes: 10
+$extra
+steps:
+  - uses: actions/checkout@v5
+    with:
+      persist-credentials: false
+  - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+    with:
+      flutter-version: 3.50.1
+${(resolveFirst ? resolve + checkStep : checkStep + resolve).replaceAll(RegExp('^    ', multiLine: true), '')}''';
+}
+
+List<String> _problems(String yaml) => _formatJobProblems(loadYaml(yaml) as YamlMap);
+
+void main() {
+  test('ci.yml checks the format of every tracked Dart file after resolving the three packages', () {
+    expect(_formatJobProblems(_ciJob(_job)), isEmpty);
+  });
+
+  group('the checker', () {
+    test('accepts the right job', () {
+      expect(_problems(_jobYaml()), isEmpty);
+    });
+
+    test('fails without the pub get of integration_test_app', () {
+      final resolve = '''
+      - name: Resolve the packages
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+''';
+      expect(_problems(_jobYaml(resolve: resolve)), ['no step resolves integration_test_app']);
+    });
+
+    test('fails when the packages are resolved after the check', () {
+      expect(_problems(_jobYaml(resolveFirst: false)), ['a package is resolved after the check']);
+    });
+
+    test('fails on dart format of the whole directory', () {
+      expect(_problems(_jobYaml(check: 'dart format --output=none --set-exit-if-changed .')), [
+        'the check runs "dart format --output=none --set-exit-if-changed .", not "$_check"',
+      ]);
+    });
+
+    test('fails without --set-exit-if-changed', () {
+      const check = "git ls-files -z '*.dart' | xargs -0 dart format --output=none";
+      expect(_problems(_jobYaml(check: check)), ['the check runs "$check", not "$_check"']);
+    });
+
+    test('fails on an if:', () {
+      expect(_problems(_jobYaml(extra: "if: github.event_name == 'pull_request'")), [
+        'has an if: and could be skipped',
+      ]);
+    });
+
+    test('fails on a concurrency of its own', () {
+      expect(_problems(_jobYaml(extra: 'concurrency: format')), ['has a concurrency of its own']);
+    });
+  });
+}
