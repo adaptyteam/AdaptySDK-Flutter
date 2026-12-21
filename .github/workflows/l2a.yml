@@ -38,6 +38,7 @@ jobs:
     outputs:
       native: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.native == 'true' }}
       xctest: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.xctest == 'true' }}
+      iosrelease: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.iosrelease == 'true' }}
     steps:
       - uses: actions/checkout@v5
         if: github.event_name == 'pull_request'
@@ -69,6 +70,11 @@ jobs:
               - 'pubspec.yaml'
               - '.fvmrc'
               - '.github/workflows/l2a.yml'
+            # The iOS code, the only change that can build differently in Release than in the Debug build of the tests:
+            # on such pull requests ios-unit also builds the example for release.
+            iosrelease:
+              - 'ios/**'
+              - 'example/ios/**'
 
   dispatch-dev:
     name: dispatch-dev
@@ -134,13 +140,18 @@ jobs:
           path: build/l2a/ios
 
   # The XCTests of the iOS plugin (example/ios/RunnerTests), next to the probe, on its runner, Xcode and runtime rule.
+  # The tests run inside the app, so the job builds the whole example for the simulator; on pull requests that change
+  # iOS code and outside pull requests it also builds it for release without signing, as the release checklist does by
+  # hand.
   ios-unit:
     name: ios-unit
     needs: changes
     if: needs.changes.outputs.xctest == 'true'
     runs-on: macos-26
-    # One cold build of the example with the iOS SDK, about half of what the probe needs for its two builds.
-    timeout-minutes: 45
+    # The step limits and 5 minutes for the steps without one, which took at most 1.7 minutes: 76 + 5 with the release
+    # build, 46 + 5 without it, so that a step without a limit that hangs fails soon on the other pull requests
+    # (test/tool/l2a_workflow_test.dart).
+    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 85 || 55 }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -165,15 +176,19 @@ jobs:
           path: ~/xctest-derived-data/SourcePackages
           key: xctest-spm-${{ runner.os }}-${{ hashFiles('ios/adapty_flutter/Package.swift') }}
 
-      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs.
+      # Writes Generated.xcconfig and the Swift package of the plugins, which xcodebuild needs. 0.6 minutes at most in
+      # runs 50697665664 and 50820831041.
       - name: Prepare the iOS project of the example
         working-directory: example
+        timeout-minutes: 5
         run: flutter pub get && flutter build ios --config-only --simulator --debug
 
       # Created on the newest available iOS runtime, as the probe creates its own, so that both run on the same one, and
-      # booted as the probe boots it: a simulator created a moment ago failed to launch the app under test.
+      # booted as the probe boots it: a simulator created a moment ago failed to launch the app under test. 5.7 minutes
+      # at most (run 50820831041).
       - name: Create the simulator
         id: simulator
+        timeout-minutes: 18
         run: |
           runtime=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)]
             | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
@@ -182,9 +197,11 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
 
-      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it.
+      # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it. 7.4
+      # minutes at most (run 50820831041).
       - name: Run the XCTests
         working-directory: example/ios
+        timeout-minutes: 23
         env:
           UDID: ${{ steps.simulator.outputs.udid }}
         run: |
@@ -212,8 +229,21 @@ jobs:
           UDID: ${{ steps.simulator.outputs.udid }}
         run: xcrun simctl delete "$UDID"
 
+      # The device SDK, the optimizer and the Dart compiled ahead of time; on other pull requests the Debug build of the
+      # tests stands for it. After the simulator is gone, so that the build has the runner to itself; it resolves the
+      # Swift packages into example/build, which no cache keeps. Not measured yet: recalibrate to about 3 times the
+      # longest green run.
+      - name: Build the example for release without signing
+        id: release
+        if: needs.changes.outputs.iosrelease == 'true'
+        working-directory: example
+        timeout-minutes: 30
+        run: flutter build ios --release --no-codesign
+
+      # The result bundle shows a failed or stopped test run. Once the release build has run, the tests had passed: its
+      # failure, a timeout included, shows in the job log, and the bundle is not kept.
       - name: Keep the test results
-        if: failure() || cancelled()
+        if: (failure() || cancelled()) && (steps.release.outcome == 'skipped' || steps.release.outcome == '')
         uses: actions/upload-artifact@v4
         with:
           name: ios-unit

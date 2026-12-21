@@ -31,9 +31,10 @@ dart format -l 120 <files>
 flutter pub get
 cd example && flutter pub get
 
-# Build example app
-cd example && flutter build ios --no-codesign
-cd example && flutter build apk --release  # CI builds this in example-android
+# Build example app. CI builds the iOS one in ios-unit on pull requests that change ios/ or example/ios/, on pushes to
+# release/** and hotfix/**, in manual runs and in the nightly run, and the Android one in example-android.
+cd example && flutter build ios --release --no-codesign
+cd example && flutter build apk --release
 
 # Check the public API (needs `dart pub global activate dart_apitool 0.23.2` and network access)
 # It runs dart_apitool on a copy of pubspec, lib, ios and android in a temporary folder named adapty_flutter: on the
@@ -72,7 +73,7 @@ cd example && flutter pub get && cd ios && xcodebuild test -workspace Runner.xcw
   FLUTTER_TARGET=lib/main.dart COMPILER_INDEX_STORE_ENABLE=NO
 ```
 
-CI runs these XCTests in the `ios-unit` job of `l2a.yml`, on a simulator it creates on the newest iOS runtime, when its `xctest` change filter matches (the iOS plugin, the iOS project and pubspec of the example, `pubspec.yaml`, `.fvmrc`, the workflow), on pushes to `release/**` and `hotfix/**`, in a manual run (`workflow_dispatch`), and in the nightly run on `dev`; it fails unless every `func test…()` of `RunnerTests.swift` passed, read from the result bundle, so a run of 0 tests is red. Run them by hand after a change to the iOS shim, with the simulator booted first (`xcrun simctl boot L2A-iPhone-it`) and shut down after. They passed only if the log ends with `** TEST SUCCEEDED **` and reports 2 or more executed tests; `** BUILD SUCCEEDED **` alone proves nothing. They cannot reach the guard of the embedded flow view after the flow has loaded, because a loaded configuration can only be made by the native SDK: that guard is checked on a device.
+CI runs these XCTests in the `ios-unit` job of `l2a.yml`, on a simulator it creates on the newest iOS runtime, when its `xctest` change filter matches (the iOS plugin, the iOS project and pubspec of the example, `pubspec.yaml`, `.fvmrc`, the workflow), on pushes to `release/**` and `hotfix/**`, in a manual run (`workflow_dispatch`), and in the nightly run on `dev`; it fails unless every `func test…()` of `RunnerTests.swift` passed, read from the result bundle, so a run of 0 tests is red. The tests run inside the app, so the job builds the whole example for the simulator; on pull requests that change `ios/**` or `example/ios/**` (its `iosrelease` filter), on pushes to `release/**` and `hotfix/**`, and in manual and nightly runs, it also runs `flutter build ios --release --no-codesign` after the tests, once the simulator is deleted. Each build step has a time limit, and the limits plus 5 minutes fit the job's, which is longer only when the release build runs. Run them by hand after a change to the iOS shim, with the simulator booted first (`xcrun simctl boot L2A-iPhone-it`) and shut down after. They passed only if the log ends with `** TEST SUCCEEDED **` and reports 2 or more executed tests; `** BUILD SUCCEEDED **` alone proves nothing. They cannot reach the guard of the embedded flow view after the flow has loaded, because a loaded configuration can only be made by the native SDK: that guard is checked on a device.
 
 The Android unit tests passed only if `example/build/adapty_flutter/test-results/testDebugUnitTest/TEST-*.xml` exist and report `tests` greater than 0 with `failures="0"`. `BUILD SUCCESSFUL` alone proves nothing: when Gradle finds no test sources (for example, `pub get` was run in another checkout, so `.flutter-plugins-dependencies` points the example at another copy of the plugin), the task is `NO-SOURCE` and the build still succeeds.
 

@@ -14,6 +14,7 @@ import 'package:yaml/yaml.dart';
 
 import '../../tool/l2a/src/summary.dart';
 import 'workflow_actions.dart';
+import 'workflow_limits.dart';
 
 const _workflowPath = '.github/workflows/l2a.yml';
 const _iosScript = 'tool/l2a/ci/ios.sh';
@@ -363,8 +364,13 @@ void main() {
         for (final key in ['passedTests', 'failedTests', 'skippedTests']) {
           expect(run[guard], contains(key));
         }
+        // The result bundle shows a failed or stopped test run. Once the release build has run, the tests had passed:
+        // its failure shows in the job log, and the bundle is not kept.
         final upload = steps.singleWhere((s) => '${s['uses']}'.startsWith('actions/upload-artifact'));
-        expect(upload['if'], 'failure() || cancelled()');
+        expect(
+          upload['if'],
+          "(failure() || cancelled()) && (steps.release.outcome == 'skipped' || steps.release.outcome == '')",
+        );
         expect((upload['with'] as YamlMap)['path'], r'${{ runner.temp }}/RunnerTests.xcresult');
       });
 
@@ -481,6 +487,64 @@ void main() {
         expect(outputs['xctest'], '${outputs['native']}'.replaceAll('outputs.native', 'outputs.xctest'));
         expect((_jobs()[job] as YamlMap)['needs'], 'changes');
         expect((_jobs()[job] as YamlMap)['if'], "needs.changes.outputs.xctest == 'true'");
+      });
+
+      // The Debug build of the tests stands for the release build on most pull requests. Only the iOS code can build
+      // differently in Release (the optimizer, #if DEBUG, the device SDK, the Release settings of the Xcode project), so
+      // pull requests that change it, pushes to release and hotfix branches, manual runs and the nightly run also build
+      // the example for release without signing, as the release checklist does by hand.
+      test('build the example for release without signing on pull requests that change iOS code and outside them', () {
+        final steps = _steps(job);
+        final release = steps.singleWhere((s) => '${s['run']}'.contains('flutter build ios --release'));
+        expect(release['id'], 'release');
+        expect(release['working-directory'], 'example');
+        expect(release['run'], contains('flutter build ios --release --no-codesign'));
+        expect(release['run'], isNot(anyOf(contains('--simulator'), contains('--debug'))));
+        expect(release['if'], "needs.changes.outputs.iosrelease == 'true'");
+        // After the tests and once the simulator is gone, so that the build has the runner to itself.
+        final index = steps.indexOf(release);
+        expect(index, greaterThan(steps.indexWhere((s) => '${s['run']}'.contains('xcodebuild test'))));
+        expect(index, greaterThan(steps.indexWhere((s) => '${s['run']}'.contains('simctl delete'))));
+        expect(_filter('iosrelease'), {'ios/**', 'example/ios/**'});
+        expect(
+          _filter('xctest').containsAll(_filter('iosrelease')),
+          isTrue,
+          reason: 'ios-unit must run when it builds',
+        );
+        final outputs = (_jobs()['changes'] as YamlMap)['outputs'] as YamlMap;
+        expect(outputs['iosrelease'], '${outputs['native']}'.replaceAll('outputs.native', 'outputs.iosrelease'));
+      });
+
+      // A build step that hangs fails within its own limit and names itself. The job keeps the longer timeout only when
+      // the release build runs, so that on the other pull requests a step without a limit that hangs still fails soon.
+      test('have a time limit on each build step, within the job timeout with and without the release build', () {
+        final steps = _steps(job);
+        YamlMap step(String text) => steps.singleWhere((s) => '${s['run']}'.contains(text));
+        final builds = [
+          step('flutter build ios --config-only'),
+          step('simctl create'),
+          step('xcodebuild test'),
+          step('flutter build ios --release'),
+        ];
+        final timeout = '${(_jobs()[job] as YamlMap)['timeout-minutes']}';
+        final match = RegExp(
+          r"^\$\{\{ needs\.changes\.outputs\.iosrelease == 'true' && (\d+) \|\| (\d+) \}\}$",
+        ).firstMatch(timeout);
+        expect(match, isNotNull, reason: 'the timeout of $job is $timeout');
+        final (withRelease, without) = (int.parse(match![1]!), int.parse(match[2]!));
+        expect(without, lessThan(withRelease));
+        expect(limitProblems(job, builds, withRelease), isEmpty);
+        expect(limitProblems(job, builds.sublist(0, 3), without), isEmpty);
+      });
+
+      test('a job whose step limits leave it 5 minutes passes, and one that leaves less fails', () {
+        List<YamlMap> limits(List<int> minutes) => [
+          for (final (i, m) in minutes.indexed) loadYaml('{name: s$i, timeout-minutes: $m}') as YamlMap,
+        ];
+        expect(limitProblems(job, limits([5, 18, 23, 30]), 85), isEmpty);
+        expect(limitProblems(job, limits([5, 18, 23, 35]), 85), [
+          '$job: the step limits (81) and 5 spare minutes exceed the job timeout (85)',
+        ]);
       });
     });
 
