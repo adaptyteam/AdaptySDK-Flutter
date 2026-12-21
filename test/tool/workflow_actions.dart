@@ -8,5 +8,6 @@ List<String> thirdPartyUses(Iterable<String> lines) => [
     if (RegExp(r'uses:\s+(?!actions/)').hasMatch(line)) line.trim(),
 ];
 
-/// A trimmed `uses:` line that names its action by a full commit, with the tag of that commit in a comment.
-final fixedToCommit = RegExp(r'^(- )?uses: [\w-]+/[\w-]+@[0-9a-f]{40} # v\d+(\.\d+)*$');
+/// A trimmed `uses:` line that names its action by a full commit, with the exact release tag of that commit (vX.Y.Z,
+/// never a major tag that moves) in a comment.
+final fixedToCommit = RegExp(r'^(- )?uses: [\w-]+/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$');
