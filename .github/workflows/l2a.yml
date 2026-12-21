@@ -151,10 +151,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.xctest == 'true'
     runs-on: macos-26
-    # The step limits and 5 minutes for the steps without one, which took at most 3.1 minutes (run 50843053622): 76 + 5
-    # with the release build, 46 + 5 without it, so that a step without a limit that hangs fails soon on the other pull
+    # The step limits and 5 minutes for the steps without one, which took at most 3.1 minutes (run 50843053622): 64 + 5
+    # with the release build, 51 + 5 without it, so that a step without a limit that hangs fails soon on the other pull
     # requests (test/tool/l2a_workflow_test.dart).
-    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 81 || 51 }}
+    timeout-minutes: ${{ needs.changes.outputs.iosrelease == 'true' && 69 || 56 }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -201,10 +201,10 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
 
       # Without parallel testing xcodebuild runs the tests on the simulator itself instead of booting clones of it. 9.4
-      # minutes at most (run 50843053622 of the same four).
+      # minutes at most (run 50843053622 of the same four); the limit is about 3 times that.
       - name: Run the XCTests
         working-directory: example/ios
-        timeout-minutes: 23
+        timeout-minutes: 28
         env:
           UDID: ${{ steps.simulator.outputs.udid }}
         run: |
@@ -234,13 +234,13 @@ jobs:
 
       # The device SDK, the optimizer and the Dart compiled ahead of time; on other pull requests the Debug build of the
       # tests stands for it. After the simulator is gone, so that the build has the runner to itself; it resolves the
-      # Swift packages into example/build, which no cache keeps. Not measured yet: recalibrate to about 3 times the
-      # longest green run.
+      # Swift packages into example/build, which no cache keeps. 4.1 minutes in run 50843063574, the only run so far;
+      # the limit is about 3 times that: recalibrate when a longer green run shows up.
       - name: Build the example for release without signing
         id: release
         if: needs.changes.outputs.iosrelease == 'true'
         working-directory: example
-        timeout-minutes: 30
+        timeout-minutes: 13
         run: flutter build ios --release --no-codesign
 
       # The result bundle shows a failed or stopped test run. Once the release build has run, the tests had passed: its
