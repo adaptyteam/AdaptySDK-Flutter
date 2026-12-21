@@ -7,7 +7,7 @@
 - [iOS] `AdaptyErrorCode.fetchSubscriptionStatusFailed`, a new constant for a code of the native SDK.
 - New `AdaptyErrorCode` constants for the other codes of the native SDKs: `unknownTransactionId`, `paymentPendingError`, `activateOnce` and `platformView`, which you aren't expected to get from this version.
 - `loadTimeout` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`.
-- [Android] `preloadProducts` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`.
+- `preloadProducts` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`. In this widget it has no effect on iOS.
 - `title` and `content` of `AdaptyUI().showDialog()`, `AdaptyUIFlowView.showDialog()` and the deprecated `AdaptyUIOnboardingView.showDialog()` are optional: leave them out for a dialog without a title or text. A class of your own, such as a test fake or a generated mock, that overrides one of these methods needs the new signature.
 
 # 4.8.0

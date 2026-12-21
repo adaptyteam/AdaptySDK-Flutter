@@ -3,8 +3,9 @@
 // files differently. The formatter takes the language version of a file from its package config, so the three
 // packages are resolved before the check; and only tracked files are checked, because build/ holds copies of the
 // plugin and the cases of the integration test app are generated. The job has no if:, no strategy and no concurrency
-// of its own, and no step before the check can be skipped, so every pushed commit gets a result named format (the
-// check is meant to be required for merging).
+// of its own, and no step that runs a command has an if:, so every pushed commit gets a result named format (the
+// check is meant to be required for merging). An if: on the checkout or on flutter-action is not caught: skipping
+// either makes the check fail, not pass.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
