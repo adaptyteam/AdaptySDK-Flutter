@@ -14,9 +14,10 @@ l2a_init ios "$@"
 l2a_info xcode "$(xcodebuild -version | tr '\n' ' ')"
 l2a_info xcode_version "$(xcodebuild -version | awk 'NR == 1 {print $2}')"
 
-# On any exit: in ci mode the simulator the run created is deleted; in local mode the simulator is shut down when
-# the run booted it.
+# On any exit: a step still running is stopped (l2a_stop_step); in ci mode the simulator the run created is deleted;
+# in local mode the simulator is shut down when the run booted it.
 ios_cleanup() {
+  l2a_stop_step
   [ -f "$L2A_OUT/udid" ] || return 0
   local udid
   udid=$(cat "$L2A_OUT/udid")
@@ -108,9 +109,21 @@ resolved=integration_test_app/ios/Runner.xcworkspace/xcshareddata/swiftpm/Packag
 ios_sha=$(cd "$L2A_ROOT" && jq -r '.pins[] | select(.identity == "adaptysdk-ios") | .state.revision' "$resolved")
 l2a_info resolved_ios_sha "${ios_sha:-unknown}"
 
+# The time limit of each test in seconds, so that a hang fails with the end of its log before the job timeout: about
+# three times its longest green run on CI (views 228 s, with the build of the app for the test), but the probe only
+# 1500 s, 2.3 times its 644 s: with up to about 1013 s of the job outside the tests, a hang of both still leaves the
+# job about 6 minutes of its 60 for the summary and the artifacts.
+test_limit() {
+  case $1 in
+    probe) echo 1500 ;;
+    *) echo 690 ;;
+  esac
+}
+
 for test in probe views; do
   start=$(date '+%Y-%m-%d %H:%M:%S')
-  l2a_step "$test" probe 1 bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart \
+  L2A_STEP_LIMIT=$(test_limit "$test") l2a_step "$test" probe 1 \
+    bash -c "cd integration_test_app && '$FLUTTER' test integration_test/l2a_${test}_test.dart \
     -d $udid --dart-define=L2A_IOS_SHA=$ios_sha"
   native_log "$test" "$start"
 done
