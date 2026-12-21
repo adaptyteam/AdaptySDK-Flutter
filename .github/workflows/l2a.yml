@@ -23,8 +23,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its earlier run; every other run (a push to a release or hotfix branch, the
+# schedule, a manual or nightly run) gets a group of its own, so none is cancelled or dropped while it waits
+# (test/tool/ci_concurrency_test.dart).
 concurrency:
-  group: l2a-${{ github.ref }}
+  group: l2a-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
