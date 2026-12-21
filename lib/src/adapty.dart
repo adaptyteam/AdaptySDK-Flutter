@@ -624,10 +624,12 @@ class Adapty {
   /// You can logout the user anytime by calling this method.
   ///
   /// Fails with [AdaptyErrorCode.unidentifiedUserLogout] when no customer user id is set: the user was never
-  /// identified or has already logged out. On iOS, a call made while the SDK is still creating the profile of an
-  /// anonymous user waits for it and completes without logging out; any other call completes once the new anonymous
-  /// profile is created. Without a network either call keeps waiting, and if the profile changes during the wait, for
-  /// example because of [identify], it fails with [AdaptyErrorCode.profileWasChanged].
+  /// identified or has already logged out.
+  ///
+  /// On iOS, a call made while the SDK is still creating the profile of an anonymous user waits for it and completes
+  /// without logging out; any other call completes once the new anonymous profile is created. Without a network
+  /// either call keeps waiting, and if the profile changes during the wait, for example because of [identify], it
+  /// fails with [AdaptyErrorCode.profileWasChanged]. On Android, a call without a network fails after a few attempts.
   Future<void> logout() {
     return _invokeMethod<void>(NativeMethod.logout, (data) => null, null);
   }

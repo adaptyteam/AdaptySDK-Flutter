@@ -29,7 +29,7 @@ const _tokens = {
   'ios/adapty_flutter/Sources/adapty_flutter/SwiftAdaptyPaywallNativeView.swift:273-282': 'variation_id',
   'lib/src/adapty.dart:234': 'Argument.parameters',
   'lib/src/adapty.dart:450': 'Argument.parameters',
-  'lib/src/adapty.dart:728': 'Argument.filter',
+  'lib/src/adapty.dart:730': 'Argument.filter',
   'lib/src/adaptyui.dart:201': 'Argument.enableSafeAreaPaddings',
   'lib/src/adaptyui.dart:212': 'Argument.productPurchaseParameters',
   'lib/src/models/adapty_configuration.dart:24-33': 'AdaptyStoreMessagesHandling',
