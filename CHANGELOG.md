@@ -1,4 +1,4 @@
-# 4.8.1-dev.1
+# 4.8.1
 
 ### ✨ Added
 
@@ -9,6 +9,10 @@
 - `loadTimeout` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`.
 - `preloadProducts` in `AdaptyUIFlowPlatformView`, as in `AdaptyUI().createFlowView()`. In this widget it has no effect on iOS.
 - `title` and `content` of `AdaptyUI().showDialog()`, `AdaptyUIFlowView.showDialog()` and the deprecated `AdaptyUIOnboardingView.showDialog()` are optional: leave them out for a dialog without a title or text. A class of your own, such as a test fake or a generated mock, that overrides one of these methods needs the new signature.
+
+Native dependencies in this release: iOS **4.8.0**, Android **4.8.1** (crossplatform **4.8.0**).
+
+**Full Changelog**: https://github.com/adaptyteam/AdaptySDK-Flutter/compare/4.8.0...4.8.1
 
 # 4.8.0
 
