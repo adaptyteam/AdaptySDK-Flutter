@@ -9,10 +9,12 @@ import 'package:adapty_flutter/src/models/adapty_flow.dart';
 import 'package:adapty_flutter/src/models/adapty_onboarding.dart' show AdaptyOnboardingJSONBuilder;
 import 'package:adapty_flutter/src/models/adapty_sdk_native.dart';
 import 'package:adapty_flutter/src/runtime/adapty_platform_info.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_platform_views.dart';
+import '../support/fake_transport.dart';
 import '../support/test_platform_info.dart';
 import '../support/test_runtime.dart';
 
@@ -112,6 +114,40 @@ void main() {
     expect(find.byType(AndroidView), findsOneWidget);
     expect(views.created.map((view) => view.viewType), ['adaptyui_onboarding_platform_view']);
   });
+
+  for (final os in ['linux', 'macos']) {
+    for (final (name, view) in [
+      ('a flow', AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])),
+      ('an onboarding', AdaptyUIOnboardingPlatformView(onboarding: _onboarding())),
+    ]) {
+      testWidgets('$name platform view is empty and creates no native view on $os', (tester) async {
+        final views = FakePlatformViews.install(tester);
+        installTestRuntime(platform: HostPlatformInfo.forOperatingSystem(os));
+
+        // Centered, so that the view chooses its own size: a native view would fill the screen.
+        await tester.pumpWidget(_hosted(Center(child: view)));
+
+        expect(tester.getSize(find.byWidget(view)), Size.zero);
+        expect(views.created, isEmpty);
+      });
+    }
+
+    test('activate on $os, with no native plugin behind it, fails with an internal plugin error', () async {
+      // What the method channel throws on a platform the plugin has no native side for.
+      final transport = FakeTransport()
+        ..throwOn('activate', MissingPluginException('No implementation found for method activate'));
+      installTestRuntime(transport: transport, platform: HostPlatformInfo.forOperatingSystem(os));
+
+      await expectLater(
+        Adapty().activate(configuration: AdaptyConfiguration(apiKey: 'test-api-key')),
+        throwsA(
+          isA<AdaptyError>()
+              .having((e) => e.code, 'code', 10002)
+              .having((e) => e.detail, 'detail', contains('MissingPluginException')),
+        ),
+      );
+    });
+  }
 
   test('the logger takes its prefix letter from the runtime platform', () {
     installTestRuntime(

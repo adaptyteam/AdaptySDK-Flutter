@@ -1,5 +1,6 @@
 // Where an action of a flow shown by AdaptyUIFlowPlatformView goes: to the widget's onDidPerformAction, to the flows
-// observer and to the default handling, and what each of them calls on the native side.
+// observer and to the default handling, and what each of them calls on the native side. A product selected in such a
+// flow goes to the widget's onDidSelectProduct and to the flows observer.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:adapty_flutter/src/models/adapty_flow.dart';
 import 'package:adapty_flutter/src/runtime/adapty_platform_info.dart';
@@ -27,12 +28,16 @@ class _InheritingObserver extends AdaptyUIFlowsEventsObserver {
   void flowViewDidReceiveError(AdaptyUIFlowView view, AdaptyError error) {}
 }
 
-/// Handles actions itself: records each one and opens nothing.
+/// Handles actions itself: records each one and opens nothing. Records the selected products too.
 class _RecordingObserver extends _InheritingObserver {
   final actions = <AdaptyUIAction>[];
+  final selected = <(String viewId, String productId)>[];
 
   @override
   void flowViewDidPerformAction(AdaptyUIFlowView view, AdaptyUIAction action) => actions.add(action);
+
+  @override
+  void flowViewDidSelectProduct(AdaptyUIFlowView view, String productId) => selected.add((view.id, productId));
 }
 
 void main() {
@@ -181,6 +186,39 @@ void main() {
     );
   }
 
+  testWidgets(
+    'a product selected in an embedded flow goes to onDidSelectProduct and to the flows observer, once each',
+    (tester) async {
+      final seen = <(String, String)>[];
+      final global = _RecordingObserver();
+      final (transport, viewId) = await _mount(
+        tester,
+        global: global,
+        onDidSelectProduct: (view, productId) => seen.add((view.id, productId)),
+      );
+
+      await transport.deliver('flow_view_did_select_product', {'view': _view(viewId), 'product_id': 'product-1'});
+
+      expect(seen, [(viewId, 'product-1')]);
+      expect(global.selected, [(viewId, 'product-1')]);
+      expect(transport.calls, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('a product selected in an embedded flow without onDidSelectProduct goes to the flows observer', (
+    tester,
+  ) async {
+    final global = _RecordingObserver();
+    final (transport, viewId) = await _mount(tester, global: global);
+
+    await transport.deliver('flow_view_did_select_product', {'view': _view(viewId), 'product_id': 'product-1'});
+
+    expect(global.selected, [(viewId, 'product-1')]);
+    expect(transport.calls, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('an error of an embedded flow without onDidReceiveError does not dismiss it when no observer is set', (
     tester,
   ) async {
@@ -202,11 +240,13 @@ final _isLink = isA<OpenUrlAction>()
     .having((action) => action.openIn, 'openIn', AdaptyWebPresentation.externalBrowser);
 
 /// Installs a runtime on a fresh native side, sets [global] as the flows observer until the end of the test and shows
-/// one flow widget with [onDidPerformAction]. Returns the native side and the id of the widget's view.
+/// one flow widget with [onDidPerformAction] and [onDidSelectProduct]. Returns the native side and the id of the
+/// widget's view.
 Future<(FakeTransport, String)> _mount(
   WidgetTester tester, {
   AdaptyUIFlowsEventsObserver? global,
   void Function(AdaptyUIFlowView, AdaptyUIAction)? onDidPerformAction,
+  void Function(AdaptyUIFlowView, String)? onDidSelectProduct,
 }) async {
   final transport = FakeTransport();
   installTestRuntime(transport: transport, platform: _uiKit);
@@ -217,7 +257,12 @@ Future<(FakeTransport, String)> _mount(
   final views = FakePlatformViews.install(tester);
   await tester.pumpWidget(
     _hosted(
-      AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [], onDidPerformAction: onDidPerformAction),
+      AdaptyUIFlowPlatformView(
+        flow: _flow(),
+        preferredLocales: const [],
+        onDidPerformAction: onDidPerformAction,
+        onDidSelectProduct: onDidSelectProduct,
+      ),
     ),
   );
   return (transport, 'flutter_native_${_idsOf(views, _flowViewType).single}');
