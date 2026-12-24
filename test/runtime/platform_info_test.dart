@@ -113,6 +113,22 @@ void main() {
     expect(views.created.map((view) => view.viewType), ['adaptyui_onboarding_platform_view']);
   });
 
+  for (final (name, view) in [
+    ('a flow', AdaptyUIFlowPlatformView(flow: _flow(), preferredLocales: const [])),
+    ('an onboarding', AdaptyUIOnboardingPlatformView(onboarding: _onboarding())),
+  ]) {
+    testWidgets('$name platform view is empty and creates no native view on an unsupported host', (tester) async {
+      final views = FakePlatformViews.install(tester);
+      installTestRuntime(platform: const HostPlatformInfo.forOperatingSystem('linux'));
+
+      // Centered, so that the view chooses its own size: a native view would fill the screen.
+      await tester.pumpWidget(_hosted(Center(child: view)));
+
+      expect(tester.getSize(find.byWidget(view)), Size.zero);
+      expect(views.created, isEmpty);
+    });
+  }
+
   test('the logger takes its prefix letter from the runtime platform', () {
     installTestRuntime(
       platform: const TestPlatformInfo(
