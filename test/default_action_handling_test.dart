@@ -25,6 +25,14 @@ class _InheritingObserver extends AdaptyUIFlowsEventsObserver {
   void flowViewDidReceiveError(AdaptyUIFlowView view, AdaptyError error) {}
 }
 
+/// Handles actions itself: records each one and calls nothing.
+class _RecordingObserver extends _InheritingObserver {
+  final actions = <AdaptyUIAction>[];
+
+  @override
+  void flowViewDidPerformAction(AdaptyUIFlowView view, AdaptyUIAction action) => actions.add(action);
+}
+
 /// The actions of a flow, by a name for the test.
 const _actions = {
   'close': {'type': 'close'},
@@ -117,5 +125,48 @@ void main() {
       },
     );
     expect([for (final (calls, records) in handled.values) calls.length - records.length], everyElement(0));
+  });
+
+  for (final viewId in _views) {
+    test('a link with a custom scheme of $viewId is opened once, with its URL unchanged', () async {
+      const url = 'tg://resolve?domain=Adapty&text=a%20b';
+
+      final (calls, records) = await _handle(
+        viewId,
+        {'type': 'open_url', 'value': url, 'open_in': 'browser_out_app'},
+        observer: null,
+        failing: false,
+      );
+
+      expect(calls, [
+        'adapty_ui_open_url ${jsonEncode({'url': url, 'open_in': 'browser_out_app'})}',
+      ]);
+      expect(records, isEmpty);
+    });
+  }
+
+  test('a close after the flows observer is detached dismisses the view, and the observer no longer gets it', () async {
+    final transport = FakeTransport();
+    final rt = installTestRuntime(transport: transport);
+    final observer = _RecordingObserver();
+    Future<void> close() async {
+      await transport.deliver('flow_view_did_perform_action', {
+        'view': {'id': 'view-1', 'placement_id': 'placement-id', 'variation_id': 'variation-id'},
+        'action': {'type': 'close'},
+      });
+      await settle(rt);
+    }
+
+    AdaptyUI().setFlowsEventsObserver(observer);
+    await close();
+    expect(observer.actions, [isA<CloseAction>()]);
+    expect(transport.calls, isEmpty, reason: 'the observer handles the close itself');
+
+    AdaptyUI().setFlowsEventsObserver(null);
+    await close();
+
+    expect(observer.actions, hasLength(1));
+    expect(transport.calls.map((call) => call.$1), ['adapty_ui_dismiss_flow_view']);
+    expect(transport.calls.single.$2, {'id': 'view-1', 'destroy': true});
   });
 }
