@@ -1,5 +1,6 @@
 /// A promoted product that no subscription received goes back to the SDK when the last subscription is cancelled: on
-/// the runtime the event arrived on, and never once that runtime is disposed.
+/// the runtime the event arrived on, and never once that runtime is disposed. A subscription made before the SDK is
+/// activated receives the products that arrive after.
 import 'package:adapty_flutter/adapty_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,22 @@ const _promotedProduct = {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a subscription made before activate receives a promoted purchase that arrives after it', () async {
+    final fake = FakeTransport();
+    installTestRuntime(transport: fake, withEventHandler: false);
+    final received = <AdaptyPromotedProduct>[];
+    final subscription = Adapty().didReceivePromotedPurchaseStream.listen(received.add);
+    addTearDown(subscription.cancel);
+    expect(fake.hasEventHandler, isFalse, reason: 'listening alone does not start the delivery of events');
+
+    await Adapty().activate(configuration: AdaptyConfiguration(apiKey: 'test-api-key'));
+    await fake.deliver('did_receive_promoted_purchase', {'product': _promotedProduct});
+    await pumpEventQueue();
+
+    expect(received.map((product) => product.vendorProductId), ['promoted.product']);
+    expect(fake.calls.map((call) => call.$1), ['activate'], reason: 'the app has the product, so the SDK does not buy');
+  });
 
   test('a promoted purchase no subscription received is completed in the runtime of its event', () async {
     final fakeA = FakeTransport()..reply('make_promoted_purchase', {'type': 'user_cancelled'});
