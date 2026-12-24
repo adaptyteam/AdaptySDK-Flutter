@@ -1,5 +1,6 @@
 // The default handling of flow actions is the same whichever way it is reached: by the SDK when no flows observer is
-// set, or by an observer of the app that keeps the flowViewDidPerformAction it inherits.
+// set, or by an observer of the app that keeps the flowViewDidPerformAction it inherits. Detaching an observer that
+// handles actions itself brings the default handling back.
 import 'dart:convert';
 
 import 'package:adapty_flutter/adapty_flutter.dart';

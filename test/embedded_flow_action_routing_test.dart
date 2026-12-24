@@ -240,7 +240,8 @@ final _isLink = isA<OpenUrlAction>()
     .having((action) => action.openIn, 'openIn', AdaptyWebPresentation.externalBrowser);
 
 /// Installs a runtime on a fresh native side, sets [global] as the flows observer until the end of the test and shows
-/// one flow widget with [onDidPerformAction] and [onDidSelectProduct]. Returns the native side and the id of the widget's view.
+/// one flow widget with [onDidPerformAction] and [onDidSelectProduct]. Returns the native side and the id of the
+/// widget's view.
 Future<(FakeTransport, String)> _mount(
   WidgetTester tester, {
   AdaptyUIFlowsEventsObserver? global,
